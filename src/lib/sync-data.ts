@@ -1,13 +1,15 @@
 // Синхронизация прогресса через токен (base64)
-// Объединяет: прогресс (cards/xp/streak), избранное, ошибки, статистику
+// Объединяет: прогресс (cards/xp/streak), избранное, ошибки, статистику,
+// заморозки серии (streak freeze)
 
 import { loadProgress, saveProgress, type Progress } from './anki-sm2'
 import { loadStats, saveStats, type Stats } from './anki-sm2'
 import { loadFavorites, saveFavorites, type FavoritesData } from './favorites'
 import { loadMistakes, saveMistakes } from './mistakes'
+import { loadStreakFreeze, saveStreakFreeze, type StreakFreezeData, DEFAULT_STREAK_FREEZE } from './streak-freeze'
 
 const SETTINGS_KEY = '1c-pro-settings-v1'
-const TOKEN_VERSION = 1
+const TOKEN_VERSION = 2  // v2 — добавлено поле freezeData
 
 export type Settings = {
   autoNext: boolean
@@ -39,6 +41,8 @@ export type FullBackup = {
   favorites: FavoritesData
   mistakes: string[]
   settings: Settings
+  // v2 — заморозки серии (опционально для обратной совместимости с v1)
+  freezeData?: StreakFreezeData
 }
 
 // Кодирование Unicode-строки в base64 (поддержка кириллицы в notes и ticket id)
@@ -66,6 +70,7 @@ export function generateToken(): string {
     favorites: loadFavorites(),
     mistakes: loadMistakes(),
     settings: loadSettings(),
+    freezeData: loadStreakFreeze(),
   }
   const json = JSON.stringify(backup)
   return unicodeToBase64(json)
@@ -106,6 +111,13 @@ export function restoreFromToken(rawToken: string): RestoreResult {
     saveFavorites(backup.favorites)
     saveMistakes(backup.mistakes)
     if (backup.settings) saveSettings(backup.settings)
+    // v2: заморозки серии (если есть в снимке)
+    if (backup.freezeData) {
+      saveStreakFreeze(backup.freezeData)
+    } else if (backup.version < 2) {
+      // v1 token — сбрасываем заморозки к дефолту, чтобы не осталось мусора
+      saveStreakFreeze({ ...DEFAULT_STREAK_FREEZE })
+    }
   } catch (e) {
     return { ok: false, error: 'Ошибка записи в localStorage: ' + (e as Error).message }
   }

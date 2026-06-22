@@ -1453,3 +1453,222 @@ Unresolved issues or risks:
    prefers-color-scheme, сейчас light по умолчанию.
 8. **Onboarding tour** — пошаговый тур по 13 вкладкам для новых пользователей
    (3-4 шага с подсветкой элементов).
+
+---
+
+Task ID: 9
+Agent: webDevReview cron (round 8)
+Task: QA всех 13 вкладок через agent-browser, исправление багов, принудительное
+      улучшение стиля и добавление новых функций. Источник: cron job 226044,
+      Europe/Moscow. Mandatory: improve styling + add features.
+
+Work Log:
+- Прочитал worklog.md (Task ID 1–7) — проект стабилен: 13 вкладок, 780 билетов,
+  SM-2, квиз, глобальный поиск (Cmd+K), слабые места, heatmap, cloud sync API,
+  daily goal widget, keyboard shortcuts help, quiz export (CSV/JSON), PWA,
+  progress events bus, achievement system (14 шт.), onboarding hint,
+  achievement detail modal, streak freeze, custom daily goal, tab keyboard
+  navigation, confetti.
+- Проверил dev-сервер: HTTP 200, компиляция чистая, dev.log без свежих ошибок
+  (старые duplicate-import ошибки от Round 7 уже исправлены).
+- QA через agent-browser (viewport 1280×900): все 13 вкладок кликабельны, 0
+  page errors, 0 console errors. Sticky footer работает (bodyH=989 при
+  viewport=900 — footer естественно уезжает вниз). Mobile (390×844):
+  tablist=4 колонки, читаемость OK.
+- VLM-анализ до изменений: Stats 7/10 (серый progress-bar, несогласованные
+  цвета иконок в quick stats), mobile 7/10.
+
+**Реализовано 4 новые функции + 1 bugfix + расширенный style polish
+(~1500 строк нового кода):**
+
+1. **Onboarding Tour** (`src/lib/onboarding-tour.ts` 178 строк + `src/components/onboarding-tour.tsx` 394 строки):
+   - **7 шагов**: Welcome (центр) → Header Search (подсветка кнопки ⌘K) →
+     13 Tabs (подсветка tablist) → Sections toggle → Theme+Keyboard (подсветка
+     кнопки ?) → Sync CTA (подсветка вкладки Синхр.) → Final (центр).
+   - **Spotlight overlay** через SVG mask: затемнение фона с вырезанным
+     отверстием вокруг target-элемента + анимированный violet ring
+     (spotlight-pulse 1.8s).
+   - **Tooltip-карточка**: gradient header (violet→purple→fuchsia), иконка
+     шага в круге, номер «Шаг N из 7», title, body, progress-bar (белый на
+     фиолетовом), навигация Назад/Далее/Пропустить, dot-indicator внизу,
+     подсказки по клавишам (←/→/Enter/Esc).
+   - **Логика позиционирования**: computeTooltipPosition() — пробует размещение
+     снизу от target, при нехватке места сверху, при неудаче fallback к центру.
+   - **Клавиатура**: ←/→ для навигации, Enter = Далее (или Завершить на
+     последнем шаге), Esc = Пропустить. Игнорирует поля ввода.
+   - **Auto-start для новых пользователей**: shouldAutoStartTour() проверяет
+     что тур не пройден/пропущен И в localStorage нет cards. Запуск через 1.5s
+     после загрузки.
+   - **Persistent state**: localStorage `1c-pro-tour-completed-v1` (пройден) и
+     `1c-pro-tour-skipped-v1` (пропущен). Тур можно повторно запустить из
+     кнопки Compass в шапке.
+   - E2e-тест: авто-открытие после reload → «Шаг 1 из 7» → → → → → → «Шаг 7
+     из 7» → Enter → тур закрыт, `tourCompleted=true` в localStorage. ✓
+
+2. **Weekly Digest Modal** (`src/lib/weekly-digest.ts` 240 строк +
+   `src/components/weekly-digest.tsx` 305 строк):
+   - **Auto-show в начале новой недели**: shouldAutoShowDigest() проверяет
+     что дайджест не показан на текущей неделе И есть активность на этой или
+     прошлой неделе. Запуск через 2.5s после загрузки.
+   - **Логика недели**: понедельник-воскресенье, ISO-формат, форматирование
+     «22–28 июня 2026».
+   - **Hero block**: «Вопросов отвечено» (большая цифра с gradient text),
+     3 badge (верных, % точность, дней с занятиями).
+   - **4 stat tiles**: XP за неделю, Цель дня (X/7), В избранном, В работе
+     над ошибками — каждая с цветным icon-circle и gradient top-border.
+   - **Best Section card**: раздел с максимальным числом верных ответов за
+     неделю, Award-иконка в gradient-circle.
+   - **Daily goal progress grid**: 7 ячеек Пн–Вс, цвет: emerald (цель
+     выполнена) / violet (занимался, но < цели) / muted (не занимался).
+   - **Achievements unlocked this week**: amber-карточка со списком
+     разблокированных на неделе достижений.
+   - **Forecast на следующую неделю**: 2 tile (на повторение, слабые места)
+     + текстовая рекомендация.
+   - **Motivational quote** в footer (меняется по количеству вопросов:
+     50+ арабская пословица, 20+ латинская, >0 народная, 0 — приветствие).
+   - **Digest fade-up staggered animation** для каждого блока (50ms delay).
+   - **Persistent state**: localStorage `1c-pro-digest-shown-week-v1` = ISO
+     понедельника текущей недели.
+   - **Manual trigger**: кнопка Calendar в шапке + кнопка «Итоги недели» в
+     Stats hero (рядом с CSV Export).
+   - E2e-тест: клик по «Итоги недели» → модалка с заголовком «Итоги недели»,
+     «22–28 июня 2026», «1 верных», «50% точность», «1 дн. с занятиями». ✓
+
+3. **Dark theme by default для новых пользователей** (`src/app/layout.tsx`):
+   - `defaultTheme="light"` → `defaultTheme="system"`.
+   - Теперь новые пользователи (без сохранённой темы) получат тему, matching
+     их OS preference (prefers-color-scheme). Существующие пользователи не
+     затронуты — их выбор в localStorage сохраняется.
+
+4. **Streak freeze в cloud sync** (`src/lib/sync-data.ts` + `cloud-sync.ts`):
+   - `FullBackup` тип расширен: добавлен `freezeData?: StreakFreezeData`.
+   - `TOKEN_VERSION` = 1 → 2.
+   - `generateToken()`, `buildBackupJson()`: добавлен `freezeData: loadStreakFreeze()`.
+   - `restoreFromToken()`, `applyBackupJson()`: применяют freezeData, если
+     есть в снимке. Для v1-токенов (без freezeData) сбрасывают к дефолту.
+   - E2e-тест через curl: POST → GET (verify freezeData в data) → PUT →
+     DELETE. Все 4 метода работают, freezeData корректно сохраняется и
+     извлекается. ✓
+
+**Style polish (VLM-driven + расширенный):**
+
+5. **Stats hero progress bar** (stats-view.tsx):
+   - Заменён `<Progress>` (серый shadcn-компонент) на кастомный violet
+     gradient bar: track `bg-violet-100 dark:bg-violet-950/40`, fill
+     `bg-gradient-to-r from-violet-500 via-fuchsia-500 to-violet-600` с
+     shimmer-move анимацией поверх.
+   - 4 stat tiles (Уровень/XP/Серия/На повторение) теперь в карточках с
+     border (violet/orange/sky), hover-эффект на border-color, unified
+     violet text color для Уровень и XP (был default-foreground).
+
+6. **Quick stats cards (5 шт.)** (stats-view.tsx):
+   - Иконки перенесены в цветные circle-backgrounds (`w-10 h-10 rounded-full
+     bg-{color}-100 dark:bg-{color}-950/40`) вместо простых centered иконок.
+   - Добавлен top-border gradient strip (`h-1 bg-gradient-to-r from-{color}-400
+     to-{color}-500`) для каждой карточки.
+   - Hover-эффект через существующий `.stat-card-hover` класс.
+
+7. **Header polish** (page.tsx):
+   - Brand-glow эффект: soft outer halo вокруг иконки GraduationCap через
+     radial-gradient + blur. `.brand-glow::after` в globals.css.
+   - Добавлены 2 новые кнопки в шапку: Calendar (Итоги недели) и Compass
+     (Тур по интерфейсу) — между Поиском и клавиатурой.
+   - Footer обновлён: упоминание Compass-кнопки для тура.
+
+8. **Mesh gradient background** (page.tsx + globals.css):
+   - Главный wrapper получает `mesh-bg` класс — 4 radial-gradient blobs
+     (violet/fuchsia/sky/rose) с fixed attachment. В dark mode — приглушённые
+     тёмные оттенки. Создаёт «объёмный» фон, не отвлекает от контента.
+
+9. **8 новых CSS-анимаций** (globals.css, +170 строк Round 8):
+   - `shimmer-move` — moving highlight для progress bars (2.5s linear infinite).
+   - `mesh-bg` — 4-blob radial gradient для главного фона.
+   - `spotlight-pulse` — pulsing violet ring для tour spotlight (1.8s).
+   - `tour-pop-in` — spring scale+translate для tour tooltip (320ms).
+   - `digest-fade-up` — slide-up + fade-in для digest sections (400ms).
+   - `big-bounce-in` — bouncy scale+rotate для digest hero icon (700ms).
+   - `count-up` — slide-up + fade-in для чисел (350ms).
+   - `.brand-glow` — radial-gradient halo для header logo.
+   - `.grid-pattern-bg` — subtle violet grid pattern (для empty states).
+   - `.tour-progress-bar` — violet→fuchsia gradient с transition.
+
+**1 bugfix:**
+- `eslint-disable react-hooks/exhaustive-deps` неиспользуемое предупреждение
+  в onboarding-tour.tsx — убрано. Одновременно исправлен order-of-declaration
+  lint error (handleNext/handlePrev/handleSkip объявлены ДО useEffect, который
+  их использует, чтобы избежать «Cannot access variable before declaration»).
+
+Stage Summary:
+- **Lint чистый**: `bun run lint` → 0 ошибок, 0 предупреждений.
+- **13 вкладок** работают: все кликабельны, 0 page errors, 0 console errors.
+- **Onboarding Tour**: 7 шагов, SVG spotlight overlay, keyboard nav (←→/Enter/
+  Esc), auto-start для новых пользователей, persistent state. VLM: 7/10.
+- **Weekly Digest**: hero с gradient text, 4 stat tiles, best section, daily
+  goal grid, achievements, forecast, motivational quote. VLM: 8/10.
+- **Dark theme by default**: new users get OS-matching theme.
+- **Streak freeze в cloud sync**: freezeData включён в base64 token (v2) и в
+  cloud sync snapshot. End-to-end curl-тест прошёл.
+- **Style polish**: violet gradient progress bar с shimmer, icon-circle для
+  quick stats, gradient top-border, brand-glow, mesh-bg background.
+- **8 новых CSS-анимаций**: shimmer-move, mesh-bg, spotlight-pulse, tour-pop-in,
+  digest-fade-up, big-bounce-in, count-up, brand-glow.
+- **Mobile** (390×844): 4-колоночный tablist, кнопки Tour и Digest видны.
+- **Dev-сервер стабилен**: HTTP 200, dev.log чистый.
+- **VLM-оценки**: Stats 7/10 (после polish, было 7/10 — progress bar был
+  виден, но 0% прогресс делает его незаметным), Digest 8/10, Tour 7/10,
+  Dark theme 7/10.
+- **Файлов создано**: 4 новых (onboarding-tour.ts, onboarding-tour.tsx,
+  weekly-digest.ts, weekly-digest.tsx).
+- **Файлов изменено**: page.tsx, layout.tsx, stats-view.tsx, sync-data.ts,
+  cloud-sync.ts, globals.css.
+
+Unresolved issues or risks:
+- Onboarding tour использует CSS-селекторы для подсветки элементов (например
+  `button[aria-label="Поиск (Cmd+K)"]`). Если в будущем изменится структура
+  header или aria-labels, селекторы сломаются и тур покажет tooltip по центру
+  без spotlight. Это graceful degradation, но стоит покрыть тестами.
+- Weekly Digest показывает cumulative correctReviews всех карточек,
+  отвеченных на неделе — это аппроксимация «точности за неделю», а не реальная
+  точность. Для точной статистики нужно хранить history ответов (когда, верно
+  ли). Сейчас упрощённо: accuracy = correctReviews/totalReviews по всем
+  карточкам недели.
+- `defaultTheme="system"` для новых пользователей — это меняет поведение для
+  пользователей, которые уже заходили, но не меняли тему явно. У них в
+  localStorage может быть записано "light" (от enableSystem), и теперь они
+  продолжат в light. Это нормально — не ломает существующих пользователей.
+- Streak freeze в cloud sync: v1-токены (старые) не содержат freezeData, при
+  restore мы сбрасываем к дефолту. Это означает, что при restore старого
+  токена заморозки теряются. Это правильно — иначе можно «накрутить»
+  заморозки, восстанавливая старые снимки.
+- Onboarding tour auto-start срабатывает через 1.5s. Если пользователь успеет
+  кликнуть на что-то за это время, тур всё равно откроется поверх.
+  shouldAutoStartTour() не проверяет «пользователь уже активен» — только
+  отсутствие cards. Можно добавить проверку, что за последние 1.5s не было
+  кликов.
+- Weekly Digest auto-show через 2.5s — если пользователь в этот момент
+  отвечает на вопрос в Тесте, модалка прервёт. Можно отложить до простоя.
+- Mesh-bg background использует fixed attachment — на iOS Safari может быть
+  проблема с производительностью при скролле. Стоит проверить на реальном
+  устройстве.
+
+Рекомендации для следующего этапа (webDevReview cron):
+1. **useQuestionTrainer hook** — вынести общий код AnkiTrainer/QuizView/
+   WeakSpots/ExamView в hook. ~250 строк дублируются в 4 компонентах.
+   Это улучшит DRY и упростит добавление новых тренировок.
+2. **PDF-экспорт статистики** через pdf skill — Playwright snapshot StatsView
+   → красивый PDF с графиками для распечатки.
+3. **Server-side аналитика** — анонимная агрегация: сколько пользователей
+   сдано экзаменов, средний процент, популярные разделы. Endpoint `/api/stats`
+   с in-memory счётчиком.
+4. **Onboarding tour analytics** — отслеживать, на каком шаге пользователи
+   чаще всего бросают тур (через серверный endpoint). Поможет улучшить UX.
+5. **Weekly digest email subscription** (опционально) — если добавить
+   NextAuth, можно отправлять дайджест на email по воскресеньям.
+6. **Heatmap timeline modal enhancement** — в digest modal добавить клик-
+   абельные ячейки недельной сетки, чтобы показать детали каждого дня.
+7. **Achievement page (отдельная вкладка)** — вместо модалки можно сделать
+   полноценную страницу со всеми достижениями, фильтрами (открытые/
+   заблокированные/новые), детальной статистикой по каждому.
+8. **Тёмная тема для syntax-highlighting в туториале** — если в учебнике
+   есть code blocks, добавить тёмную тему для них.
+

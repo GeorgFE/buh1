@@ -23,6 +23,7 @@ import {
 } from './anki-sm2'
 import { loadFavorites, saveFavorites } from './favorites'
 import { loadMistakes, saveMistakes } from './mistakes'
+import { loadStreakFreeze, saveStreakFreeze } from './streak-freeze'
 import {
   loadSettings,
   saveSettings,
@@ -30,7 +31,7 @@ import {
 } from './sync-data'
 
 const CLOUD_CODE_KEY = '1c-pro-cloud-sync-code-v1'
-const TOKEN_VERSION = 1
+const TOKEN_VERSION = 2
 
 export type CloudSyncResult =
   | { ok: true; syncCode: string; createdAt: string }
@@ -73,6 +74,7 @@ function buildBackupJson(): string {
     favorites: loadFavorites(),
     mistakes: loadMistakes(),
     settings: loadSettings(),
+    freezeData: loadStreakFreeze(),
   }
   return JSON.stringify(backup)
 }
@@ -92,6 +94,10 @@ function applyBackupJson(json: string): { ok: true } | { ok: false; error: strin
     saveFavorites(backup.favorites)
     saveMistakes(backup.mistakes)
     if (backup.settings) saveSettings(backup.settings)
+    // v2: применяем заморозки серии, если есть в снимке
+    if (backup.freezeData) {
+      saveStreakFreeze(backup.freezeData)
+    }
     return { ok: true }
   } catch (err) {
     return { ok: false, error: 'Не удалось разобрать JSON: ' + (err as Error).message }

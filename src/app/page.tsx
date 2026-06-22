@@ -21,9 +21,13 @@ import { QuizView } from '@/components/quiz-view'
 import { GlobalSearch } from '@/components/global-search'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { KeyboardShortcutsHelp, useKeyboardShortcutsHelp } from '@/components/keyboard-shortcuts-help'
+import { OnboardingTour } from '@/components/onboarding-tour'
+import { WeeklyDigest } from '@/components/weekly-digest'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { MNEMONICS } from '@/lib/mnemonics-data'
 import { GENERAL_STRATEGY, SECTIONS_ANALYSIS, PURE_MEMORY_TIPS } from '@/lib/analysis-data'
+import { shouldAutoStartTour } from '@/lib/onboarding-tour'
+import { shouldAutoShowDigest } from '@/lib/weekly-digest'
 import {
   Brain,
   Sparkles,
@@ -44,6 +48,8 @@ import {
   ChevronUp,
   Layers,
   Keyboard,
+  Compass,
+  Calendar,
 } from 'lucide-react'
 
 export default function Home() {
@@ -51,9 +57,25 @@ export default function Home() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [focusTicketId, setFocusTicketId] = useState<string | null>(null)
   const [sectionsExpanded, setSectionsExpanded] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false)
+  const [digestOpen, setDigestOpen] = useState(false)
   const shortcuts = useKeyboardShortcutsHelp()
   const totalAnalysisBlocks =
     GENERAL_STRATEGY.length + SECTIONS_ANALYSIS.reduce((acc, s) => acc + s.blocks.length, 0)
+
+  // Авто-старт onboarding-тура для новых пользователей (1 раз, после 1.5s задержки).
+  useEffect(() => {
+    if (!shouldAutoStartTour()) return
+    const t = setTimeout(() => setTourOpen(true), 1500)
+    return () => clearTimeout(t)
+  }, [])
+
+  // Авто-показ Weekly Digest в начале новой недели (если есть активность).
+  useEffect(() => {
+    if (!shouldAutoShowDigest()) return
+    const t = setTimeout(() => setDigestOpen(true), 2500)
+    return () => clearTimeout(t)
+  }, [])
 
   // Cmd+K / Ctrl+K to open global search
   useEffect(() => {
@@ -118,7 +140,7 @@ export default function Home() {
   const totalAvailable = SECTIONS.reduce((acc, s) => acc + s.total, 0)
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background mesh-bg">
       <header className="border-b bg-gradient-to-br from-violet-700 via-purple-700 to-fuchsia-700 text-white relative overflow-hidden shadow-lg shadow-violet-900/10">
         {/* Декоративный фоновый узор — двойной слой радиальных градиентов */}
         <div
@@ -140,7 +162,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-4 py-5 md:py-6 relative">
           <div className="flex items-start justify-between gap-3 mb-1">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="bg-white/15 backdrop-blur-md text-white rounded-2xl p-2.5 shadow-lg ring-1 ring-white/25 flex-shrink-0">
+              <div className="bg-white/15 backdrop-blur-md text-white rounded-2xl p-2.5 shadow-lg ring-1 ring-white/25 flex-shrink-0 brand-glow">
                 <GraduationCap className="w-7 h-7" />
               </div>
               <div className="min-w-0">
@@ -175,12 +197,32 @@ export default function Home() {
               <Button
                 variant="ghost"
                 size="sm"
+                onClick={() => setDigestOpen(true)}
+                className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
+                aria-label="Итоги недели"
+                title="Итоги недели"
+              >
+                <Calendar className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => shortcuts.setOpen(true)}
                 className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
                 aria-label="Горячие клавиши (?)"
                 title="Горячие клавиши (?)"
               >
                 <Keyboard className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setTourOpen(true)}
+                className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
+                aria-label="Тур по интерфейсу"
+                title="Тур по интерфейсу"
+              >
+                <Compass className="w-4 h-4" />
               </Button>
               <ThemeToggle />
             </div>
@@ -352,7 +394,7 @@ export default function Home() {
             <ExamView />
           </TabsContent>
           <TabsContent value="stats" className="mt-0">
-            <StatsView />
+            <StatsView onOpenDigest={() => setDigestOpen(true)} />
           </TabsContent>
           <TabsContent value="mistakes" className="mt-0">
             <MistakesView />
@@ -420,7 +462,9 @@ export default function Home() {
                 Нажмите <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">⌘K</kbd>{' '}
                 для мгновенного поиска по всем {TICKETS.length} билетам. Нажмите{' '}
                 <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">?</kbd>{' '}
-                для списка горячих клавиш.
+                для списка горячих клавиш или{' '}
+                <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">Compass</kbd>{' '}
+                для тура по интерфейсу.
               </p>
             </div>
           </div>
@@ -441,6 +485,8 @@ export default function Home() {
 
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} onSelectTicket={handleSelectTicket} />
       <KeyboardShortcutsHelp open={shortcuts.open} onOpenChange={shortcuts.setOpen} />
+      <OnboardingTour open={tourOpen} onClose={() => setTourOpen(false)} />
+      <WeeklyDigest open={digestOpen} onOpenChange={setDigestOpen} />
     </div>
   )
 }

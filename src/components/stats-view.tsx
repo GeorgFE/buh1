@@ -38,7 +38,7 @@ const SECTION_COLORS = [
   '#ef4444', '#84cc16', '#06b6d4', '#64748b',
 ]
 
-export function StatsView() {
+export function StatsView({ onOpenDigest }: { onOpenDigest?: () => void }) {
   const [mounted, setMounted] = useState(false)
   const tick = useProgressSync()
   const [progress, setProgress] = useState<Progress | null>(null)
@@ -298,16 +298,30 @@ export function StatsView() {
               </CardTitle>
               <CardDescription>Динамика подготовки к экзамену 1С:Профессионал</CardDescription>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportCsv}
-              className="flex-shrink-0"
-              title="Экспортировать прогресс в CSV"
-            >
-              <Download className="w-4 h-4 mr-1.5" />
-              <span className="hidden sm:inline">Экспорт</span> CSV
-            </Button>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              {onOpenDigest && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onOpenDigest}
+                  className="flex-shrink-0 bg-gradient-to-r from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-800 text-violet-700 dark:text-violet-300 hover:from-violet-100 hover:to-fuchsia-100 dark:hover:from-violet-900/40 dark:hover:to-fuchsia-900/40"
+                  title="Итоги недели"
+                >
+                  <Calendar className="w-4 h-4 mr-1.5" />
+                  <span className="hidden sm:inline">Итоги</span> недели
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportCsv}
+                className="flex-shrink-0"
+                title="Экспортировать прогресс в CSV"
+              >
+                <Download className="w-4 h-4 mr-1.5" />
+                <span className="hidden sm:inline">Экспорт</span> CSV
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -321,21 +335,28 @@ export function StatsView() {
               <div className="text-xs text-muted-foreground">до экзамена</div>
             </div>
           </div>
-          <Progress value={overallPercent} className="h-3 progress-animated" />
+          <div className="relative h-3 w-full overflow-hidden rounded-full bg-violet-100 dark:bg-violet-950/40 progress-animated">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-violet-600 transition-all duration-700 relative"
+              style={{ width: `${overallPercent}%` }}
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent shimmer-move" />
+            </div>
+          </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
-            <div className="text-center p-3 rounded-lg bg-background/60">
-              <div className="text-2xl font-bold tabular-nums">{data.level.level}</div>
+            <div className="text-center p-3 rounded-lg bg-background/60 border border-violet-100 dark:border-violet-900/30 hover:border-violet-300 dark:hover:border-violet-700 transition-colors">
+              <div className="text-2xl font-bold tabular-nums text-violet-600 dark:text-violet-400">{data.level.level}</div>
               <div className="text-xs text-muted-foreground">Уровень</div>
             </div>
-            <div className="text-center p-3 rounded-lg bg-background/60">
-              <div className="text-2xl font-bold tabular-nums">{progress!.xp}</div>
+            <div className="text-center p-3 rounded-lg bg-background/60 border border-violet-100 dark:border-violet-900/30 hover:border-violet-300 dark:hover:border-violet-700 transition-colors">
+              <div className="text-2xl font-bold tabular-nums text-violet-600 dark:text-violet-400">{progress!.xp}</div>
               <div className="text-xs text-muted-foreground">XP</div>
             </div>
-            <div className="text-center p-3 rounded-lg bg-background/60">
+            <div className="text-center p-3 rounded-lg bg-background/60 border border-orange-100 dark:border-orange-900/30 hover:border-orange-300 dark:hover:border-orange-700 transition-colors">
               <div className="text-2xl font-bold tabular-nums text-orange-500">{progress!.streak}</div>
               <div className="text-xs text-muted-foreground">Серия дней</div>
             </div>
-            <div className="text-center p-3 rounded-lg bg-background/60">
+            <div className="text-center p-3 rounded-lg bg-background/60 border border-sky-100 dark:border-sky-900/30 hover:border-sky-300 dark:hover:border-sky-700 transition-colors">
               <div className="text-2xl font-bold tabular-nums text-sky-500">{data.totalDue}</div>
               <div className="text-xs text-muted-foreground">На повторение</div>
             </div>
@@ -649,37 +670,52 @@ export function StatsView() {
 
       {/* Quick stats row */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <Card className="stat-card-hover">
-          <CardContent className="pt-5 pb-5 text-center">
-            <Star className="w-6 h-6 text-amber-500 mx-auto mb-2" />
+        <Card className="stat-card-hover overflow-hidden">
+          <CardContent className="pt-5 pb-5 text-center relative">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 to-yellow-500" />
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/40 mb-2">
+              <Star className="w-5 h-5 text-amber-500" />
+            </div>
             <div className="text-2xl font-bold tabular-nums">{favoritesCount}</div>
             <div className="text-xs text-muted-foreground">в избранном</div>
           </CardContent>
         </Card>
-        <Card className="stat-card-hover">
-          <CardContent className="pt-5 pb-5 text-center">
-            <AlertCircle className="w-6 h-6 text-red-500 mx-auto mb-2" />
+        <Card className="stat-card-hover overflow-hidden">
+          <CardContent className="pt-5 pb-5 text-center relative">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-400 to-red-500" />
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/40 mb-2">
+              <AlertCircle className="w-5 h-5 text-red-500" />
+            </div>
             <div className="text-2xl font-bold tabular-nums">{mistakesCount}</div>
             <div className="text-xs text-muted-foreground">в работе над ошибками</div>
           </CardContent>
         </Card>
-        <Card className="stat-card-hover">
-          <CardContent className="pt-5 pb-5 text-center">
-            <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto mb-2" />
+        <Card className="stat-card-hover overflow-hidden">
+          <CardContent className="pt-5 pb-5 text-center relative">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-500" />
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/40 mb-2">
+              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+            </div>
             <div className="text-2xl font-bold tabular-nums">{data.totalReviewed}</div>
             <div className="text-xs text-muted-foreground">всего попыток</div>
           </CardContent>
         </Card>
-        <Card className="stat-card-hover">
-          <CardContent className="pt-5 pb-5 text-center">
-            <Clock className="w-6 h-6 text-sky-500 mx-auto mb-2" />
+        <Card className="stat-card-hover overflow-hidden">
+          <CardContent className="pt-5 pb-5 text-center relative">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-400 to-cyan-500" />
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-950/40 mb-2">
+              <Clock className="w-5 h-5 text-sky-500" />
+            </div>
             <div className="text-2xl font-bold tabular-nums">{stats!.studiedDates.length}</div>
             <div className="text-xs text-muted-foreground">дней с занятиями</div>
           </CardContent>
         </Card>
-        <Card className="stat-card-hover">
-          <CardContent className="pt-5 pb-5 text-center">
-            <Snowflake className="w-6 h-6 text-cyan-500 mx-auto mb-2 ice-shimmer" />
+        <Card className="stat-card-hover overflow-hidden">
+          <CardContent className="pt-5 pb-5 text-center relative">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-blue-500" />
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-cyan-100 dark:bg-cyan-950/40 mb-2">
+              <Snowflake className="w-5 h-5 text-cyan-500 ice-shimmer" />
+            </div>
             <div className="text-2xl font-bold tabular-nums">
               {freezeSummary.available}
               <span className="text-sm text-muted-foreground">/{freezeSummary.max}</span>
