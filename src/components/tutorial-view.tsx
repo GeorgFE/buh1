@@ -42,7 +42,7 @@ export function TutorialView() {
             </Button>
           </div>
         </div>
-        <Card className="bg-indigo-50 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-900">
+        <Card className="bg-violet-50 dark:bg-violet-950/20 border-violet-200 dark:border-violet-900">
           <CardContent className="pt-6 space-y-4">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div>
@@ -52,12 +52,12 @@ export function TutorialView() {
                   <Badge variant="outline" className="text-xs"><Clock className="w-3 h-3 mr-1" />{tutorial.totalTime}</Badge>
                 </div>
                 <h2 className="text-xl font-bold mb-2">{tutorial.title}</h2>
-                <div className="flex items-start gap-2 text-sm"><Target className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" /><span className="text-muted-foreground"><strong>Цель:</strong> {tutorial.goal}</span></div>
+                <div className="flex items-start gap-2 text-sm"><Target className="w-4 h-4 text-violet-500 flex-shrink-0 mt-0.5" /><span className="text-muted-foreground"><strong>Цель:</strong> {tutorial.goal}</span></div>
               </div>
             </div>
             <Separator />
-            <div className="p-3 bg-indigo-100/50 dark:bg-indigo-950/50 rounded-lg">
-              <div className="text-xs font-medium text-indigo-700 dark:text-indigo-300 uppercase tracking-wide mb-1 flex items-center gap-1"><Lightbulb className="w-3 h-3" /> Главная идея</div>
+            <div className="p-3 bg-violet-100/50 dark:bg-violet-950/50 rounded-lg">
+              <div className="text-xs font-medium text-violet-700 dark:text-violet-300 uppercase tracking-wide mb-1 flex items-center gap-1"><Lightbulb className="w-3 h-3" /> Главная идея</div>
               <div className="text-sm leading-relaxed">{tutorial.bigIdea}</div>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -102,7 +102,7 @@ export function TutorialView() {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-indigo-50 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-900"><CardContent className="pt-6"><div className="flex items-start gap-3"><div className="bg-indigo-500 text-white rounded-full p-2 flex-shrink-0"><GraduationCap className="w-5 h-5" /></div><div><h3 className="font-semibold text-indigo-900 dark:text-indigo-100 mb-1">Учебник по 14 разделам</h3><p className="text-sm text-indigo-800 dark:text-indigo-200">Каждый раздел: главная идея, темы с тезисами и ошибками, стратегия и обязательные факты. Сворачивай темы, которые уже освоил — положение запоминается.</p></div></div></CardContent></Card>
+      <Card className="bg-violet-50 dark:bg-violet-950/20 border-violet-200 dark:border-violet-900"><CardContent className="pt-6"><div className="flex items-start gap-3"><div className="bg-violet-500 text-white rounded-full p-2 flex-shrink-0"><GraduationCap className="w-5 h-5" /></div><div><h3 className="font-semibold text-violet-900 dark:text-violet-100 mb-1">Учебник по 14 разделам</h3><p className="text-sm text-violet-800 dark:text-violet-200">Каждый раздел: главная идея, темы с тезисами и ошибками, стратегия и обязательные факты. Сворачивай темы, которые уже освоил — положение запоминается.</p></div></div></CardContent></Card>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {TUTORIALS.map(t => (
           <Card key={t.sectionId} className="cursor-pointer hover:shadow-md hover:border-primary transition-all flex flex-col" onClick={() => setActiveSection(t.sectionId)}>

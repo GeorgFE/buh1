@@ -232,7 +232,7 @@ function WeakSpotCard({ spot, rank }: { spot: WeakSpot; rank: number }) {
               </div>
               {spot.ticket.logic && (
                 <div>
-                  <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium mb-1 flex items-center gap-1">
+                  <div className="text-xs text-violet-600 dark:text-violet-400 font-medium mb-1 flex items-center gap-1">
                     <Brain className="w-3 h-3" />
                     Логика:
                   </div>
@@ -484,7 +484,7 @@ function WeakSpotsTrainer({
               </div>
               {currentTicket.logic && (
                 <div>
-                  <div className="text-xs text-indigo-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
+                  <div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
                     <Brain className="w-3 h-3" />Логика
                   </div>
                   <div className="text-sm text-muted-foreground leading-relaxed">

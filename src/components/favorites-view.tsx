@@ -71,7 +71,7 @@ export function FavoritesView() {
                   </CardHeader>
                   {isExpanded && <CardContent className="pt-0 space-y-3"><Separator />
                     <div><div className="text-xs text-emerald-600 uppercase tracking-wide mb-1 font-medium">✓ Правильный ответ</div><div className="text-sm font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded-lg border border-emerald-200 dark:border-emerald-900">{ticket.answer}</div></div>
-                    {ticket.logic && <div><div className="text-xs text-indigo-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed">{ticket.logic}</div></div>}
+                    {ticket.logic && <div><div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed">{ticket.logic}</div></div>}
                     {ticket.mnemonic && <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg"><div className="text-xs text-amber-700 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Sparkles className="w-3 h-3" />Мнемоника</div><div className="text-sm text-amber-900 dark:text-amber-100">{ticket.mnemonic}</div></div>}
                   </CardContent>}
                 </Card>

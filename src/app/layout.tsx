@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,8 +30,18 @@ export const metadata: Metadata = {
     "Anki",
   ],
   authors: [{ name: "Super Z (GLM)" }],
+  manifest: "/manifest.webmanifest",
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: [
+      { url: "/icon-192.svg", sizes: "192x192", type: "image/svg+xml" },
+      { url: "/icon-512.svg", sizes: "512x512", type: "image/svg+xml" },
+    ],
+    apple: "/icon-192.svg",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "1С:Профессионал",
+    statusBarStyle: "default",
   },
   openGraph: {
     title: "1С:Профессионал — Бухгалтерия 8 · Тренажёр",
@@ -44,6 +55,16 @@ export const metadata: Metadata = {
     description:
       "780 билетов, SM-2, ошибки, избранное, мнемотехники, логика, учебник, карта тем.",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#7c3aed" },
+    { media: "(prefers-color-scheme: dark)", color: "#5b21b6" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({
@@ -64,6 +85,7 @@ export default function RootLayout({
         >
           {children}
           <Toaster />
+          <ServiceWorkerRegistrar />
         </ThemeProvider>
       </body>
     </html>

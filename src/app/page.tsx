@@ -20,6 +20,7 @@ import { WeakSpotsView } from '@/components/weak-spots-view'
 import { QuizView } from '@/components/quiz-view'
 import { GlobalSearch } from '@/components/global-search'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { KeyboardShortcutsHelp, useKeyboardShortcutsHelp } from '@/components/keyboard-shortcuts-help'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { MNEMONICS } from '@/lib/mnemonics-data'
 import { GENERAL_STRATEGY, SECTIONS_ANALYSIS, PURE_MEMORY_TIPS } from '@/lib/analysis-data'
@@ -42,6 +43,7 @@ import {
   ChevronDown,
   ChevronUp,
   Layers,
+  Keyboard,
 } from 'lucide-react'
 
 export default function Home() {
@@ -49,6 +51,7 @@ export default function Home() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [focusTicketId, setFocusTicketId] = useState<string | null>(null)
   const [sectionsExpanded, setSectionsExpanded] = useState(false)
+  const shortcuts = useKeyboardShortcutsHelp()
   const totalAnalysisBlocks =
     GENERAL_STRATEGY.length + SECTIONS_ANALYSIS.reduce((acc, s) => acc + s.blocks.length, 0)
 
@@ -80,7 +83,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="border-b bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-600 text-white relative overflow-hidden shadow-lg shadow-indigo-900/10">
+      <header className="border-b bg-gradient-to-br from-violet-700 via-purple-700 to-fuchsia-700 text-white relative overflow-hidden shadow-lg shadow-violet-900/10">
         {/* Декоративный фоновый узор — двойной слой радиальных градиентов */}
         <div
           className="absolute inset-0 opacity-[0.12] pointer-events-none"
@@ -106,11 +109,11 @@ export default function Home() {
               </div>
               <div className="min-w-0">
                 <h1 className="text-xl md:text-3xl font-bold tracking-tight leading-tight">
-                  <span className="bg-gradient-to-r from-white via-white to-indigo-100 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-white via-white to-violet-100 bg-clip-text text-transparent">
                     1С:Профессионал
                   </span>{' '}
                   <span className="text-white/70 font-light">—</span>{' '}
-                  <span className="bg-gradient-to-r from-indigo-100 to-white bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-violet-100 to-white bg-clip-text text-transparent">
                     Бухгалтерия
                   </span>
                 </h1>
@@ -132,6 +135,16 @@ export default function Home() {
                 <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-white/30 bg-white/10 px-1.5 font-mono text-[10px] text-white/80">
                   ⌘K
                 </kbd>
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => shortcuts.setOpen(true)}
+                className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
+                aria-label="Горячие клавиши (?)"
+                title="Горячие клавиши (?)"
+              >
+                <Keyboard className="w-4 h-4" />
               </Button>
               <ThemeToggle />
             </div>
@@ -332,12 +345,12 @@ export default function Home() {
         </Tabs>
       </main>
 
-      <footer className="border-t bg-gradient-to-b from-background to-indigo-50/40 dark:from-background dark:to-indigo-950/15 mt-auto">
+      <footer className="border-t bg-gradient-to-b from-background to-violet-50/40 dark:from-background dark:to-violet-950/15 mt-auto">
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
             <div className="space-y-2">
               <div className="font-semibold flex items-center gap-2 text-foreground">
-                <span className="bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg p-1.5">
+                <span className="bg-violet-100 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 rounded-lg p-1.5">
                   <Brain className="w-4 h-4" />
                 </span>
                 Тест + Квиз + Ошибки
@@ -369,8 +382,9 @@ export default function Home() {
               </div>
               <p className="text-muted-foreground text-xs leading-relaxed pl-1">
                 Нажмите <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">⌘K</kbd>{' '}
-                для мгновенного поиска по всем {TICKETS.length} билетам. Отмечайте сложные вопросы
-                звёздочкой для повторения перед экзаменом.
+                для мгновенного поиска по всем {TICKETS.length} билетам. Нажмите{' '}
+                <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">?</kbd>{' '}
+                для списка горячих клавиш.
               </p>
             </div>
           </div>
@@ -381,7 +395,7 @@ export default function Home() {
               <strong className="text-foreground tabular-nums">{TICKETS.length}</strong> вопросов в базе
             </span>
             <span className="opacity-40">·</span>
-            <span className="text-indigo-600 dark:text-indigo-400">
+            <span className="text-violet-600 dark:text-violet-400">
               <Lightbulb className="w-3 h-3 inline mr-1" />
               Совет: сохраняйте прогресс через вкладку «Синхр.» перед закрытием браузера
             </span>
@@ -390,6 +404,7 @@ export default function Home() {
       </footer>
 
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} onSelectTicket={handleSelectTicket} />
+      <KeyboardShortcutsHelp open={shortcuts.open} onOpenChange={shortcuts.setOpen} />
     </div>
   )
 }

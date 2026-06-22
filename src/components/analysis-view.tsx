@@ -101,7 +101,7 @@ export function AnalysisView() {
   return (
     <div className="space-y-6">
       {/* Intro */}
-      <Card className="bg-gradient-to-br from-sky-50 to-indigo-50 dark:from-sky-950/30 dark:to-indigo-950/30 border-sky-200 dark:border-sky-900">
+      <Card className="bg-gradient-to-br from-sky-50 to-violet-50 dark:from-sky-950/30 dark:to-violet-950/30 border-sky-200 dark:border-sky-900">
         <CardContent className="pt-6">
           <div className="flex items-start gap-3">
             <div className="bg-sky-500 text-white rounded-full p-2 flex-shrink-0">

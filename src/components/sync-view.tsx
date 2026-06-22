@@ -201,15 +201,15 @@ export function SyncView() {
   return (
     <div className="space-y-6">
       {/* Интро */}
-      <Card className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/30 dark:to-blue-950/30 border-indigo-200 dark:border-indigo-900">
+      <Card className="bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-900">
         <CardContent className="pt-6">
           <div className="flex items-start gap-3">
-            <div className="bg-indigo-500 text-white rounded-full p-2 flex-shrink-0">
+            <div className="bg-violet-500 text-white rounded-full p-2 flex-shrink-0">
               <Cloud className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-semibold text-indigo-900 dark:text-indigo-100 mb-1">Зачем нужен токен</h3>
-              <p className="text-sm text-indigo-800 dark:text-indigo-200 leading-relaxed">
+              <h3 className="font-semibold text-violet-900 dark:text-violet-100 mb-1">Зачем нужен токен</h3>
+              <p className="text-sm text-violet-800 dark:text-violet-200 leading-relaxed">
                 Прогресс хранится только в этом браузере. Если вы очистите кэш, смените устройство или откроете сайт в режиме инкогнито — всё пропадёт.
                 Токен — это «цифровая подпись» вашего прогресса: один короткий код, в котором зашифрованы все ответы, избранное, ошибки и настройки.
                 Сгенерируйте его, сохраните (скопируйте или скачайте файл), а на новом устройстве вставьте — и весь прогресс восстановится.
@@ -232,7 +232,7 @@ export function SyncView() {
             <StatBox label="Изучено карточек" value={summary.cards} color="text-emerald-600" />
             <StatBox label="Накоплено XP" value={summary.xp} color="text-amber-600" />
             <StatBox label="Серия дней" value={summary.streak} color="text-orange-600" />
-            <StatBox label="В избранном" value={summary.favorites} color="text-indigo-600" />
+            <StatBox label="В избранном" value={summary.favorites} color="text-violet-600" />
             <StatBox label="Ошибок в работе" value={summary.mistakes} color="text-red-600" />
             <StatBox label="Дней с занятиями" value={summary.studiedDates} color="text-sky-600" />
           </div>

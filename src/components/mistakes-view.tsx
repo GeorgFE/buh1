@@ -81,7 +81,7 @@ export function MistakesView() {
           })}</div>
           {showResult && <div className="space-y-3"><Separator />
             <div className={`p-3 rounded-lg border-2 ${lastWasCorrect ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30' : 'border-red-300 bg-red-50 dark:bg-red-950/30'}`}><div className={`text-sm font-medium ${lastWasCorrect ? 'text-emerald-700' : 'text-red-700'}`}>{lastWasCorrect ? '✅ Верно! Билет удалён из ошибок.' : '❌ Снова неправильно! Билет останется.'}</div></div>
-            {currentTicket.logic && <div><div className="text-xs text-indigo-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed">{currentTicket.logic}</div></div>}
+            {currentTicket.logic && <div><div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed">{currentTicket.logic}</div></div>}
             {currentTicket.mnemonic && <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg"><div className="text-xs text-amber-700 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Sparkles className="w-3 h-3" />Мнемоника</div><div className="text-sm text-amber-900 dark:text-amber-100">{currentTicket.mnemonic}</div></div>}
           </div>}
         </CardContent>

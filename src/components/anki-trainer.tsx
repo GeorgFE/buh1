@@ -207,7 +207,7 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
       </CardContent></Card>
 
       {sessionStats.studied > 0 && (
-        <Card className="bg-indigo-50 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-900"><CardContent className="pt-4 pb-4">
+        <Card className="bg-violet-50 dark:bg-violet-950/20 border-violet-200 dark:border-violet-900"><CardContent className="pt-4 pb-4">
           <div className="flex items-center justify-between text-sm flex-wrap gap-2">
             <span className="font-medium">📊 Сессия:</span>
             <div className="flex gap-4">
@@ -309,7 +309,7 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
                   <div className={`text-sm font-medium ${lastWasCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>{lastWasCorrect ? '✅ Верно!' : '❌ Неправильно!'}</div>
                   <div className="text-xs text-muted-foreground mt-1">{lastWasCorrect ? `+${xpForRating(4)} XP · Следующий показ через ${progress.cards[currentTicket.id]?.interval || 1} дн.` : `+${xpForRating(0)} XP · Вопрос будет показан снова через 10 минут`}</div>
                 </div>
-                {currentTicket.logic && <div><div className="text-xs text-indigo-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed">{currentTicket.logic}</div></div>}
+                {currentTicket.logic && <div><div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed">{currentTicket.logic}</div></div>}
                 {currentTicket.mnemonic && <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg"><div className="text-xs text-amber-700 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Sparkles className="w-3 h-3" />Мнемоника</div><div className="text-sm text-amber-900 dark:text-amber-100">{currentTicket.mnemonic}</div></div>}
               </div>
             )}

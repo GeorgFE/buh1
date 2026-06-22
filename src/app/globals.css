@@ -393,17 +393,7 @@ mark {
   color: oklch(0.95 0 0);
 }
 
-/* Card depth — improved shadow for primary content cards */
-.card-depth {
-  box-shadow:
-    0 1px 2px 0 oklch(0.5 0.1 264 / 0.04),
-    0 4px 12px -2px oklch(0.5 0.1 264 / 0.06);
-}
-.dark .card-depth {
-  box-shadow:
-    0 1px 2px 0 oklch(0 0 0 / 0.2),
-    0 4px 12px -2px oklch(0 0 0 / 0.3);
-}
+/* Card depth — moved to round 6 (see below, refined violet-tinted shadow) */
 
 /* Quiz mini-map button transitions */
 .quiz-mini-cell {
@@ -411,6 +401,128 @@ mark {
 }
 .quiz-mini-cell:hover {
   transform: scale(1.15);
+}
+
+/* ===== Round 6 style polish ===== */
+
+/* Active tab trigger — subtle violet glow */
+@keyframes tab-active-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 oklch(0.6 0.2 295 / 0);
+  }
+  50% {
+    box-shadow: 0 0 0 3px oklch(0.6 0.2 295 / 0.12);
+  }
+}
+[data-state='active'][role='tab'] {
+  animation: tab-active-glow 2.5s ease-in-out infinite;
+}
+
+/* Button press feedback — quick scale-down on active */
+Button:active:not(:disabled),
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Better focus-visible rings (violet-tinted) for keyboard navigation */
+:focus-visible {
+  outline: 2px solid oklch(0.6 0.2 295);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Card depth — refined violet-tinted shadow for primary cards */
+.card-depth {
+  box-shadow:
+    0 1px 2px 0 oklch(0.5 0.1 295 / 0.04),
+    0 4px 12px -2px oklch(0.5 0.15 295 / 0.08),
+    0 12px 32px -8px oklch(0.5 0.2 295 / 0.06);
+}
+.dark .card-depth {
+  box-shadow:
+    0 1px 2px 0 oklch(0 0 0 / 0.2),
+    0 4px 12px -2px oklch(0 0 0 / 0.3),
+    0 12px 32px -8px oklch(0 0 0 / 0.4);
+}
+
+/* Confetti-like sparkle for high quiz scores — used on results hero when accuracy >= 90% */
+@keyframes sparkle-twinkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(180deg);
+  }
+}
+.sparkle::before,
+.sparkle::after {
+  content: '✦';
+  position: absolute;
+  font-size: 1.25rem;
+  color: oklch(0.85 0.15 60);
+  animation: sparkle-twinkle 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.sparkle::before {
+  top: 10%;
+  left: 15%;
+  animation-delay: 0s;
+}
+.sparkle::after {
+  top: 60%;
+  right: 12%;
+  animation-delay: 0.9s;
+}
+
+/* Daily goal progress ring — smooth stroke animation */
+.progress-ring-circle {
+  transition: stroke-dashoffset 700ms cubic-bezier(0.4, 0, 0.2, 1),
+              stroke 300ms ease-out;
+}
+
+/* Mini bar chart cell — stagger fade-in */
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow 400ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+/* Glassmorphism panel — used in keyboard shortcuts dialog header */
+.glass-panel {
+  background: linear-gradient(
+    135deg,
+    oklch(1 0 0 / 0.8),
+    oklch(0.97 0.01 295 / 0.6)
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.dark .glass-panel {
+  background: linear-gradient(
+    135deg,
+    oklch(0.18 0.01 295 / 0.7),
+    oklch(0.13 0 0 / 0.7)
+  );
+}
+
+/* Settings preset card — refined hover lift */
+.preset-card {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.preset-card:hover {
+  transform: translateY(-2px);
+}
+.preset-card[data-active='true'] {
+  box-shadow: 0 8px 20px -6px oklch(0.6 0.2 295 / 0.25);
 }
 
 /* Reduced-motion respect — disable animations for users who prefer it */

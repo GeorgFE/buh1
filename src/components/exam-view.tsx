@@ -388,7 +388,7 @@ export function ExamView() {
         {/* Подсказка по клавишам */}
         <Card className="bg-muted/30 border-dashed">
           <CardContent className="pt-4 pb-4 flex items-start gap-3 text-xs text-muted-foreground">
-            <Keyboard className="w-4 h-4 mt-0.5 flex-shrink-0 text-indigo-500" />
+            <Keyboard className="w-4 h-4 mt-0.5 flex-shrink-0 text-violet-500" />
             <div className="space-y-1">
               <div className="font-medium text-foreground">Горячие клавиши во время экзамена:</div>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -608,7 +608,7 @@ export function ExamView() {
         {/* Детальный разбор */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2"><AlertCircle className="w-5 h-5 text-indigo-500" />Разбор ответов</CardTitle>
+            <CardTitle className="text-lg flex items-center gap-2"><AlertCircle className="w-5 h-5 text-violet-500" />Разбор ответов</CardTitle>
             <CardDescription>Проверьте правильные ответы на каждый вопрос</CardDescription>
           </CardHeader>
           <CardContent>

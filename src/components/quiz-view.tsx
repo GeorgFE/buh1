@@ -29,6 +29,9 @@ import {
   Layers,
   Zap,
   AlertCircle,
+  Download,
+  FileJson,
+  FileSpreadsheet,
 } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS, type Ticket } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
@@ -44,6 +47,7 @@ import {
   type Progress,
 } from '@/lib/anki-sm2'
 import { addMistake, removeMistake } from '@/lib/mistakes'
+import { buildQuizResultCsv, buildQuizResultJson, downloadTextFile } from '@/lib/quiz-export'
 
 type Phase = 'setup' | 'running' | 'results'
 
@@ -62,7 +66,7 @@ type QuizQuestion = {
   timeSpentMs: number
 }
 
-type QuizResult = {
+export type QuizResult = {
   questions: QuizQuestion[]
   totalTimeMs: number
   config: QuizConfig
@@ -655,7 +659,7 @@ export function QuizView() {
                 </div>
                 {q.ticket.logic && (
                   <div>
-                    <div className="text-xs text-indigo-600 dark:text-indigo-400 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
+                    <div className="text-xs text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
                       <Brain className="w-3 h-3" />
                       Логика
                     </div>
@@ -769,7 +773,7 @@ export function QuizView() {
     return (
       <div className="space-y-5">
         {/* Hero results card */}
-        <Card className="border-2 overflow-hidden relative">
+        <Card className={`border-2 overflow-hidden relative ${accuracy >= 90 ? 'sparkle' : ''}`}>
           <div
             className="absolute inset-0 opacity-[0.08] pointer-events-none"
             style={{
@@ -827,6 +831,49 @@ export function QuizView() {
             Изменить настройки
           </Button>
         </div>
+
+        {/* Export results */}
+        <Card className="bg-muted/30 border-dashed">
+          <CardContent className="py-4">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center flex-shrink-0">
+                  <Download className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-medium">Сохранить результат квиза</div>
+                  <div className="text-xs text-muted-foreground">Все вопросы, ответы, время и итоги — для отслеживания прогресса</div>
+                </div>
+              </div>
+              <div className="flex gap-2 flex-shrink-0">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const csv = buildQuizResultCsv(result)
+                    const ts = new Date(result.endedAt).toISOString().replace(/[:.]/g, '-').slice(0, 19)
+                    downloadTextFile(`1c-pro-quiz-${ts}.csv`, csv, 'text/csv;charset=utf-8;')
+                  }}
+                >
+                  <FileSpreadsheet className="w-4 h-4 mr-1.5" />
+                  CSV
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const json = buildQuizResultJson(result)
+                    const ts = new Date(result.endedAt).toISOString().replace(/[:.]/g, '-').slice(0, 19)
+                    downloadTextFile(`1c-pro-quiz-${ts}.json`, json, 'application/json;charset=utf-8;')
+                  }}
+                >
+                  <FileJson className="w-4 h-4 mr-1.5" />
+                  JSON
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Section breakdown */}
         <Card>

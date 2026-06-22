@@ -14,6 +14,7 @@ import { loadSettings } from '@/lib/sync-data'
 import { buildProgressCsv, downloadCsv } from '@/lib/csv-export'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar, Download } from 'lucide-react'
+import { DailyGoalWidget } from '@/components/daily-goal-widget'
 import {
   ChartContainer,
   ChartTooltip,
@@ -206,12 +207,12 @@ export function StatsView() {
   return (
     <div className="space-y-6">
       {/* Hero overall progress */}
-      <Card className="border-2 bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/30 dark:to-blue-950/30 border-indigo-200 dark:border-indigo-800">
+      <Card className="border-2 bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-800 card-depth">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2 text-xl">
-                <TrendingUp className="w-5 h-5 text-indigo-500" />
+                <TrendingUp className="w-5 h-5 text-violet-500" />
                 Общий прогресс
               </CardTitle>
               <CardDescription>Динамика подготовки к экзамену 1С:Профессионал</CardDescription>
@@ -235,7 +236,7 @@ export function StatsView() {
               <div className="text-sm text-muted-foreground mt-1">билетов изучено ({overallPercent}%)</div>
             </div>
             <div className="text-right">
-              <div className="text-3xl font-bold text-gradient" style={{ '--gradient-from': 'oklch(0.55 0.22 264)', '--gradient-to': 'oklch(0.5 0.22 220)' } as React.CSSProperties}>{overallPercent}%</div>
+              <div className="text-3xl font-bold text-gradient" style={{ '--gradient-from': 'oklch(0.55 0.22 295)', '--gradient-to': 'oklch(0.6 0.25 320)' } as React.CSSProperties}>{overallPercent}%</div>
               <div className="text-xs text-muted-foreground">до экзамена</div>
             </div>
           </div>
@@ -260,6 +261,9 @@ export function StatsView() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Daily goal widget */}
+      <DailyGoalWidget stats={stats} />
 
       {/* Activity heatmap (last 14 days line chart) */}
       <Card>
