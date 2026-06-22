@@ -203,3 +203,149 @@ kbd {
     opacity: 0.7;
   }
 }
+
+/* ===== Round 4 style polish ===== */
+
+/* Gradient text utility — for hero numbers / titles */
+.text-gradient {
+  background-image: linear-gradient(135deg, var(--gradient-from, oklch(0.55 0.22 264)), var(--gradient-to, oklch(0.5 0.22 220)));
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Card hover lift — subtle but satisfying on interactive cards */
+.card-hover-lift {
+  transition: transform 200ms ease-out, box-shadow 200ms ease-out, border-color 200ms ease-out;
+}
+.card-hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -8px oklch(0.5 0.15 264 / 0.15);
+}
+
+/* Stagger fade-in for list items */
+@keyframes stagger-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.stagger-item {
+  animation: stagger-fade-in 300ms ease-out backwards;
+}
+
+/* Shine animation for unlocked achievement badges */
+@keyframes achievement-shine {
+  0% {
+    background-position: -100% 0;
+  }
+  60%, 100% {
+    background-position: 200% 0;
+  }
+}
+.achievement-shine {
+  position: relative;
+  overflow: hidden;
+}
+.achievement-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  animation: achievement-shine 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* XP-gain pop animation — when user gains XP, show a brief scale pulse */
+@keyframes xp-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.15);
+    color: oklch(0.7 0.2 84);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.xp-pop {
+  animation: xp-pop 600ms ease-out;
+}
+
+/* Correct/wrong answer reveal animation */
+@keyframes reveal-correct {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+}
+.reveal-correct {
+  animation: reveal-correct 250ms ease-out;
+}
+
+/* Subtle progress bar fill animation */
+@keyframes progress-fill {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.progress-animated {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: progress-fill 2s linear infinite;
+}
+
+/* Tab trigger active state — gradient bottom border */
+.tab-trigger-active-glow {
+  position: relative;
+}
+.tab-trigger-active-glow[data-state='active']::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, oklch(0.55 0.22 264), transparent);
+  border-radius: 9999px;
+  opacity: 0.6;
+}
+
+/* Reduced-motion respect — disable animations for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

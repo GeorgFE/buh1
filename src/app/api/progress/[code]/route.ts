@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { checkRateLimit, getClientIP } from '@/lib/rate-limit'
 
 /**
  * PUT /api/progress/[code]
@@ -11,14 +12,35 @@ import { db } from '@/lib/db'
  * Ответ:
  *   200 OK: { "syncCode": "...", "updatedAt": "..." }
  *   404 Not Found: { "error": "Код не найден" }
+ *   429 Too Many Requests: { "error": "...", "retryAfter": <seconds> }
+ *
+ * Rate limit: 30 PUT-запросов в минуту на IP.
  */
 const MAX_DATA_SIZE = 5 * 1024 * 1024
+const PUT_RATE_LIMIT = { limit: 30, windowMs: 60 * 1000 }
+const DELETE_RATE_LIMIT = { limit: 10, windowMs: 60 * 1000 }
 
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ code: string }> }
 ) {
   try {
+    // Rate limit check
+    const ip = getClientIP(request)
+    const rl = checkRateLimit(`progress:put:${ip}`, PUT_RATE_LIMIT)
+    if (!rl.allowed) {
+      return NextResponse.json(
+        {
+          error: `Слишком много запросов на обновление (${rl.limit} в минуту). Попробуйте позже.`,
+          retryAfter: Math.ceil(rl.resetInMs / 1000),
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(Math.ceil(rl.resetInMs / 1000)) },
+        },
+      )
+    }
+
     const { code } = await params
     if (!/^[A-Z0-9]{8}$/.test(code)) {
       return NextResponse.json(
@@ -87,10 +109,26 @@ export async function PUT(
  *   404 Not Found: { "error": "Код не найден" }
  */
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ code: string }> }
 ) {
   try {
+    // Rate limit check
+    const ip = getClientIP(request)
+    const rl = checkRateLimit(`progress:delete:${ip}`, DELETE_RATE_LIMIT)
+    if (!rl.allowed) {
+      return NextResponse.json(
+        {
+          error: `Слишком много запросов на удаление (${rl.limit} в минуту). Попробуйте позже.`,
+          retryAfter: Math.ceil(rl.resetInMs / 1000),
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(Math.ceil(rl.resetInMs / 1000)) },
+        },
+      )
+    }
+
     const { code } = await params
     if (!/^[A-Z0-9]{8}$/.test(code)) {
       return NextResponse.json(

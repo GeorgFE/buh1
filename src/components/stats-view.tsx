@@ -11,7 +11,9 @@ import { loadProgress, loadStats, levelFromXp, isDue, type Progress, type Stats 
 import { loadFavorites } from '@/lib/favorites'
 import { loadMistakes } from '@/lib/mistakes'
 import { loadSettings } from '@/lib/sync-data'
-import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar } from 'lucide-react'
+import { buildProgressCsv, downloadCsv } from '@/lib/csv-export'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar, Download } from 'lucide-react'
 import {
   ChartContainer,
   ChartTooltip,
@@ -34,6 +36,7 @@ export function StatsView() {
   const [stats, setStats] = useState<ProgressStats | null>(null)
   const [favoritesCount, setFavoritesCount] = useState(0)
   const [mistakesCount, setMistakesCount] = useState(0)
+  const [heatmapDay, setHeatmapDay] = useState<{ date: string; label: string; count: number } | null>(null)
 
   useEffect(() => {
     setMounted(true)
@@ -42,6 +45,13 @@ export function StatsView() {
     setFavoritesCount(loadFavorites().ticketIds.length)
     setMistakesCount(loadMistakes().length)
   }, [])
+
+  const handleExportCsv = () => {
+    if (!progress || !stats) return
+    const csv = buildProgressCsv({ progress, stats })
+    const today = new Date().toISOString().split('T')[0]
+    downloadCsv(`1c-pro-progress-${today}.csv`, csv)
+  }
 
   const data = useMemo(() => {
     if (!progress || !stats) return null
@@ -198,11 +208,25 @@ export function StatsView() {
       {/* Hero overall progress */}
       <Card className="border-2 bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/30 dark:to-blue-950/30 border-indigo-200 dark:border-indigo-800">
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <TrendingUp className="w-5 h-5 text-indigo-500" />
-            Общий прогресс
-          </CardTitle>
-          <CardDescription>Динамика подготовки к экзамену 1С:Профессионал</CardDescription>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <TrendingUp className="w-5 h-5 text-indigo-500" />
+                Общий прогресс
+              </CardTitle>
+              <CardDescription>Динамика подготовки к экзамену 1С:Профессионал</CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportCsv}
+              className="flex-shrink-0"
+              title="Экспортировать прогресс в CSV"
+            >
+              <Download className="w-4 h-4 mr-1.5" />
+              <span className="hidden sm:inline">Экспорт</span> CSV
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-end justify-between">
@@ -211,11 +235,11 @@ export function StatsView() {
               <div className="text-sm text-muted-foreground mt-1">билетов изучено ({overallPercent}%)</div>
             </div>
             <div className="text-right">
-              <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{overallPercent}%</div>
+              <div className="text-3xl font-bold text-gradient" style={{ '--gradient-from': 'oklch(0.55 0.22 264)', '--gradient-to': 'oklch(0.5 0.22 220)' } as React.CSSProperties}>{overallPercent}%</div>
               <div className="text-xs text-muted-foreground">до экзамена</div>
             </div>
           </div>
-          <Progress value={overallPercent} className="h-3" />
+          <Progress value={overallPercent} className="h-3 progress-animated" />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
             <div className="text-center p-3 rounded-lg bg-background/60">
               <div className="text-2xl font-bold tabular-nums">{data.level.level}</div>
@@ -322,11 +346,13 @@ export function StatsView() {
                       ]
                       const title = `${cell.dayLabel}: ${cell.count} вопр.`
                       return (
-                        <div
+                        <button
                           key={`c-${wi}-${di}`}
-                          className={`w-3.5 h-3.5 rounded-[3px] transition-all hover:ring-2 hover:ring-emerald-500/40 hover:ring-offset-1 hover:ring-offset-background cursor-default ${colorClasses[intensity]}`}
+                          type="button"
+                          className={`w-3.5 h-3.5 rounded-[3px] transition-all hover:ring-2 hover:ring-emerald-500/40 hover:ring-offset-1 hover:ring-offset-background hover:scale-110 cursor-pointer ${colorClasses[intensity]}`}
                           title={title}
                           aria-label={title}
+                          onClick={() => setHeatmapDay({ date: cell.date, label: cell.dayLabel, count: cell.count })}
                         />
                       )
                     })}
@@ -353,8 +379,18 @@ export function StatsView() {
               <span>Всего вопросов: <strong className="text-foreground">{data.totalHeatmapQuestions}</strong></span>
             </div>
           </div>
+          <p className="mt-2 text-[11px] text-muted-foreground/80">
+            Нажмите на любую ячейку, чтобы увидеть детали активности в этот день.
+          </p>
         </CardContent>
       </Card>
+
+      {/* Heatmap day detail modal */}
+      <HeatmapDayDialog
+        day={heatmapDay}
+        progress={progress}
+        onClose={() => setHeatmapDay(null)}
+      />
 
       {/* Section progress bar chart */}
       <Card>
@@ -451,9 +487,9 @@ export function StatsView() {
                 return (
                   <div
                     key={a.id}
-                    className={`p-3 rounded-lg border text-center transition-all ${
+                    className={`p-3 rounded-lg border text-center transition-all card-hover-lift ${
                       a.unlocked
-                        ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800'
+                        ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 achievement-shine'
                         : 'border-border bg-muted/30 opacity-60 grayscale'
                     }`}
                   >
@@ -500,5 +536,122 @@ export function StatsView() {
         </Card>
       </div>
     </div>
+  )
+}
+
+/**
+ * Модальное окно с деталями активности за выбранный день heatmap.
+ * Показывает список билетов, которые изучались в этот день (по lastReviewed).
+ */
+function HeatmapDayDialog({
+  day,
+  progress,
+  onClose,
+}: {
+  day: { date: string; label: string; count: number } | null
+  progress: Progress | null
+  onClose: () => void
+}) {
+  // Находим билеты, отвеченные в этот день (по дате lastReviewed)
+  const ticketsToday = useMemo(() => {
+    if (!day || !progress) return []
+    // Парсим ISO-дату дня как локальную (без timezone-сдвига)
+    const [yyyy, mm, dd] = day.date.split('-').map(Number)
+    const start = new Date(yyyy, mm - 1, dd, 0, 0, 0, 0).getTime()
+    const end = start + 24 * 60 * 60 * 1000 - 1
+    return Object.values(progress.cards)
+      .filter(c => c.lastReviewed !== null && c.lastReviewed >= start && c.lastReviewed <= end)
+      .sort((a, b) => (b.lastReviewed ?? 0) - (a.lastReviewed ?? 0))
+      .map(c => {
+        const ticket = TICKETS.find(t => t.id === c.id)
+        const section = ticket ? SECTIONS.find(s => s.id === ticket.section) : null
+        return { card: c, ticket, section }
+      })
+      .filter(item => item.ticket)
+  }, [day, progress])
+
+  return (
+    <Dialog open={day !== null} onOpenChange={(open) => { if (!open) onClose() }}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-emerald-500" />
+            {day ? day.label : ''}
+          </DialogTitle>
+          <DialogDescription>
+            {day && (
+              <>
+                Изучено <strong className="text-foreground">{day.count}</strong>{' '}
+                {day.count === 1 ? 'билет' : day.count >= 2 && day.count <= 4 ? 'билета' : 'билетов'} в этот день.
+                {' '}Записано в карточки: <strong className="text-foreground">{ticketsToday.length}</strong>.
+              </>
+            )}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="mt-2 max-h-[60vh] overflow-y-auto pr-1">
+          {day && day.count === 0 ? (
+            <div className="text-center py-8 text-muted-foreground text-sm">
+              В этот день вы не занимались.
+              <br />
+              Откройте вкладку «Тест» и ответьте на несколько вопросов!
+            </div>
+          ) : ticketsToday.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground text-sm">
+              За этот день не найдено карточек с историей ответов.
+              <br />
+              <span className="text-xs">
+                (Возможно, данные были синхронизированы с другого устройства без истории отзывов.)
+              </span>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {ticketsToday.map((item, idx) => {
+                const acc = item.card.totalReviews > 0
+                  ? Math.round((item.card.correctReviews / item.card.totalReviews) * 100)
+                  : 100
+                return (
+                  <div
+                    key={item.card.id}
+                    className="flex items-start gap-2 p-2 rounded-md border bg-card/40 hover:bg-card transition-colors"
+                  >
+                    <div className="flex-shrink-0 w-6 h-6 rounded bg-muted text-muted-foreground text-[10px] font-bold flex items-center justify-center tabular-nums">
+                      {idx + 1}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                        {item.section && (
+                          <Badge className={`${item.section.color} text-[10px] py-0`}>
+                            {item.section.short}
+                          </Badge>
+                        )}
+                        {item.ticket && (
+                          <span className="text-[10px] text-muted-foreground">
+                            №{item.ticket.number}
+                          </span>
+                        )}
+                        <Badge
+                          variant="outline"
+                          className={`text-[10px] py-0 ml-auto ${
+                            acc < 50 ? 'border-rose-300 text-rose-700 dark:text-rose-400'
+                            : 'border-emerald-300 text-emerald-700 dark:text-emerald-400'
+                          }`}
+                        >
+                          {acc}%
+                        </Badge>
+                      </div>
+                      {item.ticket && (
+                        <div className="text-xs leading-snug line-clamp-2">
+                          {item.ticket.question}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }

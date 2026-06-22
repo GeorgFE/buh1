@@ -15,11 +15,12 @@ import { BigDiagram } from '@/components/big-diagram'
 import { SyncView } from '@/components/sync-view'
 import { StatsView } from '@/components/stats-view'
 import { ExamView } from '@/components/exam-view'
+import { WeakSpotsView } from '@/components/weak-spots-view'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { MNEMONICS } from '@/lib/mnemonics-data'
 import { GENERAL_STRATEGY, SECTIONS_ANALYSIS, PURE_MEMORY_TIPS } from '@/lib/analysis-data'
-import { Brain, Sparkles, BookOpen, GraduationCap, Lightbulb, Star, AlertCircle, Map, Cloud, Network, BarChart3, Trophy } from 'lucide-react'
+import { Brain, Sparkles, BookOpen, GraduationCap, Lightbulb, Star, AlertCircle, Map, Cloud, Network, BarChart3, Trophy, Target } from 'lucide-react'
 
 export default function Home() {
   const [tab, setTab] = useState('anki')
@@ -53,7 +54,7 @@ export default function Home() {
               </div>
               <div className="min-w-0">
                 <h1 className="text-xl md:text-3xl font-bold tracking-tight leading-tight">
-                  1С:Профессионал <span className="text-white/70 font-light">—</span> Бухгалтерия
+                  <span className="bg-gradient-to-r from-white via-white to-indigo-100 bg-clip-text text-transparent">1С:Профессионал</span> <span className="text-white/70 font-light">—</span> <span className="bg-gradient-to-r from-indigo-100 to-white bg-clip-text text-transparent">Бухгалтерия</span>
                 </h1>
                 <p className="text-xs md:text-sm text-white/75 leading-snug mt-0.5">
                   Тренажёр · Тест · Экзамен · Статистика · Мнемотехники · Учебник
@@ -90,8 +91,9 @@ export default function Home() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-11 mb-6 h-auto">
+          <TabsList className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 mb-6 h-auto">
             <TabsTrigger value="anki" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Brain className="w-4 h-4" /><span className="font-medium text-xs">Тест</span></div><span className="text-[10px] text-muted-foreground">{TICKETS.length}</span></TabsTrigger>
+            <TabsTrigger value="weak" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Target className="w-4 h-4" /><span className="font-medium text-xs">Слабые</span></div><span className="text-[10px] text-muted-foreground">Отработка</span></TabsTrigger>
             <TabsTrigger value="exam" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Trophy className="w-4 h-4" /><span className="font-medium text-xs">Экзамен</span></div><span className="text-[10px] text-muted-foreground">14 вопр.</span></TabsTrigger>
             <TabsTrigger value="stats" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><BarChart3 className="w-4 h-4" /><span className="font-medium text-xs">Статистика</span></div><span className="text-[10px] text-muted-foreground">Прогресс</span></TabsTrigger>
             <TabsTrigger value="mistakes" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><AlertCircle className="w-4 h-4" /><span className="font-medium text-xs">Ошибки</span></div><span className="text-[10px] text-muted-foreground">Отработка</span></TabsTrigger>
@@ -105,6 +107,7 @@ export default function Home() {
           </TabsList>
 
           <TabsContent value="anki" className="mt-0"><AnkiTrainer /></TabsContent>
+          <TabsContent value="weak" className="mt-0"><WeakSpotsView /></TabsContent>
           <TabsContent value="exam" className="mt-0"><ExamView /></TabsContent>
           <TabsContent value="stats" className="mt-0"><StatsView /></TabsContent>
           <TabsContent value="mistakes" className="mt-0"><MistakesView /></TabsContent>

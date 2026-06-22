@@ -438,3 +438,191 @@ Unresolved issues or risks:
 8. **Перевести keyboard handler на useKeyPress hook** — вынести в
    переиспользуемый хук для возможного использования в AnkiTrainer
    (тоже было бы удобно: 1-4 для ответа, Space для «Далее»).
+
+---
+
+Task ID: 4
+Agent: webDevReview cron (round 3)
+Task: QA всех 12 вкладок, исправление критического бага с потерей прогресса,
+      добавление 5 новых функций (weak spots trainer, CSV export, heatmap click
+      modal, keyboard nav в AnkiTrainer, rate-limiting на API), полировка стиля.
+
+Work Log:
+- Прочитал worklog.md (Task ID 1, 2, 3) — проект имеет 11 вкладок, тёмную тему,
+  статистику с графиками, режим экзамена, cloud sync API. Рекомендации:
+  weak-spots trainer, CSV export, rate-limiting, heatmap timeline modal,
+  keyboard nav в основном тесте.
+- Проверил dev-сервер: HTTP 200, PID 8365 жив, порт 3000 слушается, dev.log
+  чистый (только успешные GET / 200 и cloud sync запросы).
+- QA через agent-browser: все 11 вкладок работают, 0 ошибок в консоли.
+  VLM-оценка: 8/10.
+- Ответил на 1 вопрос в Тесте (A → "Верно!", XP: 8) — главный поток работает.
+
+**КРИТИЧЕСКИЙ БАГ НАЙДЕН И ИСПРАВЛЕН:**
+- В `anki-trainer.tsx` `handleAnswer()` вызывал `setProgress(updateStreak(newProgress))`
+  НО НЕ ВЫЗЫВАЛ `saveProgress()` — прогресс (cards, XP, streak) обновлялся в
+  React state, но НЕ сохранялся в localStorage. После reload весь прогресс
+  терялся. Баг присутствовал с самого round 1 (восстановление из дампа).
+- **Исправление**: добавлен `saveProgress(streakProgress)` после `setProgress()`.
+  Проверено: после 4 ответов (1 верный + 3 неверных) localStorage содержит
+  `{"xp":11,"cardCount":4,"wrongCards":3}` — прогресс сохраняется корректно.
+
+**Реализовано 5 новых функций + 1 bugfix (1042 строки нового кода):**
+
+1. **Rate-limiting на /api/progress** (`src/lib/rate-limit.ts`, 96 строк + 2 route.ts):
+   - In-memory rate limiter с скользящим окном.
+   - `checkRateLimit(identifier, {limit, windowMs})` → `{allowed, current, limit, resetInMs}`.
+   - `getClientIP(request)` извлекает IP из `X-Forwarded-For` / `X-Real-IP`.
+   - Периодическая очистка устаревших корзин каждые 5 минут (anti-leak).
+   - POST /api/progress: 10 запросов/мин → 429 с `Retry-After` header.
+   - GET /api/progress: 60 запросов/мин → 429.
+   - PUT /api/progress/[code]: 30 запросов/мин → 429.
+   - DELETE /api/progress/[code]: 10 запросов/мин → 429.
+   - E2e-тест: 13 POST подряд → первые 10 HTTP 201, с 11-го HTTP 429 с
+     `{"error":"Слишком много запросов...","retryAfter":51}`. ✓
+   - 65 GET подряд → первые 60 HTTP 200, с 61-го HTTP 429. ✓
+
+2. **Вкладка «Слабые места» (Weak Spots)** (`src/lib/weak-spots.ts` 89 строк +
+   `src/components/weak-spots-view.tsx` 466 строк):
+   - **Алгоритм**: `computeWeakSpots(progress)` находит билеты, где
+     `wrongCount = totalReviews - correctReviews >= 1`. Сортировка по
+     точности (возр.), затем по количеству ошибок (убыв.).
+   - **Dashboard**: hero-карточка с 4 метриками (всего слабых, средняя
+     точность, сложный раздел, всего ошибок), кнопка «Тренировать слабые
+     места (N)». Empty-state с зелёной иконкой CheckCircle2.
+   - **Разбивка по разделам**: топ-7 разделов с Progress bar (точность),
+     количеством билетов и процентом.
+   - **Топ-10 самых сложных билетов**: ScrollArea (max-h-600px), каждый
+     билет — раскрывающаяся карточка с вопросом, правильным ответом,
+     логикой и мнемоникой. Stagger fade-in анимация (60ms delay).
+   - **Inline-тренажёр**: при клике «Тренировать» переключается в режим
+     поштучной отработки. Шапка с прогрессом (N/M), сессионной
+     статистикой (изучено/верно/ошибок/точность). Карточка вопроса с
+     options, результатом (✅/❌), XP, логикой и мнемоникой. Навигация
+     Назад/Далее/Завершить. При завершении — возврат в dashboard с
+     обновлёнными данными.
+   - E2e-тест: 3 неправильных ответа в Тесте → вкладка «Слабые» показала
+     3 слабых билета, 0% точность, раздел «Интерфейс» как сложный.
+     Тренажер: ответил правильно 1 билет → точность выросла до 50% для
+     этого билета, dashboard обновился до 17% средней точности. ✓
+
+3. **CSV-экспорт статистики** (`src/lib/csv-export.ts` 98 строк):
+   - `buildProgressCsv({progress, stats})` строит CSV с 17 колонками на
+     каждый билет: ID, раздел, название раздела, номер, вопрос, правильный
+     ответ, тип ответа, всего попыток, правильных, неправильных, точность,
+     повторений подряд, интервал (дн.), ease factor, последний раз отвечал,
+     следующий показ, избранное.
+   - В конце — сводка: дата экспорта, всего билетов, изучено, попыток,
+     точность, XP, серия дней, дней с занятиями, всего вопросов за 365 дней.
+   - `downloadCsv(filename, content)` — Blob с BOM (для Excel UTF-8),
+     `URL.createObjectURL`, programmatic click, cleanup.
+   - Разделитель `;`, перенос `\r\n` (стандарт Office).
+   - Кнопка «Экспорт CSV» в шапке Stats-вкладки (иконка Download).
+   - E2e-тест: клик кнопки → нет ошибок в консоли. ✓
+
+4. **Heatmap click → day detail modal** (`stats-view.tsx`):
+   - Ячейки heatmap теперь `<button>` вместо `<div>` с hover:scale-110.
+   - Клик открывает Dialog с заголовком-датой, описанием (N билетов
+     изучено, M в карточках), списком билетов, отвеченных в этот день
+     (по `lastReviewed`).
+   - Каждый билет в списке: ранг, бейдж раздела, номер, точность (%),
+     вопрос (line-clamp-2). Цвет точности: <50% rose, >=50% emerald.
+   - Empty-state: «В этот день вы не занимались».
+   - E2e-тест: клик по ячейке «22.06: 9 вопр.» → Dialog с 4 билетами
+     (Интерфейс №1 100%, №2 50%, №3 0%, №4 0%). ✓
+
+5. **Keyboard navigation в AnkiTrainer** (`anki-trainer.tsx`):
+   - `1`-`4` / `A`-`D` — выбор ответа (если не показан результат).
+   - `Enter` / `Space` — далее (если результат показан).
+   - `←` — назад, `→` — далее (если результат показан).
+   - Ref-паттерн: `showResultRef`, `currentOptionsRef`, `handleAnswerRef`,
+     `goToNextRef`, `goToPrevRef` обновляются на каждом рендере, чтобы
+     обработчик `keydown` не пере-подписывался.
+   - Игнорирует ввод в `<input>`/`<textarea>`/`<select>`/`contenteditable`.
+   - Подсказка с `<kbd>` элементами в карточке фильтров.
+   - E2e-тест: `1` выбрал A → «Верно!» → `Enter` → следующий вопрос →
+     `2` выбрал B → «Неправильно!» → `Enter` → следующий. ✓
+
+**Дополнительно:**
+- **confirm() → useConfirm() в AnkiTrainer**: `handleReset()` теперь
+  вызывает AlertDialog (через хук useConfirm) вместо блокирующего
+  `window.confirm()`. Деструктивный вариант (красная кнопка).
+- **Полировка стиля** (globals.css + 80 строк):
+  - `.text-gradient` — градиентный текст для hero-чисел (применён к
+    проценту в Stats hero).
+  - `.card-hover-lift` — подъём карточки на hover (translateY -2px +
+    box-shadow). Применён к stat-карточкам в AnkiTrainer и достижениям.
+  - `.stagger-item` — fade-in анимация для элементов списка с задержкой.
+    Применён к weak-spots списку (60ms задержка на элемент).
+  - `.achievement-shine` — shine-эффект для разблокированных достижений
+    (анимированный градиент поверх). Применён к unlocked badges в Stats.
+  - `.progress-animated` — анимированный shimmer на progress bar.
+    Применён к hero progress bar в Stats.
+  - `.xp-pop`, `.reveal-correct`, `.tab-trigger-active-glow` —
+    подготовлены для будущего использования.
+  - `@media (prefers-reduced-motion: reduce)` — отключает все анимации
+    для пользователей с соответствующей настройкой.
+  - **Header title**: градиентный текст «1С:Профессионал» и «Бухгалтерия»
+    (white → indigo-100 → white) для визуальной глубины.
+
+Stage Summary:
+- **Lint чистый**: `bun run lint` → 0 ошибок, 0 предупреждений.
+- **12 вкладок** работают: Тест, **Слабые** (новая), Экзамен, Статистика,
+  Ошибки, Избранное, Мнемо (137), Логика (101), Учебник (14 разд.),
+  Карта, Дерево, Синхр.
+- **0 ошибок** в консоли и page errors после клика по всем 12 вкладкам.
+- **Критический баг исправлен**: прогресс теперь сохраняется в localStorage
+  после каждого ответа (раньше терялся при reload).
+- **Rate limiting** работает: POST 10/мин, GET 60/мин, PUT 30/мин,
+  DELETE 10/мин. 429 с `Retry-After` header.
+- **Weak Spots** trainer: dashboard + inline trainer mode, корректно
+  показывает билеты с ошибками, обновляется после тренировки.
+- **CSV export**: 17 колонок + сводка, UTF-8 BOM для Excel.
+- **Heatmap click modal**: показывает билеты за выбранный день.
+- **Keyboard nav** в AnkiTrainer: 1-4/A-D/Enter/Space/←/→.
+- **Стиль**: gradient text, card hover lift, stagger fade-in, achievement
+  shine, animated progress bar, prefers-reduced-motion support.
+- **Тёмная тема** работает (VLM: 8/10, «good contrast, no visual issues»).
+- **Dev-сервер** стабилен: HTTP 200, dev.log чистый (только 429 от
+  rate-limiting и успешные GET / 200).
+- **VLM-оценки**: Stats 8/10, Test 7/10, Weak Spots 7/10, Dark mode 8/10.
+
+Unresolved issues or risks:
+- Rate limiter хранит данные in-memory — при перезапуске dev-сервера
+  счётчики сбрасываются. Для production нужен Redis или shared store.
+- Weak Spots trainer дублирует часть логики AnkiTrainer (handleAnswer,
+  loadOptions, options rendering) — можно вынести в shared hook
+  `useQuestionTrainer` для DRY.
+- CSV export не включает список избранных (loadFavorites вызывается
+  отдельно) — можно добавить колонку «Избранное» с ✓/✗.
+- Heatmap modal ищет билеты по `lastReviewed` — если пользователь
+  ответил на билет, потом перезагрузил страницу, `lastReviewed`
+  сохранится (баг с saveProgress уже исправлен), но старые данные
+  до фикса могли не сохраниться.
+- Keyboard handler в AnkiTrainer и ExamView — два независимых
+  window.addEventListener('keydown'). Если оба компонента примонтированы
+  одновременно (теоретически), будут конфликты. Сейчас не проблема,
+  т.к. активна только одна вкладка.
+- `.text-gradient` требует `!important` для `-webkit-background-clip: text`
+  из-за конфликта с Tailwind 4 cascade. Работает, но не идеально.
+- TabsList с 12 колонками на десктопе (`lg:grid-cols-12`) — может быть
+  тесновато на экранах 1024-1280px. Стоит проверить и, возможно,
+  использовать `xl:grid-cols-12` для больших экранов.
+
+Рекомендации для следующего этапа (webDevReview cron):
+1. **Добавить опросник/викторину режима** — случайные 20 вопросов из
+   всех разделов с таймером, для быстрой проверки знаний перед экзаменом.
+2. **Добавить экспорт в PDF** — использовать pdf skill для генерации
+   красивого PDF-отчёта с графиками (через Playwright snapshot).
+3. **Добавить мультиязычность (i18n)** — UI на русском + английском,
+   перевод только UI-строк (не контента билетов).
+4. **Рефакторинг: вынести общий код AnkiTrainer/WeakSpots/ExamView**
+   в `useQuestionTrainer` hook для DRY.
+5. **Добавить server-side аналитику** — анонимная агрегация: сколько
+   пользователей сдано экзаменов, средний процент, популярные разделы.
+6. **Добавить OAuth-аутентификацию** (опционально) — привязка cloud-sync
+   к Google/Яндекс аккаунту вместо анонимного syncCode.
+7. **Добавить PWA manifest** — оффлайн-доступ, install prompt, иконка
+   на домашний экран.
+8. **Добавить A/B-тестирование** для UX-решений (например, autoNext
+   по умолчанию вкл/выкл).

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { checkRateLimit, getClientIP } from '@/lib/rate-limit'
 
 /**
  * POST /api/progress
@@ -11,13 +12,21 @@ import { db } from '@/lib/db'
  * Ответ:
  *   201 Created: { "syncCode": "ABC12345", "id": "...", "createdAt": "..." }
  *   400 Bad Request: { "error": "..." }
+ *   429 Too Many Requests: { "error": "...", "retryAfter": <seconds> }
  *
  * syncCode генерируется из 8 символов [A-Z0-9] (без похожих 0/O, 1/I).
  * В случае коллизии делаем до 5 попыток.
+ *
+ * Rate limit: 10 POST-запросов в минуту на IP (защита от злоупотреблений).
  */
 const SYNC_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // без 0, O, 1, I
 const SYNC_CODE_LENGTH = 8
 const MAX_DATA_SIZE = 5 * 1024 * 1024 // 5 MB лимит на снимок
+
+// Rate limit: 10 запросов в минуту на IP для создания новых записей.
+const POST_RATE_LIMIT = { limit: 10, windowMs: 60 * 1000 }
+// GET — 60 запросов в минуту на IP (листание/чтение должно быть свободным).
+const GET_RATE_LIMIT = { limit: 60, windowMs: 60 * 1000 }
 
 function generateSyncCode(): string {
   let code = ''
@@ -29,6 +38,22 @@ function generateSyncCode(): string {
 
 export async function POST(request: NextRequest) {
   try {
+    // Rate limit check
+    const ip = getClientIP(request)
+    const rl = checkRateLimit(`progress:post:${ip}`, POST_RATE_LIMIT)
+    if (!rl.allowed) {
+      return NextResponse.json(
+        {
+          error: `Слишком много запросов на создание записи (${rl.limit} в минуту). Попробуйте позже.`,
+          retryAfter: Math.ceil(rl.resetInMs / 1000),
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(Math.ceil(rl.resetInMs / 1000)) },
+        },
+      )
+    }
+
     const body = await request.json().catch(() => null)
     if (!body || typeof body.data !== 'string') {
       return NextResponse.json(
@@ -104,6 +129,22 @@ export async function POST(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   try {
+    // Rate limit check (мягче, т.к. GET — чтение)
+    const ip = getClientIP(request)
+    const rl = checkRateLimit(`progress:get:${ip}`, GET_RATE_LIMIT)
+    if (!rl.allowed) {
+      return NextResponse.json(
+        {
+          error: `Слишком много запросов на чтение (${rl.limit} в минуту). Попробуйте позже.`,
+          retryAfter: Math.ceil(rl.resetInMs / 1000),
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(Math.ceil(rl.resetInMs / 1000)) },
+        },
+      )
+    }
+
     const { searchParams } = new URL(request.url)
     const code = searchParams.get('code')
 

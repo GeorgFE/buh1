@@ -1,5 +1,5 @@
 'use client'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -8,13 +8,14 @@ import { Separator } from '@/components/ui/separator'
 import { Input } from '@/components/ui/input'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle } from 'lucide-react'
+import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle, Keyboard } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
 import { createCard, scheduleCard, isDue, xpForRating, levelFromXp, loadProgress, saveProgress, updateStreak, recordStudySession, type Rating, type Progress } from '@/lib/anki-sm2'
 import { loadFavorites, toggleFavorite, type FavoritesData } from '@/lib/favorites'
 import { addMistake, removeMistake, loadMistakes } from '@/lib/mistakes'
 import { loadSettings, saveSettings } from '@/lib/sync-data'
+import { useConfirm } from '@/components/confirm-dialog'
 
 export function AnkiTrainer() {
   const initialSettings = typeof window === 'undefined' ? { autoNext: true, onlyDue: false } : loadSettings()
@@ -37,6 +38,7 @@ export function AnkiTrainer() {
   const [lastWasCorrect, setLastWasCorrect] = useState<boolean | null>(null)
   const [favorites, setFavorites] = useState<FavoritesData>(() => { if (typeof window === 'undefined') return { ticketIds: [], notes: {} }; return loadFavorites() })
   const [mistakesCount, setMistakesCount] = useState(() => { if (typeof window === 'undefined') return 0; return loadMistakes().length })
+  const { confirm, dialogElement } = useConfirm()
 
   const filteredTickets = useMemo(() => TICKETS.filter(t => {
     if (sectionFilter !== 'all' && t.section !== sectionFilter) return false
@@ -82,7 +84,10 @@ export function AnkiTrainer() {
     const updatedCard = scheduleCard(existingCard, rating)
     const xp = xpForRating(rating)
     const newProgress: Progress = { ...progress, cards: { ...progress.cards, [currentTicket.id]: updatedCard }, xp: progress.xp + xp }
-    setProgress(updateStreak(newProgress))
+    // Сохраняем прогресс в localStorage (иначе он теряется при reload)
+    const streakProgress = updateStreak(newProgress)
+    setProgress(streakProgress)
+    saveProgress(streakProgress)
     // Записываем факт изучения для heatmap-статистики
     recordStudySession(1)
     setSessionStats({ studied: sessionStats.studied + 1, correct: sessionStats.correct + (isCorrect ? 1 : 0), wrong: sessionStats.wrong + (isCorrect ? 0 : 1) })
@@ -100,19 +105,82 @@ export function AnkiTrainer() {
     const t = filteredTickets[currentIndex - 1]
     if (t) { loadOptions(t); setCurrentIndex(currentIndex - 1) }
   }
-  const handleReset = () => { if (!confirm('Сбросить прогресс?')) return; const f: Progress = { cards: {}, xp: 0, streak: 0, lastStudyDate: null }; setProgress(f); saveProgress(f); setSessionStats({ studied: 0, correct: 0, wrong: 0 }); setCurrentIndex(0) }
+  const handleReset = () => {
+    confirm({
+      title: 'Сбросить прогресс?',
+      description: 'Все ваши XP, уровень, серия дней и история изучения будут удалены без возможности восстановления. Действие необратимо.',
+      confirmText: 'Сбросить',
+      variant: 'destructive',
+      onConfirm: () => {
+        const f: Progress = { cards: {}, xp: 0, streak: 0, lastStudyDate: null }
+        setProgress(f); saveProgress(f); setSessionStats({ studied: 0, correct: 0, wrong: 0 }); setCurrentIndex(0)
+      },
+    })
+  }
   const handleToggleFavorite = () => { if (!currentTicket) return; setFavorites({ ...toggleFavorite(currentTicket.id) }) }
   const isCurrentFavorite = currentTicket ? favorites.ticketIds.includes(currentTicket.id) : false
+
+  // --- Keyboard navigation (после определений handleAnswer/goToNext/goToPrev) ---
+  // Refs хранят актуальные значения, чтобы обработчик не пере-подписывался.
+  const showResultRef = useRef(showResult)
+  showResultRef.current = showResult
+  const currentOptionsRef = useRef<QuestionOption[]>(currentOptions)
+  currentOptionsRef.current = currentOptions
+  const handleAnswerRef = useRef(handleAnswer)
+  handleAnswerRef.current = handleAnswer
+  const goToNextRef = useRef(goToNext)
+  goToNextRef.current = goToNext
+  const goToPrevRef = useRef(goToPrev)
+  goToPrevRef.current = goToPrev
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      // Игнорируем ввод в полях ввода/textarea/select
+      const target = e.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+        return
+      }
+      const key = e.key.toLowerCase()
+      // 1-4 или a-d — выбор ответа (только если ответ ещё не показан)
+      const optIdx = ['1', '2', '3', '4', 'a', 'b', 'c', 'd'].indexOf(key)
+      if (optIdx >= 0 && optIdx < 4) {
+        const idx = optIdx % 4
+        if (!showResultRef.current && currentOptionsRef.current[idx]) {
+          e.preventDefault()
+          handleAnswerRef.current(idx)
+        }
+        return
+      }
+      if (key === 'enter' || key === ' ') {
+        if (showResultRef.current) {
+          e.preventDefault()
+          goToNextRef.current()
+        }
+        return
+      }
+      if (key === 'arrowleft') {
+        e.preventDefault()
+        goToPrevRef.current()
+        return
+      }
+      if (key === 'arrowright' && showResultRef.current) {
+        e.preventDefault()
+        goToNextRef.current()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
 
   if (!progress || !stats) return <div className="text-center py-12 text-muted-foreground">Загрузка...</div>
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Zap className="w-5 h-5 text-amber-500" /><span className="text-xs text-muted-foreground">Уровень</span></div><div className="text-2xl font-bold">{stats.level}</div><div className="text-[11px] text-muted-foreground mt-0.5">XP: {stats.xp}</div></CardContent></Card>
-        <Card><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Flame className="w-5 h-5 text-orange-500" /><span className="text-xs text-muted-foreground">Серия дней</span></div><div className="text-2xl font-bold">{stats.streak}</div><div className="text-[11px] text-muted-foreground mt-0.5">{stats.streak > 0 ? 'Так держать!' : 'Начни сегодня'}</div></CardContent></Card>
-        <Card><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><CheckCircle2 className="w-5 h-5 text-emerald-500" /><span className="text-xs text-muted-foreground">Изучено</span></div><div className="text-2xl font-bold">{stats.learnedCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">из {TICKETS.length}</div></CardContent></Card>
-        <Card><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Clock className="w-5 h-5 text-sky-500" /><span className="text-xs text-muted-foreground">На повторение</span></div><div className="text-2xl font-bold">{stats.dueCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">вопросов</div></CardContent></Card>
+        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Zap className="w-5 h-5 text-amber-500" /><span className="text-xs text-muted-foreground">Уровень</span></div><div className="text-2xl font-bold">{stats.level}</div><div className="text-[11px] text-muted-foreground mt-0.5">XP: {stats.xp}</div></CardContent></Card>
+        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Flame className="w-5 h-5 text-orange-500" /><span className="text-xs text-muted-foreground">Серия дней</span></div><div className="text-2xl font-bold">{stats.streak}</div><div className="text-[11px] text-muted-foreground mt-0.5">{stats.streak > 0 ? 'Так держать!' : 'Начни сегодня'}</div></CardContent></Card>
+        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><CheckCircle2 className="w-5 h-5 text-emerald-500" /><span className="text-xs text-muted-foreground">Изучено</span></div><div className="text-2xl font-bold">{stats.learnedCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">из {TICKETS.length}</div></CardContent></Card>
+        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Clock className="w-5 h-5 text-sky-500" /><span className="text-xs text-muted-foreground">На повторение</span></div><div className="text-2xl font-bold">{stats.dueCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">вопросов</div></CardContent></Card>
       </div>
 
       <Card><CardContent className="pt-6">
@@ -167,6 +235,20 @@ export function AnkiTrainer() {
         <div className="flex items-center gap-2 flex-wrap">
           <label className="flex items-center gap-2 text-sm cursor-pointer"><Checkbox checked={onlyDue} onCheckedChange={(v) => { setOnlyDue(v === true); setCurrentIndex(0) }} />Только на повторение (due)</label>
           <Badge variant="secondary" className="ml-auto">Найдено: {filteredTickets.length}</Badge>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground pt-1 border-t mt-2">
+          <Keyboard className="w-3.5 h-3.5" />
+          <span>Горячие клавиши:</span>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">1</kbd>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">2</kbd>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">3</kbd>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">4</kbd>
+          <span>— выбор ответа,</span>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">Enter</kbd>
+          <span>— далее,</span>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">←</kbd>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">→</kbd>
+          <span>— навигация</span>
         </div>
       </CardContent></Card>
 
@@ -231,6 +313,7 @@ export function AnkiTrainer() {
       ) : <Card><CardContent className="py-12 text-center text-muted-foreground">Нет билетов по выбранным фильтрам</CardContent></Card>}
 
       <div className="flex justify-end"><Button variant="ghost" size="sm" onClick={handleReset} className="text-muted-foreground"><RotateCcw className="w-3 h-3 mr-1" />Сбросить прогресс</Button></div>
+      {dialogElement}
     </div>
   )
 }
