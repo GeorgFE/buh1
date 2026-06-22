@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
-import { createCard, scheduleCard, isDue, xpForRating, levelFromXp, loadProgress, saveProgress, updateStreak, type Rating, type Progress } from '@/lib/anki-sm2'
+import { createCard, scheduleCard, isDue, xpForRating, levelFromXp, loadProgress, saveProgress, updateStreak, recordStudySession, type Rating, type Progress } from '@/lib/anki-sm2'
 import { loadFavorites, toggleFavorite, type FavoritesData } from '@/lib/favorites'
 import { addMistake, removeMistake, loadMistakes } from '@/lib/mistakes'
 import { loadSettings, saveSettings } from '@/lib/sync-data'
@@ -83,6 +83,8 @@ export function AnkiTrainer() {
     const xp = xpForRating(rating)
     const newProgress: Progress = { ...progress, cards: { ...progress.cards, [currentTicket.id]: updatedCard }, xp: progress.xp + xp }
     setProgress(updateStreak(newProgress))
+    // Записываем факт изучения для heatmap-статистики
+    recordStudySession(1)
     setSessionStats({ studied: sessionStats.studied + 1, correct: sessionStats.correct + (isCorrect ? 1 : 0), wrong: sessionStats.wrong + (isCorrect ? 0 : 1) })
     if (isCorrect) { const u = removeMistake(currentTicket.id); setMistakesCount(u.length) } else { const u = addMistake(currentTicket.id); setMistakesCount(u.length) }
     if (isCorrect && autoNext) setTimeout(() => goToNext(), 1200)

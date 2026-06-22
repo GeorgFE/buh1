@@ -157,7 +157,10 @@ export type Progress = {
 }
 
 export type Stats = {
-  studiedDates: string[] // ISO date strings (yyyy-mm-dd)
+  studiedDates: string[] // ISO date strings (yyyy-mm-dd) — backward compat
+  // Карта: ISO-дата → количество изученных вопросов в этот день.
+  // Новое поле для heatmap-стиля (как GitHub contributions).
+  dailyCounts?: Record<string, number>
 }
 
 export function loadProgress(): Progress {
@@ -179,19 +182,47 @@ export function saveProgress(p: Progress) {
 }
 
 export function loadStats(): Stats {
-  if (typeof window === 'undefined') return { studiedDates: [] }
+  if (typeof window === 'undefined') return { studiedDates: [], dailyCounts: {} }
   try {
     const raw = localStorage.getItem(STATS_KEY)
-    if (!raw) return { studiedDates: [] }
-    return JSON.parse(raw)
+    if (!raw) return { studiedDates: [], dailyCounts: {} }
+    const parsed = JSON.parse(raw) as Stats
+    // Гарантируем наличие dailyCounts для старых данных
+    if (!parsed.dailyCounts) parsed.dailyCounts = {}
+    return parsed
   } catch {
-    return { studiedDates: [] }
+    return { studiedDates: [], dailyCounts: {} }
   }
 }
 
 export function saveStats(s: Stats) {
   if (typeof window === 'undefined') return
   localStorage.setItem(STATS_KEY, JSON.stringify(s))
+}
+
+// Записать факт изучения N вопросов сегодня (инкрементально).
+// Обновляет и studiedDates (для обратной совместимости), и dailyCounts.
+export function recordStudySession(questionsAnswered: number = 1): Stats {
+  const stats = loadStats()
+  const today = todayISO()
+  if (!stats.studiedDates.includes(today)) {
+    stats.studiedDates.push(today)
+    // Храним только последние 365 дней для контроля размера
+    if (stats.studiedDates.length > 365) {
+      stats.studiedDates = stats.studiedDates.slice(-365)
+    }
+  }
+  if (!stats.dailyCounts) stats.dailyCounts = {}
+  stats.dailyCounts[today] = (stats.dailyCounts[today] || 0) + questionsAnswered
+  // Чистим старые записи dailyCounts (старше 365 дней)
+  const cutoff = new Date()
+  cutoff.setDate(cutoff.getDate() - 365)
+  const cutoffIso = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`
+  for (const key of Object.keys(stats.dailyCounts)) {
+    if (key < cutoffIso) delete stats.dailyCounts[key]
+  }
+  saveStats(stats)
+  return stats
 }
 
 export function todayISO(): string {

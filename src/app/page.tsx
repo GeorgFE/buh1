@@ -27,32 +27,62 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="border-b bg-gradient-to-r from-indigo-600 to-blue-600 text-white relative overflow-hidden">
-        {/* Декоративный фоновый узор */}
+      <header className="border-b bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-600 text-white relative overflow-hidden shadow-lg shadow-indigo-900/10">
+        {/* Декоративный фоновый узор — двойной слой радиальных градиентов */}
         <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
+          className="absolute inset-0 opacity-[0.12] pointer-events-none"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 20% 50%, rgba(255,255,255,0.4) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.3) 0%, transparent 40%), radial-gradient(circle at 60% 80%, rgba(255,255,255,0.25) 0%, transparent 45%)',
+              'radial-gradient(circle at 15% 50%, rgba(255,255,255,0.5) 0%, transparent 45%), radial-gradient(circle at 85% 20%, rgba(255,255,255,0.35) 0%, transparent 40%), radial-gradient(circle at 60% 85%, rgba(255,255,255,0.3) 0%, transparent 45%)',
           }}
         />
-        <div className="max-w-6xl mx-auto px-4 py-6 relative">
-          <div className="flex items-start justify-between gap-3 mb-2">
-            <div className="flex items-center gap-3">
-              <div className="bg-white/15 backdrop-blur-sm text-white rounded-2xl p-2.5 shadow-lg ring-1 ring-white/20">
+        {/* Тонкая сетка для текстуры */}
+        <div
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
+            backgroundSize: '32px 32px',
+          }}
+        />
+        <div className="max-w-6xl mx-auto px-4 py-5 md:py-6 relative">
+          <div className="flex items-start justify-between gap-3 mb-1">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="bg-white/15 backdrop-blur-md text-white rounded-2xl p-2.5 shadow-lg ring-1 ring-white/25 flex-shrink-0">
                 <GraduationCap className="w-7 h-7" />
               </div>
-              <div>
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight">1С:Профессионал — Бухгалтерия</h1>
-                <p className="text-sm text-white/80">Тренажёр · Тест · Экзамен · Ошибки · Избранное · Мнемотехники · Логика · Учебник · Статистика · Синхронизация</p>
+              <div className="min-w-0">
+                <h1 className="text-xl md:text-3xl font-bold tracking-tight leading-tight">
+                  1С:Профессионал <span className="text-white/70 font-light">—</span> Бухгалтерия
+                </h1>
+                <p className="text-xs md:text-sm text-white/75 leading-snug mt-0.5">
+                  Тренажёр · Тест · Экзамен · Статистика · Мнемотехники · Учебник
+                </p>
               </div>
             </div>
             <ThemeToggle />
           </div>
-          <div className="flex flex-wrap gap-2 mt-4">
+          {/* Бейджи разделов с hover-эффектом */}
+          <div className="flex flex-wrap gap-1.5 md:gap-2 mt-3 md:mt-4">
             {SECTIONS.map(s => {
               const count = TICKETS.filter(t => t.section === s.id).length
-              return <span key={s.id} className="text-xs px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 hover:bg-white/20 transition-colors">{s.id}: {s.short} · {count}/{s.total}</span>
+              const isComplete = count >= s.total
+              return (
+                <span
+                  key={s.id}
+                  className={`text-[11px] md:text-xs px-2.5 md:px-3 py-0.5 md:py-1 rounded-full backdrop-blur-sm border transition-all hover:scale-105 hover:bg-white/25 cursor-default ${
+                    isComplete
+                      ? 'bg-emerald-400/20 border-emerald-300/30 hover:bg-emerald-400/30'
+                      : 'bg-white/10 border-white/15 hover:bg-white/20'
+                  }`}
+                  title={`${s.title}: ${count} из ${s.total} билетов`}
+                >
+                  <span className="font-mono font-semibold opacity-80">{s.id}</span>
+                  <span className="mx-1 opacity-50">·</span>
+                  <span>{s.short}</span>
+                  <span className="ml-1.5 opacity-60 tabular-nums">{count}/{s.total}</span>
+                </span>
+              )
             })}
           </div>
         </div>
@@ -60,7 +90,7 @@ export default function Home() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid grid-cols-3 md:grid-cols-11 mb-6 h-auto">
+          <TabsList className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-11 mb-6 h-auto">
             <TabsTrigger value="anki" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Brain className="w-4 h-4" /><span className="font-medium text-xs">Тест</span></div><span className="text-[10px] text-muted-foreground">{TICKETS.length}</span></TabsTrigger>
             <TabsTrigger value="exam" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Trophy className="w-4 h-4" /><span className="font-medium text-xs">Экзамен</span></div><span className="text-[10px] text-muted-foreground">14 вопр.</span></TabsTrigger>
             <TabsTrigger value="stats" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><BarChart3 className="w-4 h-4" /><span className="font-medium text-xs">Статистика</span></div><span className="text-[10px] text-muted-foreground">Прогресс</span></TabsTrigger>
@@ -88,14 +118,53 @@ export default function Home() {
         </Tabs>
       </main>
 
-      <footer className="border-t bg-indigo-50/50 dark:bg-indigo-950/10 mt-auto">
-        <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <div className="space-y-2"><div className="font-medium flex items-center gap-2"><Brain className="w-4 h-4 text-indigo-500" />Тест + Ошибки</div><p className="text-muted-foreground text-xs leading-relaxed">{TICKETS.length} вопросов с вариантами ответов. SM-2 алгоритм. Неправильные ответы попадают в «Ошибки».</p></div>
-            <div className="space-y-2"><div className="font-medium flex items-center gap-2"><Lightbulb className="w-4 h-4 text-amber-500" />Мнемотехники + Логика</div><p className="text-muted-foreground text-xs leading-relaxed">{MNEMONICS.length} мнемоник + {totalAnalysisBlocks} блоков анализа. {PURE_MEMORY_TIPS.length} билетов только для запоминания.</p></div>
-            <div className="space-y-2"><div className="font-medium flex items-center gap-2"><Star className="w-4 h-4 text-amber-500" />Избранное</div><p className="text-muted-foreground text-xs leading-relaxed">Отмечайте сложные вопросы звёздочкой для повторения перед экзаменом.</p></div>
+      <footer className="border-t bg-gradient-to-b from-background to-indigo-50/40 dark:from-background dark:to-indigo-950/15 mt-auto">
+        <div className="max-w-6xl mx-auto px-4 py-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+            <div className="space-y-2">
+              <div className="font-semibold flex items-center gap-2 text-foreground">
+                <span className="bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg p-1.5">
+                  <Brain className="w-4 h-4" />
+                </span>
+                Тест + Ошибки
+              </div>
+              <p className="text-muted-foreground text-xs leading-relaxed pl-1">
+                {TICKETS.length} вопросов с вариантами ответов. SM-2 алгоритм интервального повторения. Неправильные ответы попадают в «Ошибки» для отработки.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <div className="font-semibold flex items-center gap-2 text-foreground">
+                <span className="bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg p-1.5">
+                  <Lightbulb className="w-4 h-4" />
+                </span>
+                Мнемотехники + Логика
+              </div>
+              <p className="text-muted-foreground text-xs leading-relaxed pl-1">
+                {MNEMONICS.length} мнемоник + {totalAnalysisBlocks} блоков анализа. {PURE_MEMORY_TIPS.length} билетов только для запоминания.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <div className="font-semibold flex items-center gap-2 text-foreground">
+                <span className="bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg p-1.5">
+                  <Star className="w-4 h-4" />
+                </span>
+                Избранное + Экзамен
+              </div>
+              <p className="text-muted-foreground text-xs leading-relaxed pl-1">
+                Отмечайте сложные вопросы звёздочкой для повторения перед экзаменом. Тренируйтесь в режиме экзамена с таймером.
+              </p>
+            </div>
           </div>
-          <div className="mt-4 pt-4 border-t text-xs text-muted-foreground text-center">1С:Профессионал по Бухгалтерии 8 · {TICKETS.length} вопросов в базе · <span className="text-indigo-600 dark:text-indigo-400">Совет: сохраняйте прогресс через вкладку «Синхр.» перед закрытием браузера</span></div>
+          <div className="mt-6 pt-4 border-t text-xs text-muted-foreground text-center flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span className="font-medium">1С:Профессионал по Бухгалтерии 8</span>
+            <span className="opacity-40">·</span>
+            <span><strong className="text-foreground tabular-nums">{TICKETS.length}</strong> вопросов в базе</span>
+            <span className="opacity-40">·</span>
+            <span className="text-indigo-600 dark:text-indigo-400">
+              <Lightbulb className="w-3 h-3 inline mr-1" />
+              Совет: сохраняйте прогресс через вкладку «Синхр.» перед закрытием браузера
+            </span>
+          </div>
         </div>
       </footer>
     </div>

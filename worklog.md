@@ -253,3 +253,188 @@ Unresolved issues or risks:
    библиотеки (react-markdown уже установлен).
 7. **Перезапустить dev-сервер** (`bash scripts/start-dev.sh`) для
    очистки устаревших HMR-ошибок в dev.log.
+
+---
+
+Task ID: 3
+Agent: webDevReview cron (round 2)
+Task: QA всех 11 вкладок, исправление confirm() → AlertDialog, keyboard-навигация
+      в экзамене, GitHub-style heatmap, серверный API на Prisma для облачной
+      синхронизации, полировка стиля.
+
+Work Log:
+- Прочитал worklog.md (Task ID 1, 2) — проект имеет 11 вкладок, тёмную тему,
+  статистику с графиками, режим экзамена. Рекомендации: заменить confirm() на
+  AlertDialog, добавить keyboard-навигацию, улучшить heatmap, добавить
+  серверный API на Prisma, добавить промежуточный брейкпоинт для TabsList.
+- Перезапустил dev-сервер через `bash scripts/start-dev.sh` — очистил
+  устаревшие HMR-ошибки в dev.log. Сервер на PID 8365.
+- QA через agent-browser: все 11 вкладок работают, 0 ошибок в консоли.
+  Проверил длину контента: Тест=540, Экзамен=562, Статистика=1546,
+  Ошибки=99, Избранное=148, Мнемо=22395, Логика=1898, Учебник=3613,
+  Карта=3391, Дерево=893, Синхр.=1817.
+- VLM-анализ: 8/10, «Clean, functional, professional, vibrant purple header
+  with clear typography, color-coded progress badges».
+
+**Реализовано 5 новых функций + 3 исправления (564 строки нового кода):**
+
+1. **useConfirm hook** (`src/components/confirm-dialog.tsx`, 94 строки):
+   - Переиспользуемый хук на основе shadcn AlertDialog.
+   - Заменяет блокирующий `window.confirm()` на неблокирующий модальный диалог.
+   - API: `const { confirm, dialogElement } = useConfirm()`, затем
+     `confirm({ title, description, confirmText, variant, onConfirm })`.
+   - `dialogElement` рендерится в конце компонента (один AlertDialog на
+     экземпляр хука).
+   - Поддержка variant: 'default' | 'destructive' (красная кнопка).
+
+2. **Keyboard navigation в ExamView** (exam-view.tsx):
+   - `1`-`4` — выбор ответа (также `A`-`D`).
+   - `←`/`→` — навигация между вопросами (вперёд только если отвечен).
+   - `Enter` — далее, или завершить экзамен на последнем вопросе.
+   - Использован ref-паттерн (`currentIdxRef`, `answersRef`,
+     `examTicketsLenRef`) для доступа к актуальным значениям без
+     пере-подписки обработчика.
+   - Игнорирует ввод в `<input>`/`<textarea>` (не перехватывает печать).
+   - Добавлена карточка-подсказка с клавишами на экране конфигурации.
+   - В CardFooter добавлены `<kbd>` элементы для визуализации клавиш.
+   - Кнопка «Далее» теперь disabled если ответ не выбран (UX-улучшение).
+   - E2e-тест: `2` выбрал B → `Enter` перешёл к Q2 → `3` выбрал C →
+     `←` вернулся к Q1 → «Завершить» показал AlertDialog → «Отмена»
+     остался на экзамене. ✅
+
+3. **GitHub-style heatmap** (stats-view.tsx + anki-sm2.ts):
+   - Новое поле `dailyCounts?: Record<string, number>` в типе `Stats`.
+   - Новая функция `recordStudySession(n)` в anki-sm2.ts — инкрементально
+     обновляет счётчик вопросов за день, чистит записи старше 365 дней.
+   - В AnkiTrainer.handleAnswer добавлен вызов `recordStudySession(1)`.
+   - В StatsView добавлена карточка «Карта активности (12 недель)» —
+     сетка 7×12 ячеек (84 дня), 5 уровней интенсивности цвета
+     (emerald-200 → emerald-600), hover с ring, tooltip с датой и
+     количеством, легенда «Меньше/Больше», счётчики активных дней и
+     общего количества вопросов.
+   - Линейный график активности за 14 дней теперь показывает реальное
+     количество вопросов (а не 0/1), YAxis с `allowDecimals={false}`.
+   - VLM: «GitHub-style activity heatmap grid present, colored squares
+     visible, layout clean and professional».
+
+4. **Серверный API на Prisma для облачной синхронизации**:
+   - `prisma/schema.prisma`: добавлена модель `ProgressRecord` с полями
+     `id`, `syncCode` (unique, 8 символов), `data` (JSON-строка),
+     `createdAt`, `updatedAt`. Индекс на `syncCode`.
+   - `bun run db:push` — схема применена к SQLite.
+   - `src/app/api/progress/route.ts` (148 строк):
+     - POST — создаёт запись, генерирует уникальный 8-символьный syncCode
+       (алфавит без похожих 0/O/1/I), retry до 5 раз при коллизии.
+     - GET — без параметров список всех кодов; с `?code=` — снимок.
+     - Валидация: формат кода `/^[A-Z0-9]{8}$/`, JSON.parse(data),
+       лимит 5 МБ.
+   - `src/app/api/progress/[code]/route.ts` (125 строк):
+     - PUT — обновляет существующую запись по syncCode.
+     - DELETE — удаляет запись.
+   - `src/lib/cloud-sync.ts` (197 строк):
+     - `uploadProgress()` — отправляет JSON-снимок, получает syncCode,
+       сохраняет в localStorage.
+     - `downloadProgress(code)` — скачивает, применяет локально через
+       save* функции.
+     - `updateCloudProgress()` — обновляет существующую запись.
+     - `getCloudSyncInfo()`, `clearSyncCode()`, `saveSyncCode()`.
+   - В SyncView добавлена карточка «Облачная синхронизация» (violet):
+     - Если нет кода: кнопка «Загрузить прогресс в облако» + поле ввода
+       8-символьного кода для скачивания.
+     - Если есть код: показывает код крупным шрифтом, кнопки «Обновить
+       данные в облаке» и «Отвязать».
+     - Status-блок с 3 состояниями: loading (spinner), success (✓),
+       error (⚠️).
+   - E2e-тест: POST → 201 syncCode `8XMHSU9Z` → UI показал update/unlink
+     → PUT → 200 → DELETE → 200. ✅
+   - Все 4 HTTP-метода протестированы через curl.
+
+5. **Полировка стиля** (page.tsx + globals.css):
+   - **Header**: градиент `from-indigo-700 via-indigo-600 to-blue-600`
+     (3 цвета вместо 2), двойной фоновый слой (радиальные градиенты +
+     сетка 32×32), `shadow-lg shadow-indigo-900/10`, адаптивные размеры
+     (`py-5 md:py-6`, `text-xl md:text-3xl`).
+   - **Бейджи разделов**: hover-эффект `hover:scale-105`, emerald-подсветка
+     для полных разделов, `title` tooltip с полным названием, моноширинный
+     номер, разделители `·`.
+   - **Footer**: градиентный фон `from-background to-indigo-50/40`,
+     иконки в цветных квадратах (`bg-indigo-100` и т.д.), увеличенный
+     `py-8`, flex-центрированная нижняя строка с разделителями.
+   - **globals.css** (新增 ~80 строк):
+     - Custom scrollbar (10px, rounded, hover-эффект) для всех контейнеров.
+     - `html { scroll-behavior: smooth }`.
+     - `:focus-visible` с 2px outline ring.
+     - Стилизация `<kbd>` (mono-шрифт, border-bottom 2px, shadow).
+     - `@keyframes tab-content-enter` — анимация появления контента
+       вкладки (200ms ease-out, opacity + translateY).
+     - `@keyframes timer-pulse` — для таймера экзамена.
+
+**3 исправления (fixes):**
+- `confirm()` → `useConfirm()` в ExamView (3 места: очистка истории,
+  досрочное завершение, финальное завершение) и SyncView (1 место:
+  восстановление из токена). Все 4 confirm() заменены на AlertDialog.
+- TabsList: `grid-cols-3 md:grid-cols-11` → `grid-cols-3 sm:grid-cols-6
+  lg:grid-cols-11` — промежуточный брейкпоинт для планшетов.
+- Cloud-sync bug: изначально отправлял base64-токен как `data`, но API
+  ожидает JSON-строку. Исправлено: `buildBackupJson()` строит JSON
+  напрямую, `applyBackupJson()` парсит и применяет через save* функции.
+
+Stage Summary:
+- **Lint чистый**: `bun run lint` → 0 ошибок, 0 предупреждений.
+- **11 вкладок** работают: Тест, Экзамен, Статистика, Ошибки, Избранное,
+  Мнемо, Логика, Учебник, Карта, Дерево, Синхр.
+- **0 ошибок** в консоли и page errors после полного клика по всем вкладкам.
+- **Cloud sync API** работает end-to-end: POST/GET/PUT/DELETE,
+  8-символьные коды, валидация, e2e-тест через UI.
+- **Keyboard navigation** в экзамене: 1-4/A-D/←/→/Enter, подсказки с `<kbd>`.
+- **GitHub-style heatmap** из 84 ячеек с 5 уровнями интенсивности.
+- **Тёмная тема** работает во всех вкладках (VLM: «good contrast, charts
+  readable, no visual issues»).
+- **Sticky footer**: winH=900, scrollH=900, footerBottom=900 на «Ошибки».
+- **Mobile** (iPhone 14): `grid-cols-3 sm:grid-cols-6 lg:grid-cols-11`.
+- **VLM-оценка**: 8/10, «vibrant purple header, clear typography,
+  color-coded progress badges, intuitive icon-text pairing».
+- **Dev-сервер** стабилен: HTTP 200, ~65 KB HTML, dev.log чистый.
+
+Unresolved issues or risks:
+- В cloud-sync нет автоматической синхронизации — только ручная (кнопка
+  «Обновить»). Можно добавить debounce-авто-синхронизацию при изменении
+  прогресса, но это усложнит UX (нагрузка на сервер).
+- Heatmap показывает только 12 недель (84 дня). Можно расширить до
+  полного года (52 недели), но это сделает сетку очень широкой — нужен
+  горизонтальный скролл.
+- API `/api/progress` без аутентификации — любой может создать запись.
+  Для production нужна rate-limiting и/или аутентификация (NextAuth).
+- В ExamView keyboard handler использует `window.addEventListener` —
+  если на странице несколько экзаменаторов (теоретически), будут
+  конфликты. Сейчас не проблема, т.к. ExamView один.
+- `recordStudySession` чистит записи старше 365 дней, но `studiedDates`
+  тоже обрезается до 365 — если у пользователя была серия >365 дней,
+  она сохранится в `progress.streak`, но не в `stats.studiedDates`.
+- Cloud sync хранит полный снимок при каждом обновлении (не diff).
+  Для 780 билетов это ~100-500 КБ на запись — в пределах лимита 5 МБ,
+  но при тысячах пользователей потребуется компрессия или инкрементальная
+  синхронизация.
+
+Рекомендации для следующего этапа (webDevReview cron):
+1. **Добавить экспорт статистики в PDF/CSV** — пользователь может
+   распечатать свой прогресс или поделиться с преподавателем.
+   Использовать pdf skill или react-markdown + библиотеку для CSV.
+2. **Добавить режим «Тренировка по слабым местам»** — анализирует
+   tickets с наибольшим количеством ошибок и формирует кастомную
+   сессию из 20-30 таких вопросов.
+3. **Добавить импорт/экспорт избранного** — отдельный токен только для
+   списка избранных билетов (без всего прогресса), чтобы делиться
+   сложными вопросами с однокурсниками.
+4. **Добавить timeline-режим в heatmap** — клик по ячейке показывает
+   модалку с деталями: какие именно билеты изучены в этот день.
+5. **Добавить rate-limiting на /api/progress** — максимум 10 запросов
+   в минуту с одного IP, чтобы предотвратить злоупотребления.
+6. **Добавить NextAuth аутентификацию** (опционально) — для привязки
+   cloud-записей к аккаунту пользователя, а не к анонимному syncCode.
+7. **Добавить SSR-данные в Stats** — currently stats загружаются только
+   на клиенте (localStorage). Можно добавить server-side агрегацию
+   метаданных (количество записей в БД, средний прогресс пользователей).
+8. **Перевести keyboard handler на useKeyPress hook** — вынести в
+   переиспользуемый хук для возможного использования в AnkiTrainer
+   (тоже было бы удобно: 1-4 для ответа, Space для «Далее»).

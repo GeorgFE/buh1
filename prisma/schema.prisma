@@ -30,3 +30,20 @@ model Post {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// Облачное хранилище прогресса для тренажёра 1С:Профессионал.
+// Один пользователь = один ProgressRecord (upsert по syncCode).
+// syncCode — короткий код из 8 символов, который пользователь вводит
+// для привязки устройства к облаку. Альтернатива base64-токену.
+model ProgressRecord {
+  id        String   @id @default(cuid())
+  // Уникальный 8-символьный код для синхронизации (например "ABC12345")
+  syncCode  String   @unique
+  // Полный снимок прогресса в JSON (cards, xp, streak, favorites, mistakes, stats, settings)
+  data      String
+  // Метаданные
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([syncCode])
+}

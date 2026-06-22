@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import { useConfirm } from '@/components/confirm-dialog'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import {
   Trophy, Clock, CheckCircle2, XCircle, RotateCcw, Play, Award,
-  AlertCircle, Timer, Target, TrendingUp, ChevronRight, Medal, BookOpen,
+  AlertCircle, Timer, Target, TrendingUp, ChevronRight, ChevronLeft, Medal, BookOpen, Keyboard,
 } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS, type Ticket } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
@@ -91,8 +92,19 @@ export function ExamView() {
   const [elapsed, setElapsed] = useState<number>(0)
   const [history, setHistory] = useState<ExamHistory[]>(() => typeof window === 'undefined' ? [] : loadHistory())
 
+  // Неблокирующий confirm-диалог на основе shadcn AlertDialog
+  const { confirm, dialogElement } = useConfirm()
+
   // Реф на актуальную функцию finishExam, чтобы таймер всегда вызывал свежую версию
   const finishExamRef = useRef<() => void>(() => {})
+
+  // Рефы для keyboard-навигации: актуальные значения без пере-подписки
+  const currentIdxRef = useRef(currentIdx)
+  const answersRef = useRef(answers)
+  const examTicketsLenRef = useRef(examTickets.length)
+  useEffect(() => { currentIdxRef.current = currentIdx }, [currentIdx])
+  useEffect(() => { answersRef.current = answers }, [answers])
+  useEffect(() => { examTicketsLenRef.current = examTickets.length }, [examTickets.length])
 
   const finishExam = useCallback(() => {
     setPhase('results')
@@ -164,9 +176,72 @@ export function ExamView() {
     if (idx >= 0 && idx < examTickets.length) setCurrentIdx(idx)
   }
 
+  // ====== KEYBOARD NAVIGATION (1-4 select, ←/→ navigate, Enter finish) ======
+  useEffect(() => {
+    if (phase !== 'taking') return
+    const handler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement
+      // Не перехватываем ввод в текстовых полях
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return
+      const optsLen = examOptions[currentIdxRef.current]?.length || 0
+      // 1-4 — выбор ответа
+      if (e.key >= '1' && e.key <= '4') {
+        const idx = Number(e.key) - 1
+        if (idx < optsLen) {
+          selectAnswer(idx)
+          e.preventDefault()
+        }
+        return
+      }
+      // A-D — то же самое
+      if (/^[a-dA-D]$/.test(e.key)) {
+        const idx = e.key.toLowerCase().charCodeAt(0) - 97 // a=0, b=1, ...
+        if (idx < optsLen) {
+          selectAnswer(idx)
+          e.preventDefault()
+        }
+        return
+      }
+      // ← ArrowLeft — назад
+      if (e.key === 'ArrowLeft' && currentIdxRef.current > 0) {
+        goToQuestion(currentIdxRef.current - 1)
+        e.preventDefault()
+        return
+      }
+      // → ArrowRight — далее (только если отвечен)
+      if (e.key === 'ArrowRight' && currentIdxRef.current < examTicketsLenRef.current - 1) {
+        if (answersRef.current[currentIdxRef.current] !== null) {
+          goToQuestion(currentIdxRef.current + 1)
+          e.preventDefault()
+        }
+        return
+      }
+      // Enter — на последнем завершает, иначе далее (если отвечен)
+      if (e.key === 'Enter') {
+        if (answersRef.current[currentIdxRef.current] !== null) {
+          if (currentIdxRef.current === examTicketsLenRef.current - 1) {
+            confirm({
+              title: 'Завершить экзамен?',
+              description: 'Вы ответили на все вопросы. Посмотреть результат?',
+              confirmText: 'Завершить',
+              onConfirm: () => finishExamRef.current(),
+            })
+          } else {
+            goToQuestion(currentIdxRef.current + 1)
+          }
+          e.preventDefault()
+        }
+        return
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [phase, examOptions, confirm])
+
   // ====== ФАЗА: КОНФИГУРАЦИЯ ======
   if (phase === 'config') {
     return (
+      <>
       <div className="space-y-6">
         <Card className="border-2 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border-amber-200 dark:border-amber-800">
           <CardHeader className="pb-3">
@@ -296,7 +371,13 @@ export function ExamView() {
                 variant="ghost"
                 size="sm"
                 className="mt-3 text-muted-foreground"
-                onClick={() => { if (confirm('Очистить историю экзаменов?')) { saveHistory([]); setHistory([]) } }}
+                onClick={() => confirm({
+                  title: 'Очистить историю экзаменов?',
+                  description: 'Будут удалены все записи о прошлых попытках. Это действие нельзя отменить.',
+                  confirmText: 'Очистить',
+                  variant: 'destructive',
+                  onConfirm: () => { saveHistory([]); setHistory([]) },
+                })}
               >
                 <RotateCcw className="w-3 h-3 mr-1" />Очистить историю
               </Button>
@@ -304,13 +385,30 @@ export function ExamView() {
           </Card>
         )}
 
+        {/* Подсказка по клавишам */}
+        <Card className="bg-muted/30 border-dashed">
+          <CardContent className="pt-4 pb-4 flex items-start gap-3 text-xs text-muted-foreground">
+            <Keyboard className="w-4 h-4 mt-0.5 flex-shrink-0 text-indigo-500" />
+            <div className="space-y-1">
+              <div className="font-medium text-foreground">Горячие клавиши во время экзамена:</div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <span><kbd className="px-1.5 py-0.5 rounded border bg-background font-mono text-[10px]">1</kbd>–<kbd className="px-1.5 py-0.5 rounded border bg-background font-mono text-[10px]">4</kbd> или <kbd className="px-1.5 py-0.5 rounded border bg-background font-mono text-[10px]">A</kbd>–<kbd className="px-1.5 py-0.5 rounded border bg-background font-mono text-[10px]">D</kbd> — выбор ответа</span>
+                <span><kbd className="px-1.5 py-0.5 rounded border bg-background font-mono text-[10px]">←</kbd>/<kbd className="px-1.5 py-0.5 rounded border bg-background font-mono text-[10px]">→</kbd> — навигация</span>
+                <span><kbd className="px-1.5 py-0.5 rounded border bg-background font-mono text-[10px]">Enter</kbd> — далее / завершить</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="flex justify-center pt-2">
-          <Button size="lg" onClick={startExam} className="px-8 text-base h-12 bg-amber-600 hover:bg-amber-700">
+          <Button size="lg" onClick={startExam} className="px-8 text-base h-12 bg-amber-600 hover:bg-amber-700 shadow-lg shadow-amber-600/20">
             <Play className="w-5 h-5 mr-2" />
             Начать экзамен ({config.questionCount} вопр.)
           </Button>
         </div>
       </div>
+      {dialogElement}
+      </>
     )
   }
 
@@ -321,8 +419,10 @@ export function ExamView() {
     const answered = answers.filter(a => a !== null).length
     const progress = ((currentIdx + 1) / examTickets.length) * 100
     const timeRemaining = config.timeLimit > 0 ? Math.max(0, config.timeLimit * 60 - elapsed) : null
+    const currentAnswered = answers[currentIdx] !== null
 
     return (
+      <>
       <div className="space-y-6">
         {/* Верхняя панель: прогресс + таймер */}
         <Card className="border-2">
@@ -341,7 +441,13 @@ export function ExamView() {
                     {formatTime(timeRemaining)}
                   </div>
                 )}
-                <Button variant="outline" size="sm" onClick={() => { if (confirm('Завершить экзамен досрочно? Результат будет сохранён.')) finishExam() }}>
+                <Button variant="outline" size="sm" onClick={() => confirm({
+                  title: 'Завершить экзамен досрочно?',
+                  description: 'Результат будет сохранён в историю. Незавершённые вопросы будут отмечены как неотвеченные.',
+                  confirmText: 'Завершить',
+                  variant: 'destructive',
+                  onConfirm: () => finishExamRef.current(),
+                })}>
                   Завершить
                 </Button>
               </div>
@@ -413,30 +519,41 @@ export function ExamView() {
               ))}
             </RadioGroup>
           </CardContent>
-          <CardFooter className="flex justify-between items-center pt-3 border-t">
+          <CardFooter className="flex justify-between items-center pt-3 border-t gap-2">
             <Button
               variant="outline"
               size="sm"
               onClick={() => goToQuestion(currentIdx - 1)}
               disabled={currentIdx === 0}
             >
-              ← Назад
+              <ChevronLeft className="w-4 h-4" />Назад
             </Button>
-            <div className="text-xs text-muted-foreground">
-              {answers[currentIdx] !== null ? '✓ Ответ выбран' : 'Выберите вариант ответа'}
+            <div className="text-xs text-muted-foreground text-center flex-1 min-w-0">
+              {currentAnswered
+                ? <span className="text-emerald-600 dark:text-emerald-400 font-medium">✓ Ответ выбран · <kbd className="px-1 py-0.5 rounded border bg-background font-mono text-[10px]">Enter</kbd> для далее</span>
+                : <span>Выберите вариант · <kbd className="px-1 py-0.5 rounded border bg-background font-mono text-[10px]">1</kbd>–<kbd className="px-1 py-0.5 rounded border bg-background font-mono text-[10px]">4</kbd></span>
+              }
             </div>
             {currentIdx === examTickets.length - 1 ? (
-              <Button size="sm" onClick={() => { if (confirm('Завершить экзамен и посмотреть результат?')) finishExam() }} className="bg-emerald-600 hover:bg-emerald-700">
-                Завершить экзамен →
+              <Button size="sm" onClick={() => confirm({
+                title: 'Завершить экзамен?',
+                description: 'Вы ответили на все вопросы. Посмотреть результат?',
+                confirmText: 'Завершить',
+                onConfirm: () => finishExamRef.current(),
+              })} className="bg-emerald-600 hover:bg-emerald-700">
+                Завершить экзамен
+                <CheckCircle2 className="w-4 h-4 ml-1" />
               </Button>
             ) : (
-              <Button size="sm" onClick={() => goToQuestion(currentIdx + 1)}>
-                Далее →
+              <Button size="sm" onClick={() => goToQuestion(currentIdx + 1)} disabled={!currentAnswered}>
+                Далее<ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             )}
           </CardFooter>
         </Card>
       </div>
+      {dialogElement}
+      </>
     )
   }
 
@@ -457,6 +574,7 @@ export function ExamView() {
       : { label: 'Неудовлетворительно', color: 'text-red-600', emoji: '❌' }
 
     return (
+      <>
       <div className="space-y-6">
         {/* Главный результат */}
         <Card className={`border-2 text-center ${
@@ -551,6 +669,8 @@ export function ExamView() {
           </CardFooter>
         </Card>
       </div>
+      {dialogElement}
+      </>
     )
   }
 

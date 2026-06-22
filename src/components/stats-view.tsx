@@ -86,9 +86,41 @@ export function StatsView() {
       d.setDate(d.getDate() - i)
       const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
       const label = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`
-      const studied = stats.studiedDates.includes(iso) ? 1 : 0
-      last14Days.push({ date: iso, label, studied })
+      // Используем dailyCounts если есть, иначе fallback на studiedDates
+      const count = stats.dailyCounts?.[iso] || (stats.studiedDates.includes(iso) ? 1 : 0)
+      last14Days.push({ date: iso, label, studied: count })
     }
+
+    // GitHub-style heatmap: последние 84 дня (12 недель) в виде сетки 7×12.
+    // Каждая ячейка — один день. Цвет зависит от количества изученных вопросов.
+    const heatmapWeeks = 12
+    const heatmapDays = heatmapWeeks * 7
+    // Находим день недели для последней даты (0=воскресенье ... 6=суббота)
+    // Чтобы выровнять колонки по неделям, начинаем с ближайшей субботы в прошлом
+    const todayDay = today.getDay() // 0..6
+    // Сколько дней нужно вернуть назад, чтобы попасть на субботу (конец недели)
+    // В нашей локали неделя начинается с понедельника, поэтому выравниваем по воскресеньям
+    const daysToSunday = todayDay === 0 ? 0 : 7 - todayDay
+    const heatmapCells: { date: string; count: number; isFuture: boolean; dayLabel: string }[] = []
+    const totalDays = heatmapDays - 1 + daysToSunday
+    for (let i = totalDays; i >= 0; i--) {
+      const d = new Date(today)
+      d.setDate(d.getDate() - i)
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      const isFuture = i < 0
+      const count = isFuture ? 0 : (stats.dailyCounts?.[iso] || (stats.studiedDates.includes(iso) ? 1 : 0))
+      const dayLabel = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`
+      heatmapCells.push({ date: iso, count, isFuture, dayLabel })
+    }
+    // Группируем по неделям (колонки)
+    const heatmapWeeksData: { date: string; count: number; isFuture: boolean; dayLabel: string }[][] = []
+    for (let w = 0; w < Math.ceil(heatmapCells.length / 7); w++) {
+      heatmapWeeksData.push(heatmapCells.slice(w * 7, (w + 1) * 7))
+    }
+    // Максимальное значение для масштабирования цвета
+    const maxCount = Math.max(1, ...heatmapCells.map(c => c.count))
+    const totalHeatmapQuestions = heatmapCells.reduce((acc, c) => acc + c.count, 0)
+    const activeHeatmapDays = heatmapCells.filter(c => c.count > 0).length
 
     // Распределение по типам ответов
     const typeStats: Record<string, number> = {}
@@ -135,6 +167,11 @@ export function StatsView() {
       typeData,
       achievements,
       unlockedCount,
+      heatmapWeeksData,
+      heatmapCells,
+      maxCount,
+      totalHeatmapQuestions,
+      activeHeatmapDays,
     }
   }, [progress, stats])
 
@@ -200,21 +237,21 @@ export function StatsView() {
         </CardContent>
       </Card>
 
-      {/* Activity heatmap (last 14 days) */}
+      {/* Activity heatmap (last 14 days line chart) */}
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg">
             <Calendar className="w-5 h-5 text-emerald-500" />
             Активность за 14 дней
           </CardTitle>
-          <CardDescription>Дни, в которые вы занимались</CardDescription>
+          <CardDescription>Количество вопросов, изученных в каждый день</CardDescription>
         </CardHeader>
         <CardContent>
           <ChartContainer config={activityChartConfig} className="h-[180px] w-full">
             <LineChart data={data.last14Days} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} fontSize={11} />
-              <YAxis domain={[0, 1]} ticks={[0, 1]} tickLine={false} axisLine={false} fontSize={11} />
+              <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} width={32} />
               <ChartTooltip content={<ChartTooltipContent label="Активность" />} />
               <Line
                 type="stepAfter"
@@ -229,6 +266,92 @@ export function StatsView() {
           <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
             <span>Всего дней с занятиями: <strong className="text-foreground">{data.last14Days.filter(d => d.studied > 0).length}</strong> из 14</span>
             <span>Всего дней активности: <strong className="text-foreground">{stats!.studiedDates.length}</strong></span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* GitHub-style heatmap: 12 weeks grid */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Flame className="w-5 h-5 text-orange-500" />
+            Карта активности (12 недель)
+          </CardTitle>
+          <CardDescription>
+            Каждая ячейка — один день. Цвет зависит от количества изученных вопросов.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto pb-2">
+            <div className="inline-flex flex-col gap-1 min-w-max">
+              {/* Дни недели (метки слева) */}
+              <div className="flex gap-1">
+                <div className="w-8 text-[10px] text-muted-foreground text-right pr-1 leading-3">Пн</div>
+                {data.heatmapWeeksData.map((week, wi) => (
+                  <div key={`wh-${wi}`} className="w-3.5" />
+                ))}
+              </div>
+              {/* Сетка: ряды = дни недели (Пн..Вс), колонки = недели */}
+              <div className="flex gap-1">
+                <div className="flex flex-col gap-1 w-8">
+                  {['Пн', '', 'Ср', '', 'Пт', '', 'Вс'].map((d, i) => (
+                    <div key={i} className="h-3.5 text-[10px] text-muted-foreground text-right pr-1 leading-3">
+                      {d}
+                    </div>
+                  ))}
+                </div>
+                {data.heatmapWeeksData.map((week, wi) => (
+                  <div key={`w-${wi}`} className="flex flex-col gap-1">
+                    {week.map((cell, di) => {
+                      // Пропускаем будущие ячейки
+                      if (cell.isFuture) {
+                        return <div key={`c-${wi}-${di}`} className="w-3.5 h-3.5 rounded-[3px] bg-transparent" />
+                      }
+                      // Интенсивность цвета: 0 = пусто, 1-3 = light, 4-9 = medium, 10+ = dark
+                      const intensity = cell.count === 0 ? 0
+                        : cell.count <= 3 ? 1
+                        : cell.count <= 9 ? 2
+                        : cell.count <= 20 ? 3
+                        : 4
+                      const colorClasses = [
+                        'bg-muted/60 border border-border/50',
+                        'bg-emerald-200 dark:bg-emerald-900/40',
+                        'bg-emerald-400 dark:bg-emerald-700/70',
+                        'bg-emerald-500 dark:bg-emerald-600',
+                        'bg-emerald-600 dark:bg-emerald-500',
+                      ]
+                      const title = `${cell.dayLabel}: ${cell.count} вопр.`
+                      return (
+                        <div
+                          key={`c-${wi}-${di}`}
+                          className={`w-3.5 h-3.5 rounded-[3px] transition-all hover:ring-2 hover:ring-emerald-500/40 hover:ring-offset-1 hover:ring-offset-background cursor-default ${colorClasses[intensity]}`}
+                          title={title}
+                          aria-label={title}
+                        />
+                      )
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          {/* Легенда интенсивности */}
+          <div className="mt-4 flex items-center justify-between gap-2 text-xs text-muted-foreground flex-wrap">
+            <div className="flex items-center gap-2">
+              <span>Меньше</span>
+              <div className="flex gap-1">
+                <div className="w-3 h-3 rounded-[3px] bg-muted/60 border border-border/50" />
+                <div className="w-3 h-3 rounded-[3px] bg-emerald-200 dark:bg-emerald-900/40" />
+                <div className="w-3 h-3 rounded-[3px] bg-emerald-400 dark:bg-emerald-700/70" />
+                <div className="w-3 h-3 rounded-[3px] bg-emerald-500 dark:bg-emerald-600" />
+                <div className="w-3 h-3 rounded-[3px] bg-emerald-600 dark:bg-emerald-500" />
+              </div>
+              <span>Больше</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <span>Активных дней: <strong className="text-foreground">{data.activeHeatmapDays}</strong> / 84</span>
+              <span>Всего вопросов: <strong className="text-foreground">{data.totalHeatmapQuestions}</strong></span>
+            </div>
           </div>
         </CardContent>
       </Card>
