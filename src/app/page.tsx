@@ -13,11 +13,13 @@ import { TutorialView } from '@/components/tutorial-view'
 import { TopicsDiagram } from '@/components/topics-diagram'
 import { BigDiagram } from '@/components/big-diagram'
 import { SyncView } from '@/components/sync-view'
+import { StatsView } from '@/components/stats-view'
+import { ExamView } from '@/components/exam-view'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { MNEMONICS } from '@/lib/mnemonics-data'
 import { GENERAL_STRATEGY, SECTIONS_ANALYSIS, PURE_MEMORY_TIPS } from '@/lib/analysis-data'
-import { TUTORIALS } from '@/lib/tutorials-data'
-import { Brain, Sparkles, BookOpen, GraduationCap, Lightbulb, Star, AlertCircle, Map, Cloud, Network } from 'lucide-react'
+import { Brain, Sparkles, BookOpen, GraduationCap, Lightbulb, Star, AlertCircle, Map, Cloud, Network, BarChart3, Trophy } from 'lucide-react'
 
 export default function Home() {
   const [tab, setTab] = useState('anki')
@@ -25,21 +27,32 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="border-b bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="bg-white/15 backdrop-blur-sm text-white rounded-2xl p-2.5 shadow-lg">
-              <GraduationCap className="w-7 h-7" />
+      <header className="border-b bg-gradient-to-r from-indigo-600 to-blue-600 text-white relative overflow-hidden">
+        {/* Декоративный фоновый узор */}
+        <div
+          className="absolute inset-0 opacity-10 pointer-events-none"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 20% 50%, rgba(255,255,255,0.4) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.3) 0%, transparent 40%), radial-gradient(circle at 60% 80%, rgba(255,255,255,0.25) 0%, transparent 45%)',
+          }}
+        />
+        <div className="max-w-6xl mx-auto px-4 py-6 relative">
+          <div className="flex items-start justify-between gap-3 mb-2">
+            <div className="flex items-center gap-3">
+              <div className="bg-white/15 backdrop-blur-sm text-white rounded-2xl p-2.5 shadow-lg ring-1 ring-white/20">
+                <GraduationCap className="w-7 h-7" />
+              </div>
+              <div>
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight">1С:Профессионал — Бухгалтерия</h1>
+                <p className="text-sm text-white/80">Тренажёр · Тест · Экзамен · Ошибки · Избранное · Мнемотехники · Логика · Учебник · Статистика · Синхронизация</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight">1С:Профессионал — Бухгалтерия</h1>
-              <p className="text-sm text-white/80">Тренажёр · Тест · Ошибки · Избранное · Мнемотехники · Логика · Учебник · Диаграмма · Синхронизация</p>
-          </div>
+            <ThemeToggle />
           </div>
           <div className="flex flex-wrap gap-2 mt-4">
             {SECTIONS.map(s => {
               const count = TICKETS.filter(t => t.section === s.id).length
-              return <span key={s.id} className="text-xs px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15">{s.id}: {s.short} · {count}/{s.total}</span>
+              return <span key={s.id} className="text-xs px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 hover:bg-white/20 transition-colors">{s.id}: {s.short} · {count}/{s.total}</span>
             })}
           </div>
         </div>
@@ -47,8 +60,10 @@ export default function Home() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid grid-cols-3 md:grid-cols-9 mb-6 h-auto">
+          <TabsList className="grid grid-cols-3 md:grid-cols-11 mb-6 h-auto">
             <TabsTrigger value="anki" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Brain className="w-4 h-4" /><span className="font-medium text-xs">Тест</span></div><span className="text-[10px] text-muted-foreground">{TICKETS.length}</span></TabsTrigger>
+            <TabsTrigger value="exam" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Trophy className="w-4 h-4" /><span className="font-medium text-xs">Экзамен</span></div><span className="text-[10px] text-muted-foreground">14 вопр.</span></TabsTrigger>
+            <TabsTrigger value="stats" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><BarChart3 className="w-4 h-4" /><span className="font-medium text-xs">Статистика</span></div><span className="text-[10px] text-muted-foreground">Прогресс</span></TabsTrigger>
             <TabsTrigger value="mistakes" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><AlertCircle className="w-4 h-4" /><span className="font-medium text-xs">Ошибки</span></div><span className="text-[10px] text-muted-foreground">Отработка</span></TabsTrigger>
             <TabsTrigger value="favorites" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Star className="w-4 h-4" /><span className="font-medium text-xs">Избранное</span></div><span className="text-[10px] text-muted-foreground">Закладки</span></TabsTrigger>
             <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Sparkles className="w-4 h-4" /><span className="font-medium text-xs">Мнемо</span></div><span className="text-[10px] text-muted-foreground">{MNEMONICS.length}</span></TabsTrigger>
@@ -60,6 +75,8 @@ export default function Home() {
           </TabsList>
 
           <TabsContent value="anki" className="mt-0"><AnkiTrainer /></TabsContent>
+          <TabsContent value="exam" className="mt-0"><ExamView /></TabsContent>
+          <TabsContent value="stats" className="mt-0"><StatsView /></TabsContent>
           <TabsContent value="mistakes" className="mt-0"><MistakesView /></TabsContent>
           <TabsContent value="favorites" className="mt-0"><FavoritesView /></TabsContent>
           <TabsContent value="mnemonics" className="mt-0"><MnemonicsView /></TabsContent>
@@ -84,4 +101,3 @@ export default function Home() {
     </div>
   )
 }
-

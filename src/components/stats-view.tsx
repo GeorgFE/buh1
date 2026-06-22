@@ -1,0 +1,381 @@
+'use client'
+
+import { useMemo, useState, useEffect } from 'react'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
+import { Separator } from '@/components/ui/separator'
+import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
+import { loadProgress, loadStats, levelFromXp, isDue, type Progress, type Stats as ProgressStats } from '@/lib/anki-sm2'
+import { loadFavorites } from '@/lib/favorites'
+import { loadMistakes } from '@/lib/mistakes'
+import { loadSettings } from '@/lib/sync-data'
+import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar } from 'lucide-react'
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+  type ChartConfig,
+} from '@/components/ui/chart'
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Pie, PieChart, Cell, Line, LineChart, RadialBar, RadialBarChart } from 'recharts'
+
+const SECTION_COLORS = [
+  '#f43f5e', '#f59e0b', '#10b981', '#0ea5e9', '#8b5cf6',
+  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#d946ef',
+  '#ef4444', '#84cc16', '#06b6d4', '#64748b',
+]
+
+export function StatsView() {
+  const [mounted, setMounted] = useState(false)
+  const [progress, setProgress] = useState<Progress | null>(null)
+  const [stats, setStats] = useState<ProgressStats | null>(null)
+  const [favoritesCount, setFavoritesCount] = useState(0)
+  const [mistakesCount, setMistakesCount] = useState(0)
+
+  useEffect(() => {
+    setMounted(true)
+    setProgress(loadProgress())
+    setStats(loadStats())
+    setFavoritesCount(loadFavorites().ticketIds.length)
+    setMistakesCount(loadMistakes().length)
+  }, [])
+
+  const data = useMemo(() => {
+    if (!progress || !stats) return null
+
+    // Статистика по разделам
+    const sectionStats = SECTIONS.map((s, idx) => {
+      const sectionTickets = TICKETS.filter(t => t.section === s.id)
+      const learned = sectionTickets.filter(t => {
+        const c = progress.cards[t.id]
+        return c && c.repetitions >= 2
+      }).length
+      const total = sectionTickets.length
+      const due = sectionTickets.filter(t => {
+        const c = progress.cards[t.id]
+        return c && isDue(c)
+      }).length
+      const reviewed = sectionTickets.filter(t => progress.cards[t.id]).length
+      return {
+        section: s.short,
+        sectionId: s.id,
+        learned,
+        total,
+        due,
+        reviewed,
+        percent: total > 0 ? Math.round((learned / total) * 100) : 0,
+        fill: SECTION_COLORS[idx % SECTION_COLORS.length],
+      }
+    })
+
+    // Общая статистика
+    const totalLearned = sectionStats.reduce((acc, s) => acc + s.learned, 0)
+    const totalReviewed = sectionStats.reduce((acc, s) => acc + s.reviewed, 0)
+    const totalDue = sectionStats.reduce((acc, s) => acc + s.due, 0)
+    const totalCards = Object.keys(progress.cards).length
+    const level = levelFromXp(progress.xp)
+
+    // Данные для графика изучения по дням (последние 14 дней)
+    const today = new Date()
+    const last14Days: { date: string; label: string; studied: number }[] = []
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today)
+      d.setDate(d.getDate() - i)
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      const label = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`
+      const studied = stats.studiedDates.includes(iso) ? 1 : 0
+      last14Days.push({ date: iso, label, studied })
+    }
+
+    // Распределение по типам ответов
+    const typeStats: Record<string, number> = {}
+    for (const t of TICKETS) {
+      typeStats[t.answerType] = (typeStats[t.answerType] || 0) + 1
+    }
+    const typeLabels: Record<string, string> = {
+      'all-listed': 'Все перечисленные',
+      'multi-correct': 'Несколько верных',
+      'any-of-list': 'Любую из перечисленных',
+      'single-fact': 'Одиночный факт',
+      'none': 'Ничего',
+      'calculation': 'Расчётная',
+    }
+    const typeData = Object.entries(typeStats).map(([key, value]) => ({
+      name: typeLabels[key] || key,
+      value,
+      key,
+    }))
+
+    // Достижения
+    const achievements = [
+      { id: 'first-step', title: 'Первый шаг', desc: 'Ответить на 1 вопрос', icon: Star, unlocked: totalReviewed >= 1, color: 'text-amber-500' },
+      { id: 'ten-questions', title: 'Десятка', desc: 'Ответить на 10 вопросов', icon: CheckCircle2, unlocked: totalReviewed >= 10, color: 'text-emerald-500' },
+      { id: 'fifty-questions', title: 'Полусотня', desc: 'Ответить на 50 вопросов', icon: Zap, unlocked: totalReviewed >= 50, color: 'text-sky-500' },
+      { id: 'hundred-questions', title: 'Сотня', desc: 'Ответить на 100 вопросов', icon: Trophy, unlocked: totalReviewed >= 100, color: 'text-orange-500' },
+      { id: 'level-5', title: '5 уровень', desc: 'Достичь 5 уровня', icon: Award, unlocked: level.level >= 5, color: 'text-violet-500' },
+      { id: 'streak-3', title: 'Серия 3 дня', desc: 'Заниматься 3 дня подряд', icon: Flame, unlocked: progress.streak >= 3, color: 'text-red-500' },
+      { id: 'streak-7', title: 'Неделя', desc: 'Заниматься 7 дней подряд', icon: Calendar, unlocked: progress.streak >= 7, color: 'text-fuchsia-500' },
+      { id: 'learned-100', title: '100 изучено', desc: 'Изучить 100 билетов', icon: BookOpen, unlocked: totalLearned >= 100, color: 'text-teal-500' },
+      { id: 'learned-half', title: 'Половина', desc: 'Изучить 390 билетов', icon: Target, unlocked: totalLearned >= 390, color: 'text-indigo-500' },
+      { id: 'all-learned', title: 'Мастер 1С', desc: 'Изучить все 780 билетов', icon: Trophy, unlocked: totalLearned >= 780, color: 'text-yellow-500' },
+    ]
+    const unlockedCount = achievements.filter(a => a.unlocked).length
+
+    return {
+      sectionStats,
+      totalLearned,
+      totalReviewed,
+      totalDue,
+      totalCards,
+      level,
+      last14Days,
+      typeData,
+      achievements,
+      unlockedCount,
+    }
+  }, [progress, stats])
+
+  if (!mounted) {
+    return <div className="text-center py-12 text-muted-foreground">Загрузка статистики...</div>
+  }
+
+  if (!data) {
+    return <div className="text-center py-12 text-muted-foreground">Нет данных</div>
+  }
+
+  const overallPercent = Math.round((data.totalLearned / TICKETS.length) * 100)
+
+  const sectionChartConfig = {
+    learned: { label: 'Изучено', color: 'hsl(var(--chart-1))' },
+  } satisfies ChartConfig
+
+  const activityChartConfig = {
+    studied: { label: 'Занимался', color: 'hsl(var(--chart-2))' },
+  } satisfies ChartConfig
+
+  return (
+    <div className="space-y-6">
+      {/* Hero overall progress */}
+      <Card className="border-2 bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/30 dark:to-blue-950/30 border-indigo-200 dark:border-indigo-800">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-xl">
+            <TrendingUp className="w-5 h-5 text-indigo-500" />
+            Общий прогресс
+          </CardTitle>
+          <CardDescription>Динамика подготовки к экзамену 1С:Профессионал</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-end justify-between">
+            <div>
+              <div className="text-4xl font-bold tabular-nums">{data.totalLearned}<span className="text-muted-foreground text-2xl">/{TICKETS.length}</span></div>
+              <div className="text-sm text-muted-foreground mt-1">билетов изучено ({overallPercent}%)</div>
+            </div>
+            <div className="text-right">
+              <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{overallPercent}%</div>
+              <div className="text-xs text-muted-foreground">до экзамена</div>
+            </div>
+          </div>
+          <Progress value={overallPercent} className="h-3" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+            <div className="text-center p-3 rounded-lg bg-background/60">
+              <div className="text-2xl font-bold tabular-nums">{data.level.level}</div>
+              <div className="text-xs text-muted-foreground">Уровень</div>
+            </div>
+            <div className="text-center p-3 rounded-lg bg-background/60">
+              <div className="text-2xl font-bold tabular-nums">{progress!.xp}</div>
+              <div className="text-xs text-muted-foreground">XP</div>
+            </div>
+            <div className="text-center p-3 rounded-lg bg-background/60">
+              <div className="text-2xl font-bold tabular-nums text-orange-500">{progress!.streak}</div>
+              <div className="text-xs text-muted-foreground">Серия дней</div>
+            </div>
+            <div className="text-center p-3 rounded-lg bg-background/60">
+              <div className="text-2xl font-bold tabular-nums text-sky-500">{data.totalDue}</div>
+              <div className="text-xs text-muted-foreground">На повторение</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Activity heatmap (last 14 days) */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Calendar className="w-5 h-5 text-emerald-500" />
+            Активность за 14 дней
+          </CardTitle>
+          <CardDescription>Дни, в которые вы занимались</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer config={activityChartConfig} className="h-[180px] w-full">
+            <LineChart data={data.last14Days} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} fontSize={11} />
+              <YAxis domain={[0, 1]} ticks={[0, 1]} tickLine={false} axisLine={false} fontSize={11} />
+              <ChartTooltip content={<ChartTooltipContent label="Активность" />} />
+              <Line
+                type="stepAfter"
+                dataKey="studied"
+                stroke="var(--color-studied)"
+                strokeWidth={3}
+                dot={{ fill: 'var(--color-studied)', r: 5 }}
+                activeDot={{ r: 7 }}
+              />
+            </LineChart>
+          </ChartContainer>
+          <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+            <span>Всего дней с занятиями: <strong className="text-foreground">{data.last14Days.filter(d => d.studied > 0).length}</strong> из 14</span>
+            <span>Всего дней активности: <strong className="text-foreground">{stats!.studiedDates.length}</strong></span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Section progress bar chart */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <BookOpen className="w-5 h-5 text-violet-500" />
+            Прогресс по разделам
+          </CardTitle>
+          <CardDescription>Сколько билетов изучено в каждом из 14 разделов</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer config={sectionChartConfig} className="h-[320px] w-full">
+            <BarChart data={data.sectionStats} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="section" tickLine={false} axisLine={false} tickMargin={8} fontSize={10} angle={-35} textAnchor="end" height={60} interval={0} />
+              <YAxis tickLine={false} axisLine={false} fontSize={11} />
+              <ChartTooltip content={<ChartTooltipContent label="Раздел" />} />
+              <Bar dataKey="learned" fill="var(--color-learned)" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ChartContainer>
+          <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2">
+            {data.sectionStats.map(s => (
+              <div key={s.sectionId} className="flex items-center gap-2 text-xs p-2 rounded-md border bg-card/50">
+                <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: s.fill }} />
+                <span className="font-medium truncate flex-1">{s.section}</span>
+                <span className="tabular-nums text-muted-foreground">{s.learned}/{s.total}</span>
+                <Badge variant="outline" className="text-[10px]">{s.percent}%</Badge>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Two-column: Ticket types + Achievements */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Ticket types pie chart */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Target className="w-5 h-5 text-rose-500" />
+              Типы вопросов в базе
+            </CardTitle>
+            <CardDescription>Распределение {TICKETS.length} билетов по типам ответов</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={{}} className="h-[260px] w-full">
+              <PieChart>
+                <ChartTooltip content={<ChartTooltipContent nameKey="name" />} />
+                <Pie
+                  data={data.typeData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={90}
+                  innerRadius={45}
+                  paddingAngle={2}
+                >
+                  {data.typeData.map((entry, idx) => (
+                    <Cell key={`cell-${idx}`} fill={SECTION_COLORS[idx % SECTION_COLORS.length]} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ChartContainer>
+            <div className="mt-3 space-y-1.5">
+              {data.typeData.map((t, idx) => (
+                <div key={t.key} className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: SECTION_COLORS[idx % SECTION_COLORS.length] }} />
+                    <span className="truncate">{t.name}</span>
+                  </div>
+                  <span className="tabular-nums text-muted-foreground ml-2">{t.value}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Achievements */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Trophy className="w-5 h-5 text-amber-500" />
+              Достижения
+            </CardTitle>
+            <CardDescription>
+              Открыто {data.unlockedCount} из {data.achievements.length}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              {data.achievements.map(a => {
+                const Icon = a.icon
+                return (
+                  <div
+                    key={a.id}
+                    className={`p-3 rounded-lg border text-center transition-all ${
+                      a.unlocked
+                        ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800'
+                        : 'border-border bg-muted/30 opacity-60 grayscale'
+                    }`}
+                  >
+                    <Icon className={`w-7 h-7 mx-auto mb-1.5 ${a.unlocked ? a.color : 'text-muted-foreground'}`} />
+                    <div className="text-xs font-medium leading-tight">{a.title}</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{a.desc}</div>
+                  </div>
+                )
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Quick stats row */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card>
+          <CardContent className="pt-5 pb-5 text-center">
+            <Star className="w-6 h-6 text-amber-500 mx-auto mb-2" />
+            <div className="text-2xl font-bold tabular-nums">{favoritesCount}</div>
+            <div className="text-xs text-muted-foreground">в избранном</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-5 pb-5 text-center">
+            <AlertCircle className="w-6 h-6 text-red-500 mx-auto mb-2" />
+            <div className="text-2xl font-bold tabular-nums">{mistakesCount}</div>
+            <div className="text-xs text-muted-foreground">в работе над ошибками</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-5 pb-5 text-center">
+            <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto mb-2" />
+            <div className="text-2xl font-bold tabular-nums">{data.totalReviewed}</div>
+            <div className="text-xs text-muted-foreground">всего попыток</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-5 pb-5 text-center">
+            <Clock className="w-6 h-6 text-sky-500 mx-auto mb-2" />
+            <div className="text-2xl font-bold tabular-nums">{stats!.studiedDates.length}</div>
+            <div className="text-xs text-muted-foreground">дней с занятиями</div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
