@@ -1,5 +1,5 @@
 'use client'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { CheckCircle2, XCircle, Brain, Sparkles, ChevronRight, AlertCircle, Trop
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
 import { loadMistakes, removeMistake } from '@/lib/mistakes'
+import { useProgressSync } from '@/hooks/use-progress-sync'
 
 export function MistakesView() {
   const [mistakeIds, setMistakeIds] = useState<string[]>(() => { if (typeof window === 'undefined') return []; return loadMistakes() })
@@ -17,6 +18,11 @@ export function MistakesView() {
   const [currentOptions, setCurrentOptions] = useState<QuestionOption[]>([])
   const [lastWasCorrect, setLastWasCorrect] = useState<boolean | null>(null)
   const [sessionStats, setSessionStats] = useState({ studied: 0, correct: 0, removed: 0 })
+  // Подписка на изменения ошибок в других вкладках/компонентах.
+  const tick = useProgressSync()
+  useEffect(() => {
+    setMistakeIds(loadMistakes())
+  }, [tick])
 
   const loadOptions = (ticket: typeof currentTicket) => {
     if (!ticket) return

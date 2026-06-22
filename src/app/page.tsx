@@ -209,92 +209,92 @@ export default function Home() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid grid-cols-4 sm:grid-cols-7 lg:grid-cols-[repeat(13,minmax(0,1fr))] mb-6 h-auto gap-1">
-            <TabsTrigger value="anki" className="flex flex-col gap-1 py-3">
+          <TabsList className="grid grid-cols-4 sm:grid-cols-7 lg:grid-cols-[repeat(13,minmax(0,1fr))] mb-6 h-auto gap-1 p-1.5 bg-muted/60 backdrop-blur-sm">
+            <TabsTrigger value="anki" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Brain className="w-4 h-4" />
                 <span className="font-medium text-xs">Тест</span>
               </div>
               <span className="text-[10px] text-muted-foreground">{TICKETS.length}</span>
             </TabsTrigger>
-            <TabsTrigger value="quiz" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="quiz" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Timer className="w-4 h-4" />
                 <span className="font-medium text-xs">Квиз</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Таймер</span>
             </TabsTrigger>
-            <TabsTrigger value="weak" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="weak" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Target className="w-4 h-4" />
                 <span className="font-medium text-xs">Слабые</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Отработка</span>
             </TabsTrigger>
-            <TabsTrigger value="exam" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="exam" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Trophy className="w-4 h-4" />
                 <span className="font-medium text-xs">Экзамен</span>
               </div>
               <span className="text-[10px] text-muted-foreground">14 вопр.</span>
             </TabsTrigger>
-            <TabsTrigger value="stats" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="stats" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <BarChart3 className="w-4 h-4" />
                 <span className="font-medium text-xs">Статистика</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Прогресс</span>
             </TabsTrigger>
-            <TabsTrigger value="mistakes" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="mistakes" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <AlertCircle className="w-4 h-4" />
                 <span className="font-medium text-xs">Ошибки</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Отработка</span>
             </TabsTrigger>
-            <TabsTrigger value="favorites" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="favorites" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Star className="w-4 h-4" />
                 <span className="font-medium text-xs">Избранное</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Закладки</span>
             </TabsTrigger>
-            <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" />
                 <span className="font-medium text-xs">Мнемо</span>
               </div>
               <span className="text-[10px] text-muted-foreground">{MNEMONICS.length}</span>
             </TabsTrigger>
-            <TabsTrigger value="logic" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="logic" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4" />
                 <span className="font-medium text-xs">Логика</span>
               </div>
               <span className="text-[10px] text-muted-foreground">{totalAnalysisBlocks}</span>
             </TabsTrigger>
-            <TabsTrigger value="tutorial" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="tutorial" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <GraduationCap className="w-4 h-4" />
                 <span className="font-medium text-xs">Учебник</span>
               </div>
               <span className="text-[10px] text-muted-foreground">14 разд.</span>
             </TabsTrigger>
-            <TabsTrigger value="diagram" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="diagram" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Map className="w-4 h-4" />
                 <span className="font-medium text-xs">Карта</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Темы</span>
             </TabsTrigger>
-            <TabsTrigger value="bigdiagram" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="bigdiagram" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Network className="w-4 h-4" />
                 <span className="font-medium text-xs">Дерево</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Все темы</span>
             </TabsTrigger>
-            <TabsTrigger value="sync" className="flex flex-col gap-1 py-3">
+            <TabsTrigger value="sync" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Cloud className="w-4 h-4" />
                 <span className="font-medium text-xs">Синхр.</span>

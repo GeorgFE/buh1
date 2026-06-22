@@ -47,7 +47,7 @@ import {
   type Progress,
 } from '@/lib/anki-sm2'
 import { addMistake, removeMistake } from '@/lib/mistakes'
-import { buildQuizResultCsv, buildQuizResultJson, downloadTextFile } from '@/lib/quiz-export'
+import { buildQuizResultCsv, buildQuizResultJson, downloadTextFile, recordQuizResult } from '@/lib/quiz-export'
 
 type Phase = 'setup' | 'running' | 'results'
 
@@ -203,14 +203,17 @@ export function QuizView() {
     if (currentIndex >= questions.length - 1) {
       // Finish quiz
       const endedAt = Date.now()
-      setResult({
+      const finalResult: QuizResult = {
         questions,
         totalTimeMs: endedAt - quizStartedAt,
         config,
         startedAt: quizStartedAt,
         endedAt,
-      })
+      }
+      setResult(finalResult)
       setPhase('results')
+      // Сохраняем в историю квизов (для достижения «Идеальный квиз»).
+      recordQuizResult(finalResult)
       return
     }
     setCurrentIndex(currentIndex + 1)

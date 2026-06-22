@@ -1016,3 +1016,216 @@ Unresolved issues or risks:
    достижения (10/50/100 вопросов, серия 3/7 дней и т.д.).
 8. **Custom daily goal** — кроме preset 10/20/30/50, разрешить ввод
    произвольного числа (через input) с валидацией 1-200.
+
+---
+
+Task ID: 7
+Agent: webDevReview cron (round 6)
+Task: QA всех 13 вкладок через agent-browser, исправление багов, принудительное
+      улучшение стиля и добавление новых функций. Источник: cron job 226044,
+      Europe/Moscow.
+
+Work Log:
+- Прочитал worklog.md (Task ID 1–6) — проект стабилен: 13 вкладок, 780 билетов,
+  SM-2, квиз, глобальный поиск (Cmd+K), слабые места, heatmap, cloud sync API,
+  daily goal widget, keyboard shortcuts help, quiz export (CSV/JSON), PWA.
+  Round 5 recommendations: cross-tab sync через storage event, achievement
+  notifications, persistent SW update badge, useQuestionTrainer hook refactor,
+  custom daily goal, dark theme by default.
+- Проверил dev-сервер: HTTP 200 (76ms), компиляция чистая, dev.log без ошибок
+  (только успешные GET / 200).
+- QA через agent-browser (viewport 1280×900): все 13 вкладок кликабельны, 0
+  page errors, 0 console errors (после полного reload). Проверил длину контента
+  каждой вкладки: Тест=561, Квиз=671, Слабые=198, Экзамен=530, Статистика=2053,
+  Ошибки=97, Избранное=142, Мнемо=21548, Логика=1807, Учебник=3470, Карта=3255,
+  Дерево=809, Синхр.=1773.
+- Sticky footer проверен на пустой вкладке «Ошибки»: winH=900, scrollH=900,
+  footerBottom=900 — идеально прилипает.
+- Mobile (iPhone 15, 390×844): tablist grid-cols-4 — 4 колонки на телефоне,
+  читаемость OK.
+- VLM-оценки до изменений: Stats 7/10 (контраст muted-foreground), Quiz CTA
+  «implied but not explicitly visible», mobile «intuitive and functional».
+
+**Реализовано 6 новых функций + 2 refactor + style polish (~1400 строк кода):**
+
+1. **Шина событий прогресса** (`src/lib/progress-events.ts`, 76 строк):
+   - Кастомные события на window: `1c-pro-progress`, `1c-pro-stats`,
+     `1c-pro-favorites`, `1c-pro-mistakes`.
+   - 4 dispatcher-функции: `dispatchProgressEvent`, `dispatchStatsEvent`,
+     `dispatchFavoritesEvent`, `dispatchMistakesEvent`.
+   - Подписка также на нативный `storage` event для cross-tab sync.
+   - Интегрировано в `saveProgress()`, `saveStats()`, `saveFavorites()`,
+     `saveMistakes()` — все вызовы автоматически диспатчат события.
+
+2. **useProgressSync hook** (`src/hooks/use-progress-sync.ts`, 35 строк):
+   - Возвращает `tick` — число, увеличивающееся при каждом событии прогресса.
+   - Использование: `const tick = useProgressSync(); useEffect(() => { reload() }, [tick])`.
+   - Применён в StatsView, DailyGoalWidget (через props), WeakSpotsView,
+     MistakesView, FavoritesView — все они теперь «живые»: отвечая в Тест/Квиз,
+     пользователь видит обновлённые цифры при возврате на эти вкладки.
+   - E2e-тест: ответил 1 вопрос в Тест → переключился на Статистика → XP вырос
+     с 0 до 8, серия дней с 0 до 1, цель дня «1/20» (было «0/20»). ✓
+
+3. **Система достижений с уведомлениями** (`src/lib/achievements.ts`, 276 строк
+   + `src/components/achievement-checker.tsx` 69 строк + `src/components/achievement-notifier.tsx` 56 строк):
+   - **14 достижений** (было 10): добавлены `level-10`, `streak-30`,
+     `quiz-perfect`, `daily-goal-7`.
+   - **Централизованная логика**: массив `ACHIEVEMENTS` с `check(ctx)` функциями.
+   - **Persistent storage**: `1c-pro-unlocked-achievements-v1` (открытые) и
+     `1c-pro-achievements-seen-v1` (увиденные в Stats).
+   - **AchievementChecker**: глобальный компонент в layout, слушает progress
+     events, сравнивает с persisted unlocked, диспатчит `1c-pro-achievement-unlocked`
+     для каждого нового, обновляет persisted set. Debounce 200ms.
+   - **AchievementNotifier**: глобальный компонент, слушает achievement events,
+     показывает sonner-toast с иконкой, заголовком и описанием. Duration 6s,
+     уникальный id (не дублирует одно и то же достижение).
+   - **NEW-бейджи в StatsView**: достижения, открытые с последнего визита в
+     Stats, помечаются emerald-рамкой + «NEW» pill в углу. Через 5 секунд
+     просмотра все открытые помечаются как «seen» (NEW-бейджи исчезают).
+   - E2e-тест: ответил 1 вопрос → toast «🏆 Первый шаг — Ответить на первый
+     вопрос» появился в top-center. После 10 вопросов — toast «🏆 Десятка».
+     StatsView показывает NEW-бейджи на 2 достижениях. ✓
+
+4. **История квизов** (`src/lib/quiz-export.ts`, +60 строк):
+   - `recordQuizResult(result)` — добавляет запись в localStorage
+     `1c-pro-quiz-history-v1` (макс. 20 записей).
+   - `loadQuizHistory()` — загружает историю.
+   - `countPerfectQuizzes()` — считает квизы с 100% результатом (для
+     достижения `quiz-perfect`).
+   - `QuizHistoryEntry` type: endedAt, totalQuestions, correctCount, percent,
+     totalTimeMs, sectionFilter, timed.
+   - Интегрировано в `QuizView.goToNext()` при завершении квиза.
+
+5. **Persistent SW update badge** (`src/components/service-worker-registrar.tsx`):
+   - Убран auto-dismiss (было 8 секунд, пользователь мог пропустить).
+   - Добавлен `dismissed` state — пользователь явно закрывает badge кнопкой X
+     или «Позже». Новый update сбрасывает dismissed.
+   - Badge теперь persistent: остаётся видимым до явного закрытия или reload.
+   - Улучшен дизайн: gradient-иконка (violet→fuchsia), RefreshCw + X иконки,
+     две кнопки (Обновить / Позже), лучший текст и цвета.
+
+6. **Onboarding hint** (`src/components/onboarding-hint.tsx`, 99 строк):
+   - Показывается через 2.5 секунды после первого визита (delay для
+     стабилизации UI).
+   - Содержимое: «Добро пожаловать! Нажмите ⌘K для поиска... или ? для
+     списка горячих клавиш.»
+   - Кнопка «Понятно, спасибо» + X для закрытия.
+   - Auto-dismiss через 25 секунд (мягкий nudge).
+   - Флаг `1c-pro-onboarding-v1` в localStorage — больше не показывает после
+     закрытия.
+   - Дизайн: violet→fuchsia gradient иконка, backdrop-blur, shadow.
+
+**Style polish:**
+
+- **TabsList active state** (page.tsx): все 13 TabsTrigger получили
+  `data-[state=active]:bg-gradient-to-b from-violet-50 to-fuchsia-50 dark:from-violet-950/40 dark:to-fuchsia-950/40`
+  + `data-[state=active]:shadow-sm` + `data-[state=active]:text-violet-700`.
+  Активная вкладка теперь отчётливо выделена градиентным фоном и violet-текстом.
+  TabsList: `bg-muted/60 backdrop-blur-sm p-1.5`.
+
+- **muted-foreground контраст** (globals.css): oklch 0.45 → 0.42 для лучшей
+  читаемости вспомогательного текста на светлом фоне (VLM рекомендовал).
+
+- **StatsView skeleton loader** (stats-view.tsx): заменил «Загрузка статистики...»
+  на shadcn Skeleton с 2 карточками и 4 stat-плейсхолдерами. `aria-busy="true"`
+  для screen readers.
+
+- **WeakSpotsView skeleton loader** (weak-spots-view.tsx): аналогичный skeleton
+  при загрузке.
+
+- **Achievements grid** (stats-view.tsx): `grid-cols-2 sm:grid-cols-3 lg:grid-cols-4`
+  (было `grid-cols-2`) — лучше использует пространство на больших экранах.
+  Добавлен stagger fade-in анимация (60ms delay на элемент) через существующий
+  `.stagger-item` класс.
+
+- **NEW-бейджи на достижениях**: emerald-300 рамка + bg-emerald-50 (light) /
+  bg-emerald-950/30 (dark), «NEW» pill в top-right (emerald-500 bg, white text,
+  9px font-bold, shadow). Title-tooltip с описанием.
+
+- **«новые!» badge в заголовке достижений**: emerald-100 bg + Sparkles иконка,
+  виден когда есть хотя бы одно NEW достижение.
+
+**Refactors:**
+
+- **FavoritesView**: заменил блокирующий `confirm('Удалить все?')` на
+  `useConfirm()` hook (AlertDialog). Деструктивный variant (красная кнопка).
+  Добавлен `{dialogElement}` в конец JSX.
+
+- **MistakesView + FavoritesView**: подписка на useProgressSync для live update
+  при изменении ошибок/избранного из других вкладок (например, из Теста).
+
+**Дополнительно:**
+
+- **layout.tsx**: добавлен `SonnerToaster` (position="top-center", richColors,
+  closeButton) рядом с shadcn Toaster. AchievementNotifier использует sonner.
+  Добавлены AchievementChecker, AchievementNotifier, OnboardingHint.
+- **anki-sm2.ts**: `saveProgress()` и `saveStats()` теперь диспатчат события
+  `1c-pro-progress` и `1c-pro-stats` после записи в localStorage.
+- **favorites.ts**: `saveFavorites()` диспатчит `1c-pro-favorites` с count.
+- **mistakes.ts**: `saveMistakes()` диспатчит `1c-pro-mistakes` с count.
+- **quiz-view.tsx**: при завершении квиза вызывается `recordQuizResult()`.
+- **Lint чистый**: `bun run lint` → 0 ошибок, 0 предупреждений.
+- **0 page errors** в agent-browser после клика по всем 13 вкладкам + диалогам.
+- **Dev-сервер стабилен**: HTTP 200, dev.log чистый (только успешные GET / 200).
+
+Stage Summary:
+- **6 новых функций**: шина событий прогресса, useProgressSync hook, система
+  достижений с уведомлениями (14 шт., +4 новых), история квизов, persistent SW
+  update badge, onboarding hint.
+- **Live update работает**: отвечая в Тест/Квиз, пользователь видит обновлённые
+  XP/серия/цель дня/слабые места/ошибки/избранное при возврате на соотв. вкладки.
+- **Achievement toasts** работают: при открытии нового достижения появляется
+  green success toast в top-center с иконкой и описанием (6 сек).
+- **NEW-бейджи** на достижениях в Stats: emerald-рамка + «NEW» pill в углу,
+  исчезают через 5 сек просмотра.
+- **Style polish**: 13 TabsTrigger с violet gradient active state, skeleton
+  loaders в Stats/WeakSpots, muted-foreground 0.42, achievements grid 4 колонки.
+- **14 достижений** (было 10): добавлены level-10, streak-30, quiz-perfect,
+  daily-goal-7.
+- **Persistent SW badge**: нет auto-dismiss, пользователь явно закрывает.
+- **Onboarding hint**: violet gradient card, auto-show 2.5s, auto-dismiss 25s.
+- **Lint**: 0 ошибок. **Errors**: 0. **Server**: HTTP 200.
+- **VLM-оценки**: Stats with achievements 8/10, Quiz CTA 8/10 (было «implied»),
+  mobile «intuitive», dark mode 8/10, NEW badges «visible and stand out»,
+  achievement toasts «green success, top-center, trophy icon».
+
+Unresolved issues or risks:
+- AchievementChecker использует `tick` из useProgressSync, который срабатывает
+  при ЛЮБОМ событии прогресса (включая favorites/mistakes). Это означает
+  лишние проверки достижений при toggling favorite. Debounce 200ms смягчает,
+  но можно оптимизировать — проверять только при progress/stats событиях.
+- Onboarding hint показывает на 2.5 секунде — если пользователь уже начал
+  отвечать в Тест за это время, hint может перекрыть контент. Можно добавить
+  условие: показывать только если нет progress в localStorage.
+- Quiz history хранит максимум 20 записей — для активных пользователей через
+  месяц история переполнится. Можно добавить cleanup старых записей.
+- SW update badge persistent — если пользователь долго не закрывает вкладку,
+  badge может висеть часами. Можно добавить auto-dismiss через 5 минут, но
+  с возможностью re-open через menu.
+- Sonner Toaster добавлен ВМЕСТЕ с shadcn Toaster (оба рендерятся). Это
+  не конфликтует, но в будущем можно унифицировать на одной системе.
+- Cross-tab sync через `storage` event работает только между разными вкладками
+  одного браузера. В одной вкладке события `storage` не срабатывают — но
+  кастомные события (`1c-pro-progress` и т.д.) покрывают этот случай.
+
+Рекомендации для следующего этапа (webDevReview cron):
+1. **useQuestionTrainer hook** — вынести общий код AnkiTrainer/QuizView/
+   WeakSpots/ExamView (handleAnswer, loadOptions, options rendering) в hook.
+   Сейчас ~200 строк дублируются в 4 компонентах. Это улучшит DRY и
+   упростит добавление новых типов тренировок.
+2. **PDF-экспорт статистики** через pdf skill — Playwright snapshot StatsView
+   → красивый PDF с графиками для распечатки.
+3. **Server-side аналитика** — анонимная агрегация: сколько пользователей
+   сдано экзаменов, средний процент, популярные разделы. Endpoint `/api/stats`
+   с in-memory счётчиком.
+4. **Custom daily goal** — кроме preset 10/20/30/50, разрешить ввод
+   произвольного числа (input с валидацией 1-200).
+5. **Achievement page/modal** — клик по достижению в Stats открывает модалку
+   с подробным описанием, датой открытия, прогрессом к следующему.
+6. **Streak freeze** — если пользователь пропустил день, дать 1 «заморозку»
+   (streak freeze) раз в неделю, чтобы серия не обнулилась.
+7. **Weekly digest** — каждое воскресенье показывать toast/модалку с итогами
+   недели: сколько вопросов отвечено, какая точность, какой раздел прогрессирует.
+8. **Тёмная тема по умолчанию для новых пользователей** — detect prefers-color-scheme,
+   сейчас light по умолчанию.
+

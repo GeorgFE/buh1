@@ -375,9 +375,9 @@ kbd {
   transform: translateY(-1px);
 }
 
-/* Better text contrast for muted-foreground on light bg (was 0.556, now 0.45 for readability) */
+/* Better text contrast for muted-foreground on light bg (was 0.556, now 0.42 for readability) */
 :root {
-  --muted-foreground: oklch(0.45 0 0);
+  --muted-foreground: oklch(0.42 0 0);
 }
 
 /* Mark (search highlight) — better visual emphasis */

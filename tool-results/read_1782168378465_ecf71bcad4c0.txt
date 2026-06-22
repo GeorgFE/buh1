@@ -1,0 +1,662 @@
+     1→'use client'
+     2→
+     3→import { useMemo, useState, useEffect } from 'react'
+     4→import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
+     5→import { Badge } from '@/components/ui/badge'
+     6→import { Button } from '@/components/ui/button'
+     7→import { Progress } from '@/components/ui/progress'
+     8→import { Separator } from '@/components/ui/separator'
+     9→import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
+    10→import { loadProgress, loadStats, levelFromXp, isDue, type Progress, type Stats as ProgressStats } from '@/lib/anki-sm2'
+    11→import { loadFavorites } from '@/lib/favorites'
+    12→import { loadMistakes } from '@/lib/mistakes'
+    13→import { loadSettings } from '@/lib/sync-data'
+    14→import { buildProgressCsv, downloadCsv } from '@/lib/csv-export'
+    15→import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+    16→import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar, Download } from 'lucide-react'
+    17→import { DailyGoalWidget } from '@/components/daily-goal-widget'
+    18→import {
+    19→  ChartContainer,
+    20→  ChartTooltip,
+    21→  ChartTooltipContent,
+    22→  ChartLegend,
+    23→  ChartLegendContent,
+    24→  type ChartConfig,
+    25→} from '@/components/ui/chart'
+    26→import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Pie, PieChart, Cell, Line, LineChart, RadialBar, RadialBarChart } from 'recharts'
+    27→
+    28→const SECTION_COLORS = [
+    29→  '#f43f5e', '#f59e0b', '#10b981', '#0ea5e9', '#8b5cf6',
+    30→  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#d946ef',
+    31→  '#ef4444', '#84cc16', '#06b6d4', '#64748b',
+    32→]
+    33→
+    34→export function StatsView() {
+    35→  const [mounted, setMounted] = useState(false)
+    36→  const [progress, setProgress] = useState<Progress | null>(null)
+    37→  const [stats, setStats] = useState<ProgressStats | null>(null)
+    38→  const [favoritesCount, setFavoritesCount] = useState(0)
+    39→  const [mistakesCount, setMistakesCount] = useState(0)
+    40→  const [heatmapDay, setHeatmapDay] = useState<{ date: string; label: string; count: number } | null>(null)
+    41→
+    42→  useEffect(() => {
+    43→    setMounted(true)
+    44→    setProgress(loadProgress())
+    45→    setStats(loadStats())
+    46→    setFavoritesCount(loadFavorites().ticketIds.length)
+    47→    setMistakesCount(loadMistakes().length)
+    48→  }, [])
+    49→
+    50→  const handleExportCsv = () => {
+    51→    if (!progress || !stats) return
+    52→    const csv = buildProgressCsv({ progress, stats })
+    53→    const today = new Date().toISOString().split('T')[0]
+    54→    downloadCsv(`1c-pro-progress-${today}.csv`, csv)
+    55→  }
+    56→
+    57→  const data = useMemo(() => {
+    58→    if (!progress || !stats) return null
+    59→
+    60→    // Статистика по разделам
+    61→    const sectionStats = SECTIONS.map((s, idx) => {
+    62→      const sectionTickets = TICKETS.filter(t => t.section === s.id)
+    63→      const learned = sectionTickets.filter(t => {
+    64→        const c = progress.cards[t.id]
+    65→        return c && c.repetitions >= 2
+    66→      }).length
+    67→      const total = sectionTickets.length
+    68→      const due = sectionTickets.filter(t => {
+    69→        const c = progress.cards[t.id]
+    70→        return c && isDue(c)
+    71→      }).length
+    72→      const reviewed = sectionTickets.filter(t => progress.cards[t.id]).length
+    73→      return {
+    74→        section: s.short,
+    75→        sectionId: s.id,
+    76→        learned,
+    77→        total,
+    78→        due,
+    79→        reviewed,
+    80→        percent: total > 0 ? Math.round((learned / total) * 100) : 0,
+    81→        fill: SECTION_COLORS[idx % SECTION_COLORS.length],
+    82→      }
+    83→    })
+    84→
+    85→    // Общая статистика
+    86→    const totalLearned = sectionStats.reduce((acc, s) => acc + s.learned, 0)
+    87→    const totalReviewed = sectionStats.reduce((acc, s) => acc + s.reviewed, 0)
+    88→    const totalDue = sectionStats.reduce((acc, s) => acc + s.due, 0)
+    89→    const totalCards = Object.keys(progress.cards).length
+    90→    const level = levelFromXp(progress.xp)
+    91→
+    92→    // Данные для графика изучения по дням (последние 14 дней)
+    93→    const today = new Date()
+    94→    const last14Days: { date: string; label: string; studied: number }[] = []
+    95→    for (let i = 13; i >= 0; i--) {
+    96→      const d = new Date(today)
+    97→      d.setDate(d.getDate() - i)
+    98→      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    99→      const label = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`
+   100→      // Используем dailyCounts если есть, иначе fallback на studiedDates
+   101→      const count = stats.dailyCounts?.[iso] || (stats.studiedDates.includes(iso) ? 1 : 0)
+   102→      last14Days.push({ date: iso, label, studied: count })
+   103→    }
+   104→
+   105→    // GitHub-style heatmap: последние 84 дня (12 недель) в виде сетки 7×12.
+   106→    // Каждая ячейка — один день. Цвет зависит от количества изученных вопросов.
+   107→    const heatmapWeeks = 12
+   108→    const heatmapDays = heatmapWeeks * 7
+   109→    // Находим день недели для последней даты (0=воскресенье ... 6=суббота)
+   110→    // Чтобы выровнять колонки по неделям, начинаем с ближайшей субботы в прошлом
+   111→    const todayDay = today.getDay() // 0..6
+   112→    // Сколько дней нужно вернуть назад, чтобы попасть на субботу (конец недели)
+   113→    // В нашей локали неделя начинается с понедельника, поэтому выравниваем по воскресеньям
+   114→    const daysToSunday = todayDay === 0 ? 0 : 7 - todayDay
+   115→    const heatmapCells: { date: string; count: number; isFuture: boolean; dayLabel: string }[] = []
+   116→    const totalDays = heatmapDays - 1 + daysToSunday
+   117→    for (let i = totalDays; i >= 0; i--) {
+   118→      const d = new Date(today)
+   119→      d.setDate(d.getDate() - i)
+   120→      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+   121→      const isFuture = i < 0
+   122→      const count = isFuture ? 0 : (stats.dailyCounts?.[iso] || (stats.studiedDates.includes(iso) ? 1 : 0))
+   123→      const dayLabel = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`
+   124→      heatmapCells.push({ date: iso, count, isFuture, dayLabel })
+   125→    }
+   126→    // Группируем по неделям (колонки)
+   127→    const heatmapWeeksData: { date: string; count: number; isFuture: boolean; dayLabel: string }[][] = []
+   128→    for (let w = 0; w < Math.ceil(heatmapCells.length / 7); w++) {
+   129→      heatmapWeeksData.push(heatmapCells.slice(w * 7, (w + 1) * 7))
+   130→    }
+   131→    // Максимальное значение для масштабирования цвета
+   132→    const maxCount = Math.max(1, ...heatmapCells.map(c => c.count))
+   133→    const totalHeatmapQuestions = heatmapCells.reduce((acc, c) => acc + c.count, 0)
+   134→    const activeHeatmapDays = heatmapCells.filter(c => c.count > 0).length
+   135→
+   136→    // Распределение по типам ответов
+   137→    const typeStats: Record<string, number> = {}
+   138→    for (const t of TICKETS) {
+   139→      typeStats[t.answerType] = (typeStats[t.answerType] || 0) + 1
+   140→    }
+   141→    const typeLabels: Record<string, string> = {
+   142→      'all-listed': 'Все перечисленные',
+   143→      'multi-correct': 'Несколько верных',
+   144→      'any-of-list': 'Любую из перечисленных',
+   145→      'single-fact': 'Одиночный факт',
+   146→      'none': 'Ничего',
+   147→      'calculation': 'Расчётная',
+   148→    }
+   149→    const typeData = Object.entries(typeStats).map(([key, value]) => ({
+   150→      name: typeLabels[key] || key,
+   151→      value,
+   152→      key,
+   153→    }))
+   154→
+   155→    // Достижения
+   156→    const achievements = [
+   157→      { id: 'first-step', title: 'Первый шаг', desc: 'Ответить на 1 вопрос', icon: Star, unlocked: totalReviewed >= 1, color: 'text-amber-500' },
+   158→      { id: 'ten-questions', title: 'Десятка', desc: 'Ответить на 10 вопросов', icon: CheckCircle2, unlocked: totalReviewed >= 10, color: 'text-emerald-500' },
+   159→      { id: 'fifty-questions', title: 'Полусотня', desc: 'Ответить на 50 вопросов', icon: Zap, unlocked: totalReviewed >= 50, color: 'text-sky-500' },
+   160→      { id: 'hundred-questions', title: 'Сотня', desc: 'Ответить на 100 вопросов', icon: Trophy, unlocked: totalReviewed >= 100, color: 'text-orange-500' },
+   161→      { id: 'level-5', title: '5 уровень', desc: 'Достичь 5 уровня', icon: Award, unlocked: level.level >= 5, color: 'text-violet-500' },
+   162→      { id: 'streak-3', title: 'Серия 3 дня', desc: 'Заниматься 3 дня подряд', icon: Flame, unlocked: progress.streak >= 3, color: 'text-red-500' },
+   163→      { id: 'streak-7', title: 'Неделя', desc: 'Заниматься 7 дней подряд', icon: Calendar, unlocked: progress.streak >= 7, color: 'text-fuchsia-500' },
+   164→      { id: 'learned-100', title: '100 изучено', desc: 'Изучить 100 билетов', icon: BookOpen, unlocked: totalLearned >= 100, color: 'text-teal-500' },
+   165→      { id: 'learned-half', title: 'Половина', desc: 'Изучить 390 билетов', icon: Target, unlocked: totalLearned >= 390, color: 'text-indigo-500' },
+   166→      { id: 'all-learned', title: 'Мастер 1С', desc: 'Изучить все 780 билетов', icon: Trophy, unlocked: totalLearned >= 780, color: 'text-yellow-500' },
+   167→    ]
+   168→    const unlockedCount = achievements.filter(a => a.unlocked).length
+   169→
+   170→    return {
+   171→      sectionStats,
+   172→      totalLearned,
+   173→      totalReviewed,
+   174→      totalDue,
+   175→      totalCards,
+   176→      level,
+   177→      last14Days,
+   178→      typeData,
+   179→      achievements,
+   180→      unlockedCount,
+   181→      heatmapWeeksData,
+   182→      heatmapCells,
+   183→      maxCount,
+   184→      totalHeatmapQuestions,
+   185→      activeHeatmapDays,
+   186→    }
+   187→  }, [progress, stats])
+   188→
+   189→  if (!mounted) {
+   190→    return <div className="text-center py-12 text-muted-foreground">Загрузка статистики...</div>
+   191→  }
+   192→
+   193→  if (!data) {
+   194→    return <div className="text-center py-12 text-muted-foreground">Нет данных</div>
+   195→  }
+   196→
+   197→  const overallPercent = Math.round((data.totalLearned / TICKETS.length) * 100)
+   198→
+   199→  const sectionChartConfig = {
+   200→    learned: { label: 'Изучено', color: 'hsl(var(--chart-1))' },
+   201→  } satisfies ChartConfig
+   202→
+   203→  const activityChartConfig = {
+   204→    studied: { label: 'Занимался', color: 'hsl(var(--chart-2))' },
+   205→  } satisfies ChartConfig
+   206→
+   207→  return (
+   208→    <div className="space-y-6">
+   209→      {/* Hero overall progress */}
+   210→      <Card className="border-2 bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-800 card-depth">
+   211→        <CardHeader className="pb-3">
+   212→          <div className="flex items-center justify-between gap-2">
+   213→            <div>
+   214→              <CardTitle className="flex items-center gap-2 text-xl">
+   215→                <TrendingUp className="w-5 h-5 text-violet-500" />
+   216→                Общий прогресс
+   217→              </CardTitle>
+   218→              <CardDescription>Динамика подготовки к экзамену 1С:Профессионал</CardDescription>
+   219→            </div>
+   220→            <Button
+   221→              variant="outline"
+   222→              size="sm"
+   223→              onClick={handleExportCsv}
+   224→              className="flex-shrink-0"
+   225→              title="Экспортировать прогресс в CSV"
+   226→            >
+   227→              <Download className="w-4 h-4 mr-1.5" />
+   228→              <span className="hidden sm:inline">Экспорт</span> CSV
+   229→            </Button>
+   230→          </div>
+   231→        </CardHeader>
+   232→        <CardContent className="space-y-4">
+   233→          <div className="flex items-end justify-between">
+   234→            <div>
+   235→              <div className="text-4xl font-bold tabular-nums">{data.totalLearned}<span className="text-muted-foreground text-2xl">/{TICKETS.length}</span></div>
+   236→              <div className="text-sm text-muted-foreground mt-1">билетов изучено ({overallPercent}%)</div>
+   237→            </div>
+   238→            <div className="text-right">
+   239→              <div className="text-3xl font-bold text-gradient" style={{ '--gradient-from': 'oklch(0.55 0.22 295)', '--gradient-to': 'oklch(0.6 0.25 320)' } as React.CSSProperties}>{overallPercent}%</div>
+   240→              <div className="text-xs text-muted-foreground">до экзамена</div>
+   241→            </div>
+   242→          </div>
+   243→          <Progress value={overallPercent} className="h-3 progress-animated" />
+   244→          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+   245→            <div className="text-center p-3 rounded-lg bg-background/60">
+   246→              <div className="text-2xl font-bold tabular-nums">{data.level.level}</div>
+   247→              <div className="text-xs text-muted-foreground">Уровень</div>
+   248→            </div>
+   249→            <div className="text-center p-3 rounded-lg bg-background/60">
+   250→              <div className="text-2xl font-bold tabular-nums">{progress!.xp}</div>
+   251→              <div className="text-xs text-muted-foreground">XP</div>
+   252→            </div>
+   253→            <div className="text-center p-3 rounded-lg bg-background/60">
+   254→              <div className="text-2xl font-bold tabular-nums text-orange-500">{progress!.streak}</div>
+   255→              <div className="text-xs text-muted-foreground">Серия дней</div>
+   256→            </div>
+   257→            <div className="text-center p-3 rounded-lg bg-background/60">
+   258→              <div className="text-2xl font-bold tabular-nums text-sky-500">{data.totalDue}</div>
+   259→              <div className="text-xs text-muted-foreground">На повторение</div>
+   260→            </div>
+   261→          </div>
+   262→        </CardContent>
+   263→      </Card>
+   264→
+   265→      {/* Daily goal widget */}
+   266→      <DailyGoalWidget stats={stats} />
+   267→
+   268→      {/* Activity heatmap (last 14 days line chart) */}
+   269→      <Card>
+   270→        <CardHeader className="pb-3">
+   271→          <CardTitle className="flex items-center gap-2 text-lg">
+   272→            <Calendar className="w-5 h-5 text-emerald-500" />
+   273→            Активность за 14 дней
+   274→          </CardTitle>
+   275→          <CardDescription>Количество вопросов, изученных в каждый день</CardDescription>
+   276→        </CardHeader>
+   277→        <CardContent>
+   278→          <ChartContainer config={activityChartConfig} className="h-[180px] w-full">
+   279→            <LineChart data={data.last14Days} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+   280→              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+   281→              <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} fontSize={11} />
+   282→              <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} width={32} />
+   283→              <ChartTooltip content={<ChartTooltipContent label="Активность" />} />
+   284→              <Line
+   285→                type="stepAfter"
+   286→                dataKey="studied"
+   287→                stroke="var(--color-studied)"
+   288→                strokeWidth={3}
+   289→                dot={{ fill: 'var(--color-studied)', r: 5 }}
+   290→                activeDot={{ r: 7 }}
+   291→              />
+   292→            </LineChart>
+   293→          </ChartContainer>
+   294→          <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+   295→            <span>Всего дней с занятиями: <strong className="text-foreground">{data.last14Days.filter(d => d.studied > 0).length}</strong> из 14</span>
+   296→            <span>Всего дней активности: <strong className="text-foreground">{stats!.studiedDates.length}</strong></span>
+   297→          </div>
+   298→        </CardContent>
+   299→      </Card>
+   300→
+   301→      {/* GitHub-style heatmap: 12 weeks grid */}
+   302→      <Card>
+   303→        <CardHeader className="pb-3">
+   304→          <CardTitle className="flex items-center gap-2 text-lg">
+   305→            <Flame className="w-5 h-5 text-orange-500" />
+   306→            Карта активности (12 недель)
+   307→          </CardTitle>
+   308→          <CardDescription>
+   309→            Каждая ячейка — один день. Цвет зависит от количества изученных вопросов.
+   310→          </CardDescription>
+   311→        </CardHeader>
+   312→        <CardContent>
+   313→          <div className="overflow-x-auto pb-2">
+   314→            <div className="inline-flex flex-col gap-1 min-w-max">
+   315→              {/* Дни недели (метки слева) */}
+   316→              <div className="flex gap-1">
+   317→                <div className="w-8 text-[10px] text-muted-foreground text-right pr-1 leading-3">Пн</div>
+   318→                {data.heatmapWeeksData.map((week, wi) => (
+   319→                  <div key={`wh-${wi}`} className="w-3.5" />
+   320→                ))}
+   321→              </div>
+   322→              {/* Сетка: ряды = дни недели (Пн..Вс), колонки = недели */}
+   323→              <div className="flex gap-1">
+   324→                <div className="flex flex-col gap-1 w-8">
+   325→                  {['Пн', '', 'Ср', '', 'Пт', '', 'Вс'].map((d, i) => (
+   326→                    <div key={i} className="h-3.5 text-[10px] text-muted-foreground text-right pr-1 leading-3">
+   327→                      {d}
+   328→                    </div>
+   329→                  ))}
+   330→                </div>
+   331→                {data.heatmapWeeksData.map((week, wi) => (
+   332→                  <div key={`w-${wi}`} className="flex flex-col gap-1">
+   333→                    {week.map((cell, di) => {
+   334→                      // Пропускаем будущие ячейки
+   335→                      if (cell.isFuture) {
+   336→                        return <div key={`c-${wi}-${di}`} className="w-3.5 h-3.5 rounded-[3px] bg-transparent" />
+   337→                      }
+   338→                      // Интенсивность цвета: 0 = пусто, 1-3 = light, 4-9 = medium, 10+ = dark
+   339→                      const intensity = cell.count === 0 ? 0
+   340→                        : cell.count <= 3 ? 1
+   341→                        : cell.count <= 9 ? 2
+   342→                        : cell.count <= 20 ? 3
+   343→                        : 4
+   344→                      const colorClasses = [
+   345→                        'bg-muted/60 border border-border/50',
+   346→                        'bg-emerald-200 dark:bg-emerald-900/40',
+   347→                        'bg-emerald-400 dark:bg-emerald-700/70',
+   348→                        'bg-emerald-500 dark:bg-emerald-600',
+   349→                        'bg-emerald-600 dark:bg-emerald-500',
+   350→                      ]
+   351→                      const title = `${cell.dayLabel}: ${cell.count} вопр.`
+   352→                      return (
+   353→                        <button
+   354→                          key={`c-${wi}-${di}`}
+   355→                          type="button"
+   356→                          className={`w-3.5 h-3.5 rounded-[3px] transition-all hover:ring-2 hover:ring-emerald-500/40 hover:ring-offset-1 hover:ring-offset-background hover:scale-110 cursor-pointer ${colorClasses[intensity]}`}
+   357→                          title={title}
+   358→                          aria-label={title}
+   359→                          onClick={() => setHeatmapDay({ date: cell.date, label: cell.dayLabel, count: cell.count })}
+   360→                        />
+   361→                      )
+   362→                    })}
+   363→                  </div>
+   364→                ))}
+   365→              </div>
+   366→            </div>
+   367→          </div>
+   368→          {/* Легенда интенсивности */}
+   369→          <div className="mt-4 flex items-center justify-between gap-2 text-xs text-muted-foreground flex-wrap">
+   370→            <div className="flex items-center gap-2">
+   371→              <span>Меньше</span>
+   372→              <div className="flex gap-1">
+   373→                <div className="w-3 h-3 rounded-[3px] bg-muted/60 border border-border/50" />
+   374→                <div className="w-3 h-3 rounded-[3px] bg-emerald-200 dark:bg-emerald-900/40" />
+   375→                <div className="w-3 h-3 rounded-[3px] bg-emerald-400 dark:bg-emerald-700/70" />
+   376→                <div className="w-3 h-3 rounded-[3px] bg-emerald-500 dark:bg-emerald-600" />
+   377→                <div className="w-3 h-3 rounded-[3px] bg-emerald-600 dark:bg-emerald-500" />
+   378→              </div>
+   379→              <span>Больше</span>
+   380→            </div>
+   381→            <div className="flex items-center gap-4">
+   382→              <span>Активных дней: <strong className="text-foreground">{data.activeHeatmapDays}</strong> / 84</span>
+   383→              <span>Всего вопросов: <strong className="text-foreground">{data.totalHeatmapQuestions}</strong></span>
+   384→            </div>
+   385→          </div>
+   386→          <p className="mt-2 text-[11px] text-muted-foreground/80">
+   387→            Нажмите на любую ячейку, чтобы увидеть детали активности в этот день.
+   388→          </p>
+   389→        </CardContent>
+   390→      </Card>
+   391→
+   392→      {/* Heatmap day detail modal */}
+   393→      <HeatmapDayDialog
+   394→        day={heatmapDay}
+   395→        progress={progress}
+   396→        onClose={() => setHeatmapDay(null)}
+   397→      />
+   398→
+   399→      {/* Section progress bar chart */}
+   400→      <Card>
+   401→        <CardHeader className="pb-3">
+   402→          <CardTitle className="flex items-center gap-2 text-lg">
+   403→            <BookOpen className="w-5 h-5 text-violet-500" />
+   404→            Прогресс по разделам
+   405→          </CardTitle>
+   406→          <CardDescription>Сколько билетов изучено в каждом из 14 разделов</CardDescription>
+   407→        </CardHeader>
+   408→        <CardContent>
+   409→          <ChartContainer config={sectionChartConfig} className="h-[320px] w-full">
+   410→            <BarChart data={data.sectionStats} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+   411→              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+   412→              <XAxis dataKey="section" tickLine={false} axisLine={false} tickMargin={8} fontSize={10} angle={-35} textAnchor="end" height={60} interval={0} />
+   413→              <YAxis tickLine={false} axisLine={false} fontSize={11} />
+   414→              <ChartTooltip content={<ChartTooltipContent label="Раздел" />} />
+   415→              <Bar dataKey="learned" fill="var(--color-learned)" radius={[4, 4, 0, 0]} />
+   416→            </BarChart>
+   417→          </ChartContainer>
+   418→          <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2">
+   419→            {data.sectionStats.map(s => (
+   420→              <div key={s.sectionId} className="flex items-center gap-2 text-xs p-2 rounded-md border bg-card/50">
+   421→                <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: s.fill }} />
+   422→                <span className="font-medium truncate flex-1">{s.section}</span>
+   423→                <span className="tabular-nums text-muted-foreground">{s.learned}/{s.total}</span>
+   424→                <Badge variant="outline" className="text-[10px]">{s.percent}%</Badge>
+   425→              </div>
+   426→            ))}
+   427→          </div>
+   428→        </CardContent>
+   429→      </Card>
+   430→
+   431→      {/* Two-column: Ticket types + Achievements */}
+   432→      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+   433→        {/* Ticket types pie chart */}
+   434→        <Card>
+   435→          <CardHeader className="pb-3">
+   436→            <CardTitle className="flex items-center gap-2 text-lg">
+   437→              <Target className="w-5 h-5 text-rose-500" />
+   438→              Типы вопросов в базе
+   439→            </CardTitle>
+   440→            <CardDescription>Распределение {TICKETS.length} билетов по типам ответов</CardDescription>
+   441→          </CardHeader>
+   442→          <CardContent>
+   443→            <ChartContainer config={{}} className="h-[260px] w-full">
+   444→              <PieChart>
+   445→                <ChartTooltip content={<ChartTooltipContent nameKey="name" />} />
+   446→                <Pie
+   447→                  data={data.typeData}
+   448→                  dataKey="value"
+   449→                  nameKey="name"
+   450→                  cx="50%"
+   451→                  cy="50%"
+   452→                  outerRadius={90}
+   453→                  innerRadius={45}
+   454→                  paddingAngle={2}
+   455→                >
+   456→                  {data.typeData.map((entry, idx) => (
+   457→                    <Cell key={`cell-${idx}`} fill={SECTION_COLORS[idx % SECTION_COLORS.length]} />
+   458→                  ))}
+   459→                </Pie>
+   460→              </PieChart>
+   461→            </ChartContainer>
+   462→            <div className="mt-3 space-y-1.5">
+   463→              {data.typeData.map((t, idx) => (
+   464→                <div key={t.key} className="flex items-center justify-between text-xs">
+   465→                  <div className="flex items-center gap-2 min-w-0">
+   466→                    <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: SECTION_COLORS[idx % SECTION_COLORS.length] }} />
+   467→                    <span className="truncate">{t.name}</span>
+   468→                  </div>
+   469→                  <span className="tabular-nums text-muted-foreground ml-2">{t.value}</span>
+   470→                </div>
+   471→              ))}
+   472→            </div>
+   473→          </CardContent>
+   474→        </Card>
+   475→
+   476→        {/* Achievements */}
+   477→        <Card>
+   478→          <CardHeader className="pb-3">
+   479→            <CardTitle className="flex items-center gap-2 text-lg">
+   480→              <Trophy className="w-5 h-5 text-amber-500" />
+   481→              Достижения
+   482→            </CardTitle>
+   483→            <CardDescription>
+   484→              Открыто {data.unlockedCount} из {data.achievements.length}
+   485→            </CardDescription>
+   486→          </CardHeader>
+   487→          <CardContent>
+   488→            <div className="grid grid-cols-2 gap-3">
+   489→              {data.achievements.map(a => {
+   490→                const Icon = a.icon
+   491→                return (
+   492→                  <div
+   493→                    key={a.id}
+   494→                    className={`p-3 rounded-lg border text-center transition-all card-hover-lift ${
+   495→                      a.unlocked
+   496→                        ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 achievement-shine'
+   497→                        : 'border-border bg-muted/30 opacity-60 grayscale'
+   498→                    }`}
+   499→                  >
+   500→                    <Icon className={`w-7 h-7 mx-auto mb-1.5 ${a.unlocked ? a.color : 'text-muted-foreground'}`} />
+   501→                    <div className="text-xs font-medium leading-tight">{a.title}</div>
+   502→                    <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{a.desc}</div>
+   503→                  </div>
+   504→                )
+   505→              })}
+   506→            </div>
+   507→          </CardContent>
+   508→        </Card>
+   509→      </div>
+   510→
+   511→      {/* Quick stats row */}
+   512→      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+   513→        <Card>
+   514→          <CardContent className="pt-5 pb-5 text-center">
+   515→            <Star className="w-6 h-6 text-amber-500 mx-auto mb-2" />
+   516→            <div className="text-2xl font-bold tabular-nums">{favoritesCount}</div>
+   517→            <div className="text-xs text-muted-foreground">в избранном</div>
+   518→          </CardContent>
+   519→        </Card>
+   520→        <Card>
+   521→          <CardContent className="pt-5 pb-5 text-center">
+   522→            <AlertCircle className="w-6 h-6 text-red-500 mx-auto mb-2" />
+   523→            <div className="text-2xl font-bold tabular-nums">{mistakesCount}</div>
+   524→            <div className="text-xs text-muted-foreground">в работе над ошибками</div>
+   525→          </CardContent>
+   526→        </Card>
+   527→        <Card>
+   528→          <CardContent className="pt-5 pb-5 text-center">
+   529→            <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto mb-2" />
+   530→            <div className="text-2xl font-bold tabular-nums">{data.totalReviewed}</div>
+   531→            <div className="text-xs text-muted-foreground">всего попыток</div>
+   532→          </CardContent>
+   533→        </Card>
+   534→        <Card>
+   535→          <CardContent className="pt-5 pb-5 text-center">
+   536→            <Clock className="w-6 h-6 text-sky-500 mx-auto mb-2" />
+   537→            <div className="text-2xl font-bold tabular-nums">{stats!.studiedDates.length}</div>
+   538→            <div className="text-xs text-muted-foreground">дней с занятиями</div>
+   539→          </CardContent>
+   540→        </Card>
+   541→      </div>
+   542→    </div>
+   543→  )
+   544→}
+   545→
+   546→/**
+   547→ * Модальное окно с деталями активности за выбранный день heatmap.
+   548→ * Показывает список билетов, которые изучались в этот день (по lastReviewed).
+   549→ */
+   550→function HeatmapDayDialog({
+   551→  day,
+   552→  progress,
+   553→  onClose,
+   554→}: {
+   555→  day: { date: string; label: string; count: number } | null
+   556→  progress: Progress | null
+   557→  onClose: () => void
+   558→}) {
+   559→  // Находим билеты, отвеченные в этот день (по дате lastReviewed)
+   560→  const ticketsToday = useMemo(() => {
+   561→    if (!day || !progress) return []
+   562→    // Парсим ISO-дату дня как локальную (без timezone-сдвига)
+   563→    const [yyyy, mm, dd] = day.date.split('-').map(Number)
+   564→    const start = new Date(yyyy, mm - 1, dd, 0, 0, 0, 0).getTime()
+   565→    const end = start + 24 * 60 * 60 * 1000 - 1
+   566→    return Object.values(progress.cards)
+   567→      .filter(c => c.lastReviewed !== null && c.lastReviewed >= start && c.lastReviewed <= end)
+   568→      .sort((a, b) => (b.lastReviewed ?? 0) - (a.lastReviewed ?? 0))
+   569→      .map(c => {
+   570→        const ticket = TICKETS.find(t => t.id === c.id)
+   571→        const section = ticket ? SECTIONS.find(s => s.id === ticket.section) : null
+   572→        return { card: c, ticket, section }
+   573→      })
+   574→      .filter(item => item.ticket)
+   575→  }, [day, progress])
+   576→
+   577→  return (
+   578→    <Dialog open={day !== null} onOpenChange={(open) => { if (!open) onClose() }}>
+   579→      <DialogContent className="max-w-lg">
+   580→        <DialogHeader>
+   581→          <DialogTitle className="flex items-center gap-2">
+   582→            <Calendar className="w-5 h-5 text-emerald-500" />
+   583→            {day ? day.label : ''}
+   584→          </DialogTitle>
+   585→          <DialogDescription>
+   586→            {day && (
+   587→              <>
+   588→                Изучено <strong className="text-foreground">{day.count}</strong>{' '}
+   589→                {day.count === 1 ? 'билет' : day.count >= 2 && day.count <= 4 ? 'билета' : 'билетов'} в этот день.
+   590→                {' '}Записано в карточки: <strong className="text-foreground">{ticketsToday.length}</strong>.
+   591→              </>
+   592→            )}
+   593→          </DialogDescription>
+   594→        </DialogHeader>
+   595→        <div className="mt-2 max-h-[60vh] overflow-y-auto pr-1">
+   596→          {day && day.count === 0 ? (
+   597→            <div className="text-center py-8 text-muted-foreground text-sm">
+   598→              В этот день вы не занимались.
+   599→              <br />
+   600→              Откройте вкладку «Тест» и ответьте на несколько вопросов!
+   601→            </div>
+   602→          ) : ticketsToday.length === 0 ? (
+   603→            <div className="text-center py-8 text-muted-foreground text-sm">
+   604→              За этот день не найдено карточек с историей ответов.
+   605→              <br />
+   606→              <span className="text-xs">
+   607→                (Возможно, данные были синхронизированы с другого устройства без истории отзывов.)
+   608→              </span>
+   609→            </div>
+   610→          ) : (
+   611→            <div className="space-y-2">
+   612→              {ticketsToday.map((item, idx) => {
+   613→                const acc = item.card.totalReviews > 0
+   614→                  ? Math.round((item.card.correctReviews / item.card.totalReviews) * 100)
+   615→                  : 100
+   616→                return (
+   617→                  <div
+   618→                    key={item.card.id}
+   619→                    className="flex items-start gap-2 p-2 rounded-md border bg-card/40 hover:bg-card transition-colors"
+   620→                  >
+   621→                    <div className="flex-shrink-0 w-6 h-6 rounded bg-muted text-muted-foreground text-[10px] font-bold flex items-center justify-center tabular-nums">
+   622→                      {idx + 1}
+   623→                    </div>
+   624→                    <div className="flex-1 min-w-0">
+   625→                      <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
+   626→                        {item.section && (
+   627→                          <Badge className={`${item.section.color} text-[10px] py-0`}>
+   628→                            {item.section.short}
+   629→                          </Badge>
+   630→                        )}
+   631→                        {item.ticket && (
+   632→                          <span className="text-[10px] text-muted-foreground">
+   633→                            №{item.ticket.number}
+   634→                          </span>
+   635→                        )}
+   636→                        <Badge
+   637→                          variant="outline"
+   638→                          className={`text-[10px] py-0 ml-auto ${
+   639→                            acc < 50 ? 'border-rose-300 text-rose-700 dark:text-rose-400'
+   640→                            : 'border-emerald-300 text-emerald-700 dark:text-emerald-400'
+   641→                          }`}
+   642→                        >
+   643→                          {acc}%
+   644→                        </Badge>
+   645→                      </div>
+   646→                      {item.ticket && (
+   647→                        <div className="text-xs leading-snug line-clamp-2">
+   648→                          {item.ticket.question}
+   649→                        </div>
+   650→                      )}
+   651→                    </div>
+   652→                  </div>
+   653→                )
+   654→              })}
+   655→            </div>
+   656→          )}
+   657→        </div>
+   658→      </DialogContent>
+   659→    </Dialog>
+   660→  )
+   661→}
+   662→

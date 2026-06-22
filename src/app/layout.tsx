@@ -2,8 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
+import { AchievementNotifier } from "@/components/achievement-notifier";
+import { AchievementChecker } from "@/components/achievement-checker";
+import { OnboardingHint } from "@/components/onboarding-hint";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -85,7 +89,11 @@ export default function RootLayout({
         >
           {children}
           <Toaster />
+          <SonnerToaster position="top-center" richColors closeButton />
           <ServiceWorkerRegistrar />
+          <AchievementChecker />
+          <AchievementNotifier />
+          <OnboardingHint />
         </ThemeProvider>
       </body>
     </html>

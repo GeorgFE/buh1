@@ -152,3 +152,62 @@ export function downloadTextFile(filename: string, content: string, mimeType: st
   document.body.removeChild(link)
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+// ============================================================================
+// История квизов — для достижения «Идеальный квиз» и будущей аналитики.
+// ============================================================================
+
+const QUIZ_HISTORY_KEY = '1c-pro-quiz-history-v1'
+const MAX_QUIZ_HISTORY = 20
+
+export type QuizHistoryEntry = {
+  endedAt: number
+  totalQuestions: number
+  correctCount: number
+  percent: number
+  totalTimeMs: number
+  sectionFilter: 'all' | number
+  timed: boolean
+}
+
+/** Загружает историю квизов (последние 20). */
+export function loadQuizHistory(): QuizHistoryEntry[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = localStorage.getItem(QUIZ_HISTORY_KEY)
+    if (!raw) return []
+    return JSON.parse(raw) as QuizHistoryEntry[]
+  } catch {
+    return []
+  }
+}
+
+/** Добавляет результат квиза в историю (макс. 20 записей). */
+export function recordQuizResult(result: QuizResult): QuizHistoryEntry[] {
+  if (typeof window === 'undefined') return []
+  const history = loadQuizHistory()
+  const correctCount = result.questions.filter((q) => q.isCorrect).length
+  const percent = result.questions.length > 0
+    ? Math.round((correctCount / result.questions.length) * 100)
+    : 0
+  const entry: QuizHistoryEntry = {
+    endedAt: result.endedAt,
+    totalQuestions: result.questions.length,
+    correctCount,
+    percent,
+    totalTimeMs: result.totalTimeMs,
+    sectionFilter: result.config.sectionFilter,
+    timed: result.config.timed,
+  }
+  history.unshift(entry)
+  const trimmed = history.slice(0, MAX_QUIZ_HISTORY)
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(trimmed))
+  }
+  return trimmed
+}
+
+/** Считает, сколько квизов пройдено на 100%. */
+export function countPerfectQuizzes(): number {
+  return loadQuizHistory().filter((h) => h.percent >= 100).length
+}

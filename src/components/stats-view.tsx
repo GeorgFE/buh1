@@ -13,8 +13,13 @@ import { loadMistakes } from '@/lib/mistakes'
 import { loadSettings } from '@/lib/sync-data'
 import { buildProgressCsv, downloadCsv } from '@/lib/csv-export'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar, Download } from 'lucide-react'
+import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar, Download, Sparkles, Crown } from 'lucide-react'
 import { DailyGoalWidget } from '@/components/daily-goal-widget'
+import { useProgressSync } from '@/hooks/use-progress-sync'
+import { Skeleton } from '@/components/ui/skeleton'
+import { countPerfectQuizzes } from '@/lib/quiz-export'
+import { loadDailyGoal, dailyGoalStreak } from '@/lib/daily-goal'
+import { loadSeenAchievements, markAllUnlockedAsSeen } from '@/lib/achievements'
 import {
   ChartContainer,
   ChartTooltip,
@@ -33,6 +38,7 @@ const SECTION_COLORS = [
 
 export function StatsView() {
   const [mounted, setMounted] = useState(false)
+  const tick = useProgressSync()
   const [progress, setProgress] = useState<Progress | null>(null)
   const [stats, setStats] = useState<ProgressStats | null>(null)
   const [favoritesCount, setFavoritesCount] = useState(0)
@@ -41,11 +47,18 @@ export function StatsView() {
 
   useEffect(() => {
     setMounted(true)
+  }, [])
+
+  // Перечитываем localStorage при каждом событии прогресса (tick).
+  // Это делает Stats «живым» — отвечая в Тест/Квиз, пользователь видит
+  // обновлённые цифры при возврате на вкладку Статистика.
+  useEffect(() => {
+    if (!mounted) return
     setProgress(loadProgress())
     setStats(loadStats())
     setFavoritesCount(loadFavorites().ticketIds.length)
     setMistakesCount(loadMistakes().length)
-  }, [])
+  }, [mounted, tick])
 
   const handleExportCsv = () => {
     if (!progress || !stats) return
@@ -152,20 +165,35 @@ export function StatsView() {
       key,
     }))
 
-    // Достижения
+    // Достижения (синхронизировано с src/lib/achievements.ts)
+    const perfectQuizzes = countPerfectQuizzes()
+    const goal = loadDailyGoal()
+    const dgStreak = dailyGoalStreak(goal, stats.dailyCounts)
+    // "Seen" set — достижения, которые пользователь уже видел в Stats.
+    // NEW-бейдж показываем для открытых, но ещё не увиденных.
+    const seenSet = loadSeenAchievements()
     const achievements = [
-      { id: 'first-step', title: 'Первый шаг', desc: 'Ответить на 1 вопрос', icon: Star, unlocked: totalReviewed >= 1, color: 'text-amber-500' },
-      { id: 'ten-questions', title: 'Десятка', desc: 'Ответить на 10 вопросов', icon: CheckCircle2, unlocked: totalReviewed >= 10, color: 'text-emerald-500' },
-      { id: 'fifty-questions', title: 'Полусотня', desc: 'Ответить на 50 вопросов', icon: Zap, unlocked: totalReviewed >= 50, color: 'text-sky-500' },
-      { id: 'hundred-questions', title: 'Сотня', desc: 'Ответить на 100 вопросов', icon: Trophy, unlocked: totalReviewed >= 100, color: 'text-orange-500' },
-      { id: 'level-5', title: '5 уровень', desc: 'Достичь 5 уровня', icon: Award, unlocked: level.level >= 5, color: 'text-violet-500' },
-      { id: 'streak-3', title: 'Серия 3 дня', desc: 'Заниматься 3 дня подряд', icon: Flame, unlocked: progress.streak >= 3, color: 'text-red-500' },
-      { id: 'streak-7', title: 'Неделя', desc: 'Заниматься 7 дней подряд', icon: Calendar, unlocked: progress.streak >= 7, color: 'text-fuchsia-500' },
-      { id: 'learned-100', title: '100 изучено', desc: 'Изучить 100 билетов', icon: BookOpen, unlocked: totalLearned >= 100, color: 'text-teal-500' },
-      { id: 'learned-half', title: 'Половина', desc: 'Изучить 390 билетов', icon: Target, unlocked: totalLearned >= 390, color: 'text-indigo-500' },
-      { id: 'all-learned', title: 'Мастер 1С', desc: 'Изучить все 780 билетов', icon: Trophy, unlocked: totalLearned >= 780, color: 'text-yellow-500' },
-    ]
+      { id: 'first-step' as const, title: 'Первый шаг', desc: 'Ответить на 1 вопрос', icon: Star, unlocked: totalReviewed >= 1, color: 'text-amber-500' },
+      { id: 'ten-questions' as const, title: 'Десятка', desc: 'Ответить на 10 вопросов', icon: CheckCircle2, unlocked: totalReviewed >= 10, color: 'text-emerald-500' },
+      { id: 'fifty-questions' as const, title: 'Полусотня', desc: 'Ответить на 50 вопросов', icon: Zap, unlocked: totalReviewed >= 50, color: 'text-sky-500' },
+      { id: 'hundred-questions' as const, title: 'Сотня', desc: 'Ответить на 100 вопросов', icon: Trophy, unlocked: totalReviewed >= 100, color: 'text-orange-500' },
+      { id: 'level-5' as const, title: '5 уровень', desc: 'Достичь 5 уровня', icon: Award, unlocked: level.level >= 5, color: 'text-violet-500' },
+      { id: 'level-10' as const, title: '10 уровень', desc: 'Достичь 10 уровня', icon: Crown, unlocked: level.level >= 10, color: 'text-fuchsia-500' },
+      { id: 'streak-3' as const, title: 'Серия 3 дня', desc: 'Заниматься 3 дня подряд', icon: Flame, unlocked: progress.streak >= 3, color: 'text-red-500' },
+      { id: 'streak-7' as const, title: 'Неделя', desc: 'Заниматься 7 дней подряд', icon: Calendar, unlocked: progress.streak >= 7, color: 'text-fuchsia-500' },
+      { id: 'streak-30' as const, title: 'Месяц', desc: 'Заниматься 30 дней подряд', icon: Calendar, unlocked: progress.streak >= 30, color: 'text-rose-500' },
+      { id: 'learned-100' as const, title: '100 изучено', desc: 'Изучить 100 билетов', icon: BookOpen, unlocked: totalLearned >= 100, color: 'text-teal-500' },
+      { id: 'learned-half' as const, title: 'Половина', desc: 'Изучить 390 билетов', icon: Target, unlocked: totalLearned >= 390, color: 'text-indigo-500' },
+      { id: 'all-learned' as const, title: 'Мастер 1С', desc: 'Изучить все 780 билетов', icon: Trophy, unlocked: totalLearned >= 780, color: 'text-yellow-500' },
+      { id: 'quiz-perfect' as const, title: 'Идеальный квиз', desc: 'Пройти квиз на 100%', icon: Sparkles, unlocked: perfectQuizzes >= 1, color: 'text-violet-500' },
+      { id: 'daily-goal-7' as const, title: 'Неделя целей', desc: '7 дней подряд выполнять цель дня', icon: Target, unlocked: dgStreak >= 7, color: 'text-emerald-500' },
+    ].map((a) => ({
+      ...a,
+      // Помечаем достижения, открытые с последнего визита в Stats.
+      isNew: a.unlocked && !seenSet.has(a.id),
+    }))
     const unlockedCount = achievements.filter(a => a.unlocked).length
+    const newCount = achievements.filter(a => a.isNew).length
 
     return {
       sectionStats,
@@ -178,6 +206,7 @@ export function StatsView() {
       typeData,
       achievements,
       unlockedCount,
+      newCount,
       heatmapWeeksData,
       heatmapCells,
       maxCount,
@@ -186,8 +215,45 @@ export function StatsView() {
     }
   }, [progress, stats])
 
+  // Помечаем все открытые достижения как «увиденные» через 5 секунд после
+  // первого рендера Stats. Это даёт пользователю время увидеть NEW-бейджи,
+  // но не даёт им висеть вечно.
+  useEffect(() => {
+    if (!data || data.newCount === 0) return
+    const t = setTimeout(() => markAllUnlockedAsSeen(), 5000)
+    return () => clearTimeout(t)
+  }, [data?.newCount])
+
   if (!mounted) {
-    return <div className="text-center py-12 text-muted-foreground">Загрузка статистики...</div>
+    return (
+      <div className="space-y-6" aria-busy="true" aria-live="polite">
+        <Card className="border-2">
+          <CardHeader className="pb-3">
+            <Skeleton className="h-6 w-48 mb-2" />
+            <Skeleton className="h-4 w-72" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Skeleton className="h-24 w-full rounded-lg" />
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-20 rounded-lg" />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-5 w-40" />
+          </CardHeader>
+          <CardContent>
+            <Skeleton className="h-32 w-full rounded-lg" />
+          </CardContent>
+        </Card>
+        <div className="text-xs text-muted-foreground text-center sr-only">
+          Загрузка статистики…
+        </div>
+      </div>
+    )
   }
 
   if (!data) {
@@ -479,24 +545,39 @@ export function StatsView() {
             <CardTitle className="flex items-center gap-2 text-lg">
               <Trophy className="w-5 h-5 text-amber-500" />
               Достижения
+              {data.achievements.some((a) => a.isNew) && (
+                <Badge className="ml-2 bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 hover:bg-emerald-200 text-[10px]">
+                  <Sparkles className="w-3 h-3 mr-1" />
+                  новые!
+                </Badge>
+              )}
             </CardTitle>
             <CardDescription>
               Открыто {data.unlockedCount} из {data.achievements.length}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-3">
-              {data.achievements.map(a => {
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {data.achievements.map((a, i) => {
                 const Icon = a.icon
                 return (
                   <div
                     key={a.id}
-                    className={`p-3 rounded-lg border text-center transition-all card-hover-lift ${
+                    className={`relative p-3 rounded-lg border text-center transition-all card-hover-lift stagger-item ${
                       a.unlocked
-                        ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 achievement-shine'
+                        ? a.isNew
+                          ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-700 achievement-shine'
+                          : 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 achievement-shine'
                         : 'border-border bg-muted/30 opacity-60 grayscale'
                     }`}
+                    style={{ animationDelay: `${i * 30}ms` }}
+                    title={a.unlocked ? `${a.title} — ${a.desc}` : `Заблокировано: ${a.desc}`}
                   >
+                    {a.isNew && (
+                      <span className="absolute -top-1.5 -right-1.5 bg-emerald-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-sm">
+                        NEW
+                      </span>
+                    )}
                     <Icon className={`w-7 h-7 mx-auto mb-1.5 ${a.unlocked ? a.color : 'text-muted-foreground'}`} />
                     <div className="text-xs font-medium leading-tight">{a.title}</div>
                     <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{a.desc}</div>

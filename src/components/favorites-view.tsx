@@ -1,5 +1,5 @@
 'use client'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -9,12 +9,20 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 import { Star, Search, Trash2, Brain, Sparkles } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS, type Ticket } from '@/lib/tickets-data'
 import { loadFavorites, toggleFavorite, saveFavorites, type FavoritesData } from '@/lib/favorites'
+import { useProgressSync } from '@/hooks/use-progress-sync'
+import { useConfirm } from '@/components/confirm-dialog'
 
 export function FavoritesView() {
   const [favorites, setFavorites] = useState<FavoritesData>(() => { if (typeof window === 'undefined') return { ticketIds: [], notes: {} }; return loadFavorites() })
   const [search, setSearch] = useState('')
   const [sectionFilter, setSectionFilter] = useState<number | 'all'>('all')
   const [expandedTicket, setExpandedTicket] = useState<string | null>(null)
+  // Подписка на изменения избранного из других вкладок (например, из Теста).
+  const tick = useProgressSync()
+  const { confirm, dialogElement } = useConfirm()
+  useEffect(() => {
+    setFavorites(loadFavorites())
+  }, [tick])
 
   const favoriteTickets = useMemo(() => TICKETS.filter(t => favorites.ticketIds.includes(t.id)).filter(t => {
     if (sectionFilter !== 'all' && t.section !== sectionFilter) return false
@@ -29,7 +37,19 @@ export function FavoritesView() {
   }, [favorites])
 
   const handleRemove = (id: string) => setFavorites({ ...toggleFavorite(id) })
-  const handleClearAll = () => { if (!confirm('Удалить все?')) return; const f: FavoritesData = { ticketIds: [], notes: {} }; saveFavorites(f); setFavorites(f) }
+  const handleClearAll = () => {
+    confirm({
+      title: 'Очистить все избранные?',
+      description: 'Все билеты будут удалены из избранного. Действие нельзя отменить.',
+      confirmText: 'Очистить',
+      variant: 'destructive',
+      onConfirm: () => {
+        const f: FavoritesData = { ticketIds: [], notes: {} }
+        saveFavorites(f)
+        setFavorites(f)
+      },
+    })
+  }
 
   return (
     <div className="space-y-6">
@@ -80,6 +100,7 @@ export function FavoritesView() {
           </div>
         </>
       )}
+      {dialogElement}
     </div>
   )
 }

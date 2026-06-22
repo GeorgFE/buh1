@@ -1,6 +1,8 @@
 // SM-2 алгоритм интервального повторения (SuperMemo 2)
 // Классический алгоритм для Anki-подобных карточек
 
+import { dispatchProgressEvent, dispatchStatsEvent } from '@/lib/progress-events'
+
 export type Rating = 0 | 1 | 2 | 3 | 4 | 5
 // 0 = совсем забыл (Again)
 // 1 = забыл, но что-то помнил (Again)
@@ -179,6 +181,9 @@ export function loadProgress(): Progress {
 export function saveProgress(p: Progress) {
   if (typeof window === 'undefined') return
   localStorage.setItem(STORAGE_KEY, JSON.stringify(p))
+  // Уведомляем подписчиков (Stats, DailyGoal, WeakSpots) об изменении прогресса,
+  // чтобы они могли перечитать localStorage без перезагрузки вкладки.
+  dispatchProgressEvent(p)
 }
 
 export function loadStats(): Stats {
@@ -198,6 +203,8 @@ export function loadStats(): Stats {
 export function saveStats(s: Stats) {
   if (typeof window === 'undefined') return
   localStorage.setItem(STATS_KEY, JSON.stringify(s))
+  // Уведомляем подписчиков (Stats, DailyGoal) об обновлении тепловой карты.
+  dispatchStatsEvent(s)
 }
 
 // Записать факт изучения N вопросов сегодня (инкрементально).

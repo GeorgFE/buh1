@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Target, AlertTriangle, TrendingDown, BookOpen, ChevronRight, ChevronLeft,
   CheckCircle2, XCircle, Sparkles, Brain, RotateCcw, Trophy, Lightbulb, Zap,
@@ -20,22 +21,47 @@ import {
 } from '@/lib/anki-sm2'
 import { loadMistakes, addMistake, removeMistake } from '@/lib/mistakes'
 import { computeWeakSpots, type WeakSpot } from '@/lib/weak-spots'
+import { useProgressSync } from '@/hooks/use-progress-sync'
 
 export function WeakSpotsView() {
   const [mounted, setMounted] = useState(false)
   const [progress, setProgress] = useState<Progress | null>(null)
   // Режим: 'dashboard' — обзор, 'trainer' — поштучная тренировка
   const [mode, setMode] = useState<'dashboard' | 'trainer'>('dashboard')
+  const tick = useProgressSync()
 
   useEffect(() => {
     setMounted(true)
-    setProgress(loadProgress())
   }, [])
+
+  // Перечитываем прогресс при каждом событии изменения прогресса.
+  // Позволяет видеть новые слабые места сразу после ответа в Тест/Квиз.
+  useEffect(() => {
+    if (!mounted || mode === 'trainer') return
+    setProgress(loadProgress())
+  }, [mounted, tick, mode])
 
   const summary = useMemo(() => computeWeakSpots(progress), [progress])
 
   if (!mounted) {
-    return <div className="text-center py-12 text-muted-foreground">Загрузка...</div>
+    return (
+      <div className="space-y-6" aria-busy="true">
+        <Card className="border-2">
+          <CardHeader>
+            <Skeleton className="h-6 w-40 mb-2" />
+            <Skeleton className="h-4 w-72" />
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-20 rounded-lg" />
+              ))}
+            </div>
+            <Skeleton className="h-32 w-full rounded-lg" />
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   if (mode === 'trainer' && summary.total > 0) {
