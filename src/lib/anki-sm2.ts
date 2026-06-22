@@ -2,6 +2,7 @@
 // Классический алгоритм для Anki-подобных карточек
 
 import { dispatchProgressEvent, dispatchStatsEvent } from '@/lib/progress-events'
+import { tryConsumeFreeze, maybeAwardFreeze } from '@/lib/streak-freeze'
 
 export type Rating = 0 | 1 | 2 | 3 | 4 | 5
 // 0 = совсем забыл (Again)
@@ -241,6 +242,8 @@ export function todayISO(): string {
 }
 
 // Обновление streak (серии дней подряд)
+// С поддержкой "заморозки серии" (streak freeze): если пользователь пропустил
+// один день и у него есть заморозка, серия сохраняется.
 export function updateStreak(progress: Progress): Progress {
   const today = todayISO()
   if (progress.lastStudyDate === today) {
@@ -253,7 +256,30 @@ export function updateStreak(progress: Progress): Progress {
   if (progress.lastStudyDate === yIso) {
     return { ...progress, streak: progress.streak + 1, lastStudyDate: today }
   }
-  // Серия прервалась
+
+  // Серия прервалась. Проверим, есть ли заморозка (streak freeze).
+  // Заморозка срабатывает, если последний раз занимались позавчера (2 дня назад).
+  // Это покрывает типичный сценарий "пропустил один день".
+  if (progress.streak > 0 && progress.lastStudyDate) {
+    const twoDaysAgo = new Date()
+    twoDaysAgo.setDate(twoDaysAgo.getDate() - 2)
+    const twoDaysAgoIso = `${twoDaysAgo.getFullYear()}-${String(twoDaysAgo.getMonth() + 1).padStart(2, '0')}-${String(twoDaysAgo.getDate()).padStart(2, '0')}`
+    if (progress.lastStudyDate === twoDaysAgoIso) {
+      // Пропустили вчера — попытаемся использовать заморозку
+      const { consumed } = tryConsumeFreeze(yIso)
+      if (consumed) {
+        return { ...progress, streak: progress.streak + 1, lastStudyDate: today }
+      }
+    }
+  }
+
+  // Серия прервалась — сбрасываем
   return { ...progress, streak: 1, lastStudyDate: today }
+}
+
+// Награждение заморозкой (вызывается после успешного updateStreak в handleAnswer).
+export function awardStreakFreezeIfNeeded(): { earned: boolean; available: number } {
+  const { data, earned } = maybeAwardFreeze()
+  return { earned, available: data.freezesAvailable }
 }
 

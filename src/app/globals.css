@@ -537,3 +537,160 @@ button:active:not(:disabled) {
   }
 }
 
+/* ===== Round 7 style polish ===== */
+
+/* Animated gradient border for hero cards (Stats, Sync, etc.) */
+@keyframes border-glow-rotate {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+.gradient-border-animated {
+  position: relative;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+.gradient-border-animated::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  z-index: -1;
+  background: linear-gradient(
+    120deg,
+    oklch(0.7 0.2 295),
+    oklch(0.7 0.2 320),
+    oklch(0.75 0.18 200),
+    oklch(0.7 0.2 295)
+  );
+  background-size: 300% 300%;
+  animation: border-glow-rotate 6s ease-in-out infinite;
+  opacity: 0.5;
+}
+.dark .gradient-border-animated::before {
+  opacity: 0.3;
+}
+
+/* Subtle pulse for hero numbers */
+@keyframes hero-number-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+.hero-number-pulse {
+  animation: hero-number-pulse 3s ease-in-out infinite;
+}
+
+/* Achievement card click feedback — scale-down on press */
+.achievement-card-press {
+  transition: transform 120ms ease-out, box-shadow 200ms ease-out, border-color 200ms ease-out;
+}
+.achievement-card-press:active {
+  transform: scale(0.96);
+}
+
+/* Floating animation for hero icons */
+@keyframes float-y {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.float-y {
+  animation: float-y 3s ease-in-out infinite;
+}
+
+/* Streak freeze icon subtle shimmer — like ice crystals */
+@keyframes ice-shimmer {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: brightness(1.2) drop-shadow(0 0 4px oklch(0.8 0.15 200 / 0.5));
+  }
+}
+.ice-shimmer {
+  animation: ice-shimmer 2.5s ease-in-out infinite;
+}
+
+/* Confetti burst origin hint — brief flash overlay */
+@keyframes confetti-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  30% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* Better mobile tab list — wrap to multiple rows on very narrow screens */
+@media (max-width: 380px) {
+  [role='tablist'].grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Tooltip-like glow on hover for achievement mini-progress bars */
+.mini-progress-glow {
+  transition: filter 200ms ease-out;
+}
+.mini-progress-glow:hover {
+  filter: brightness(1.15) drop-shadow(0 0 4px oklch(0.7 0.2 295 / 0.4));
+}
+
+/* Achievement detail modal entrance — slide-in from below */
+@keyframes dialog-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+[data-state='open'] [role='dialog'] {
+  animation: dialog-slide-up 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Stat card hover — gradient border peek */
+.stat-card-hover {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 200ms ease-out, transform 200ms ease-out;
+}
+.stat-card-hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, oklch(0.7 0.2 295 / 0.3), transparent 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.stat-card-hover:hover {
+  transform: translateY(-1px);
+}
+.stat-card-hover:hover::before {
+  opacity: 1;
+}
+

@@ -14,6 +14,7 @@ import {
   HelpCircle,
   Timer,
   Brain,
+  Layers,
 } from 'lucide-react'
 
 type KeyboardShortcutsHelpProps = {
@@ -33,6 +34,15 @@ const SHORTCUTS: Shortcut[] = [
   { keys: ['⌘', 'K'], description: 'Открыть глобальный поиск по всем билетам', icon: Search, context: 'Везде' },
   { keys: ['?'], description: 'Открыть это окно со списком горячих клавиш', icon: HelpCircle, context: 'Везде' },
   { keys: ['Esc'], description: 'Закрыть диалог / окно', icon: X, context: 'Везде' },
+  // Tab navigation
+  { keys: ['Alt', '1'], description: 'Перейти на вкладку «Тест»', icon: Layers, context: 'Навигация' },
+  { keys: ['Alt', '2'], description: 'Перейти на вкладку «Квиз»', icon: Layers, context: 'Навигация' },
+  { keys: ['Alt', '3'], description: 'Перейти на вкладку «Слабые места»', icon: Layers, context: 'Навигация' },
+  { keys: ['Alt', '4'], description: 'Перейти на вкладку «Экзамен»', icon: Layers, context: 'Навигация' },
+  { keys: ['Alt', '5'], description: 'Перейти на вкладку «Статистика»', icon: Layers, context: 'Навигация' },
+  { keys: ['Alt', '6–9'], description: 'Перейти на вкладки Ошибки / Избранное / Мнемо / Логика', icon: Layers, context: 'Навигация' },
+  { keys: ['Alt', '0'], description: 'Перейти на вкладку «Учебник» (10-я)', icon: Layers, context: 'Навигация' },
+  { keys: ['Alt', 'Q/W/E/R'], description: 'Перейти на Карта / Дерево / Синхр. (11–13)', icon: Layers, context: 'Навигация' },
   // Test (Anki)
   { keys: ['1', '2', '3', '4'], description: 'Выбрать вариант ответа A / B / C / D', icon: Brain, context: 'Тест, Квиз, Экзамен' },
   { keys: ['A', 'B', 'C', 'D'], description: 'Альтернативный выбор варианта ответа', icon: Brain, context: 'Тест, Квиз, Экзамен' },
@@ -46,6 +56,7 @@ const SHORTCUTS: Shortcut[] = [
 export function KeyboardShortcutsHelp({ open, onOpenChange }: KeyboardShortcutsHelpProps) {
   // Group shortcuts by context for nicer display
   const globalShortcuts = SHORTCUTS.filter((s) => s.context === 'Везде')
+  const navShortcuts = SHORTCUTS.filter((s) => s.context === 'Навигация')
   const testShortcuts = SHORTCUTS.filter((s) => s.context === 'Тест, Квиз, Экзамен')
   const quizShortcuts = SHORTCUTS.filter((s) => s.context === 'Квиз')
 
@@ -102,6 +113,16 @@ export function KeyboardShortcutsHelp({ open, onOpenChange }: KeyboardShortcutsH
               Глобальные
             </h3>
             <div className="space-y-1">{globalShortcuts.map(renderShortcut)}</div>
+          </section>
+
+          <Separator />
+
+          <section>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
+              <Layers className="w-3 h-3" />
+              Навигация по вкладкам
+            </h3>
+            <div className="space-y-1">{navShortcuts.map(renderShortcut)}</div>
           </section>
 
           <Separator />

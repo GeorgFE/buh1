@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import {
   Dialog,
   DialogContent,
@@ -275,13 +276,33 @@ function DailyGoalSettingsDialog({
   onApply: (target: number) => void
 }) {
   const [selected, setSelected] = useState(currentTarget)
+  const [customMode, setCustomMode] = useState(false)
+  const [customValue, setCustomValue] = useState<string>(String(currentTarget))
   // "Adjust state during render" pattern — sync selected to currentTarget when it changes.
   // See: https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
   const [lastTarget, setLastTarget] = useState(currentTarget)
   if (currentTarget !== lastTarget) {
     setLastTarget(currentTarget)
     setSelected(currentTarget)
+    setCustomValue(String(currentTarget))
+    setCustomMode(!DAILY_GOAL_PRESETS.includes(currentTarget))
   }
+
+  const handleApply = () => {
+    if (customMode) {
+      const n = parseInt(customValue, 10)
+      if (Number.isFinite(n) && n >= 1 && n <= 200) {
+        onApply(n)
+      }
+    } else {
+      onApply(selected)
+    }
+  }
+
+  const customNum = parseInt(customValue, 10)
+  const isCustomValid = Number.isFinite(customNum) && customNum >= 1 && customNum <= 200
+  const effectiveTarget = customMode ? (isCustomValid ? customNum : currentTarget) : selected
+  const isUnchanged = effectiveTarget === currentTarget
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -298,7 +319,7 @@ function DailyGoalSettingsDialog({
 
         <div className="grid grid-cols-2 gap-3 py-2">
           {DAILY_GOAL_PRESETS.map((preset) => {
-            const isActive = selected === preset
+            const isActive = !customMode && selected === preset
             const difficulty =
               preset <= 10
                 ? { label: 'Лёгкая', color: 'text-emerald-600 dark:text-emerald-400' }
@@ -310,7 +331,10 @@ function DailyGoalSettingsDialog({
             return (
               <button
                 key={preset}
-                onClick={() => setSelected(preset)}
+                onClick={() => {
+                  setSelected(preset)
+                  setCustomMode(false)
+                }}
                 className={`p-4 rounded-lg border-2 text-left transition-all ${
                   isActive
                     ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 shadow-md shadow-violet-500/10'
@@ -325,6 +349,63 @@ function DailyGoalSettingsDialog({
               </button>
             )
           })}
+
+          {/* Custom goal card */}
+          <button
+            onClick={() => {
+              setCustomMode(true)
+              if (!isCustomValid) setCustomValue(String(currentTarget))
+            }}
+            className={`p-4 rounded-lg border-2 text-left transition-all col-span-2 ${
+              customMode
+                ? 'border-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/30 shadow-md shadow-fuchsia-500/10'
+                : 'border-border hover:border-fuchsia-300 hover:bg-muted/50 border-dashed'
+            }`}
+          >
+            <div className="flex items-center gap-2 mb-1">
+              <Settings2 className="w-4 h-4 text-fuchsia-500" />
+              <span className="font-semibold text-sm">Своя цель</span>
+              {customMode && (
+                <Badge variant="outline" className="ml-auto text-[10px] border-fuchsia-300 text-fuchsia-700 dark:text-fuchsia-300">
+                  выбрано
+                </Badge>
+              )}
+            </div>
+            <div className="text-xs text-muted-foreground mb-2">От 1 до 200 вопросов в день</div>
+            {customMode && (
+              <div
+                className="flex items-center gap-2 mt-2"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Input
+                  type="number"
+                  min={1}
+                  max={200}
+                  value={customValue}
+                  onChange={(e) => setCustomValue(e.target.value)}
+                  className="w-24 tabular-nums"
+                  aria-label="Своя цель дня"
+                />
+                <span className="text-xs text-muted-foreground">вопросов / день</span>
+                {!isCustomValid && (
+                  <span className="text-xs text-red-500 ml-auto">Введите 1–200</span>
+                )}
+                {isCustomValid && (
+                  <span className="text-xs text-emerald-600 dark:text-emerald-400 ml-auto">
+                    ≈ {Math.round(customNum * 0.5)}–{customNum} мин в день
+                  </span>
+                )}
+              </div>
+            )}
+          </button>
+        </div>
+
+        {/* Live preview of effective target */}
+        <div className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground flex items-center justify-between">
+          <span>Будущая цель:</span>
+          <span className="font-semibold text-foreground tabular-nums">
+            {effectiveTarget} вопросов / день
+          </span>
         </div>
 
         <DialogFooter>
@@ -332,9 +413,9 @@ function DailyGoalSettingsDialog({
             Отмена
           </Button>
           <Button
-            onClick={() => onApply(selected)}
+            onClick={handleApply}
             className="bg-violet-600 hover:bg-violet-700"
-            disabled={selected === currentTarget}
+            disabled={isUnchanged || (customMode && !isCustomValid)}
           >
             Сохранить
           </Button>

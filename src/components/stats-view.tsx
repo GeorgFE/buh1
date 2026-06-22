@@ -13,13 +13,15 @@ import { loadMistakes } from '@/lib/mistakes'
 import { loadSettings } from '@/lib/sync-data'
 import { buildProgressCsv, downloadCsv } from '@/lib/csv-export'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar, Download, Sparkles, Crown } from 'lucide-react'
+import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar, Download, Sparkles, Crown, Snowflake } from 'lucide-react'
 import { DailyGoalWidget } from '@/components/daily-goal-widget'
 import { useProgressSync } from '@/hooks/use-progress-sync'
 import { Skeleton } from '@/components/ui/skeleton'
 import { countPerfectQuizzes } from '@/lib/quiz-export'
 import { loadDailyGoal, dailyGoalStreak } from '@/lib/daily-goal'
-import { loadSeenAchievements, markAllUnlockedAsSeen } from '@/lib/achievements'
+import { loadSeenAchievements, markAllUnlockedAsSeen, type AchievementId } from '@/lib/achievements'
+import { AchievementDetailDialog } from '@/components/achievement-detail-dialog'
+import { getStreakFreezeSummary } from '@/lib/streak-freeze'
 import {
   ChartContainer,
   ChartTooltip,
@@ -44,6 +46,8 @@ export function StatsView() {
   const [favoritesCount, setFavoritesCount] = useState(0)
   const [mistakesCount, setMistakesCount] = useState(0)
   const [heatmapDay, setHeatmapDay] = useState<{ date: string; label: string; count: number } | null>(null)
+  const [selectedAchievement, setSelectedAchievement] = useState<AchievementId | null>(null)
+  const [freezeSummary, setFreezeSummary] = useState(() => getStreakFreezeSummary())
 
   useEffect(() => {
     setMounted(true)
@@ -58,6 +62,7 @@ export function StatsView() {
     setStats(loadStats())
     setFavoritesCount(loadFavorites().ticketIds.length)
     setMistakesCount(loadMistakes().length)
+    setFreezeSummary(getStreakFreezeSummary())
   }, [mounted, tick])
 
   const handleExportCsv = () => {
@@ -212,6 +217,16 @@ export function StatsView() {
       maxCount,
       totalHeatmapQuestions,
       activeHeatmapDays,
+      // Контекст для модалки деталей достижения
+      achievementContext: {
+        totalReviewed,
+        totalLearned,
+        level: level.level,
+        streak: progress.streak,
+        xp: progress.xp,
+        quizzesCompleted: perfectQuizzes,
+        dailyGoalStreak: dgStreak,
+      },
     }
   }, [progress, stats])
 
@@ -273,7 +288,7 @@ export function StatsView() {
   return (
     <div className="space-y-6">
       {/* Hero overall progress */}
-      <Card className="border-2 bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-800 card-depth">
+      <Card className="border-2 bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-800 card-depth gradient-border-animated">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -302,7 +317,7 @@ export function StatsView() {
               <div className="text-sm text-muted-foreground mt-1">билетов изучено ({overallPercent}%)</div>
             </div>
             <div className="text-right">
-              <div className="text-3xl font-bold text-gradient" style={{ '--gradient-from': 'oklch(0.55 0.22 295)', '--gradient-to': 'oklch(0.6 0.25 320)' } as React.CSSProperties}>{overallPercent}%</div>
+              <div className="text-3xl font-bold text-gradient hero-number-pulse" style={{ '--gradient-from': 'oklch(0.55 0.22 295)', '--gradient-to': 'oklch(0.6 0.25 320)' } as React.CSSProperties}>{overallPercent}%</div>
               <div className="text-xs text-muted-foreground">до экзамена</div>
             </div>
           </div>
@@ -560,18 +575,38 @@ export function StatsView() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {data.achievements.map((a, i) => {
                 const Icon = a.icon
+                // Вычисляем прогресс для мини-бара
+                const ctx = data.achievementContext
+                let progressInfo: { current: number; target: number; percent: number } | null = null
+                if (ctx) {
+                  if (a.id === 'first-step') progressInfo = { current: Math.min(ctx.totalReviewed, 1), target: 1, percent: Math.min(100, (ctx.totalReviewed / 1) * 100) }
+                  else if (a.id === 'ten-questions') progressInfo = { current: Math.min(ctx.totalReviewed, 10), target: 10, percent: Math.min(100, (ctx.totalReviewed / 10) * 100) }
+                  else if (a.id === 'fifty-questions') progressInfo = { current: Math.min(ctx.totalReviewed, 50), target: 50, percent: Math.min(100, (ctx.totalReviewed / 50) * 100) }
+                  else if (a.id === 'hundred-questions') progressInfo = { current: Math.min(ctx.totalReviewed, 100), target: 100, percent: Math.min(100, (ctx.totalReviewed / 100) * 100) }
+                  else if (a.id === 'level-5') progressInfo = { current: Math.min(ctx.level, 5), target: 5, percent: Math.min(100, (ctx.level / 5) * 100) }
+                  else if (a.id === 'level-10') progressInfo = { current: Math.min(ctx.level, 10), target: 10, percent: Math.min(100, (ctx.level / 10) * 100) }
+                  else if (a.id === 'streak-3') progressInfo = { current: Math.min(ctx.streak, 3), target: 3, percent: Math.min(100, (ctx.streak / 3) * 100) }
+                  else if (a.id === 'streak-7') progressInfo = { current: Math.min(ctx.streak, 7), target: 7, percent: Math.min(100, (ctx.streak / 7) * 100) }
+                  else if (a.id === 'streak-30') progressInfo = { current: Math.min(ctx.streak, 30), target: 30, percent: Math.min(100, (ctx.streak / 30) * 100) }
+                  else if (a.id === 'learned-100') progressInfo = { current: Math.min(ctx.totalLearned, 100), target: 100, percent: Math.min(100, (ctx.totalLearned / 100) * 100) }
+                  else if (a.id === 'learned-half') progressInfo = { current: Math.min(ctx.totalLearned, 390), target: 390, percent: Math.min(100, (ctx.totalLearned / 390) * 100) }
+                  else if (a.id === 'all-learned') progressInfo = { current: Math.min(ctx.totalLearned, 780), target: 780, percent: Math.min(100, (ctx.totalLearned / 780) * 100) }
+                  else if (a.id === 'quiz-perfect') progressInfo = { current: Math.min(ctx.quizzesCompleted, 1), target: 1, percent: Math.min(100, (ctx.quizzesCompleted / 1) * 100) }
+                  else if (a.id === 'daily-goal-7') progressInfo = { current: Math.min(ctx.dailyGoalStreak, 7), target: 7, percent: Math.min(100, (ctx.dailyGoalStreak / 7) * 100) }
+                }
                 return (
-                  <div
+                  <button
                     key={a.id}
-                    className={`relative p-3 rounded-lg border text-center transition-all card-hover-lift stagger-item ${
+                    onClick={() => setSelectedAchievement(a.id)}
+                    className={`relative p-3 rounded-lg border text-center transition-all card-hover-lift stagger-item achievement-card-press cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
                       a.unlocked
                         ? a.isNew
                           ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-700 achievement-shine'
                           : 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 achievement-shine'
-                        : 'border-border bg-muted/30 opacity-60 grayscale'
-                    }`}
+                        : 'border-border bg-muted/30 hover:bg-muted/60 hover:border-violet-300'
+                    } ${!a.unlocked ? 'opacity-80' : ''}`}
                     style={{ animationDelay: `${i * 30}ms` }}
-                    title={a.unlocked ? `${a.title} — ${a.desc}` : `Заблокировано: ${a.desc}`}
+                    title={a.unlocked ? `${a.title} — нажмите для деталей` : `Заблокировано: ${a.desc} — нажмите для прогресса`}
                   >
                     {a.isNew && (
                       <span className="absolute -top-1.5 -right-1.5 bg-emerald-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-sm">
@@ -580,46 +615,88 @@ export function StatsView() {
                     )}
                     <Icon className={`w-7 h-7 mx-auto mb-1.5 ${a.unlocked ? a.color : 'text-muted-foreground'}`} />
                     <div className="text-xs font-medium leading-tight">{a.title}</div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{a.desc}</div>
-                  </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight line-clamp-2">{a.desc}</div>
+                    {/* Мини-прогресс-бар */}
+                    {progressInfo && !a.unlocked && (
+                      <div className="mt-2">
+                        <div className="h-1 w-full overflow-hidden rounded-full bg-muted-foreground/15">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-500 transition-all duration-500"
+                            style={{ width: `${progressInfo.percent}%` }}
+                          />
+                        </div>
+                        <div className="text-[9px] text-muted-foreground mt-0.5 tabular-nums">
+                          {progressInfo.current}/{progressInfo.target}
+                        </div>
+                      </div>
+                    )}
+                    {a.unlocked && (
+                      <div className="mt-2 text-[9px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center justify-center gap-0.5">
+                        <CheckCircle2 className="w-2.5 h-2.5" />
+                        открыто
+                      </div>
+                    )}
+                  </button>
                 )
               })}
             </div>
+            <p className="mt-3 text-[11px] text-muted-foreground text-center">
+              Нажмите на достижение, чтобы увидеть детали и прогресс.
+            </p>
           </CardContent>
         </Card>
       </div>
 
       {/* Quick stats row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <Card className="stat-card-hover">
           <CardContent className="pt-5 pb-5 text-center">
             <Star className="w-6 h-6 text-amber-500 mx-auto mb-2" />
             <div className="text-2xl font-bold tabular-nums">{favoritesCount}</div>
             <div className="text-xs text-muted-foreground">в избранном</div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="stat-card-hover">
           <CardContent className="pt-5 pb-5 text-center">
             <AlertCircle className="w-6 h-6 text-red-500 mx-auto mb-2" />
             <div className="text-2xl font-bold tabular-nums">{mistakesCount}</div>
             <div className="text-xs text-muted-foreground">в работе над ошибками</div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="stat-card-hover">
           <CardContent className="pt-5 pb-5 text-center">
             <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto mb-2" />
             <div className="text-2xl font-bold tabular-nums">{data.totalReviewed}</div>
             <div className="text-xs text-muted-foreground">всего попыток</div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="stat-card-hover">
           <CardContent className="pt-5 pb-5 text-center">
             <Clock className="w-6 h-6 text-sky-500 mx-auto mb-2" />
             <div className="text-2xl font-bold tabular-nums">{stats!.studiedDates.length}</div>
             <div className="text-xs text-muted-foreground">дней с занятиями</div>
           </CardContent>
         </Card>
+        <Card className="stat-card-hover">
+          <CardContent className="pt-5 pb-5 text-center">
+            <Snowflake className="w-6 h-6 text-cyan-500 mx-auto mb-2 ice-shimmer" />
+            <div className="text-2xl font-bold tabular-nums">
+              {freezeSummary.available}
+              <span className="text-sm text-muted-foreground">/{freezeSummary.max}</span>
+            </div>
+            <div className="text-xs text-muted-foreground">заморозок серии</div>
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Achievement detail modal */}
+      <AchievementDetailDialog
+        achievementId={selectedAchievement}
+        context={data.achievementContext}
+        onOpenChange={(open) => {
+          if (!open) setSelectedAchievement(null)
+        }}
+      />
     </div>
   )
 }

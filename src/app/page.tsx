@@ -67,6 +67,42 @@ export default function Home() {
     return () => window.removeEventListener('keydown', handler)
   }, [])
 
+  // Alt+1..9, Alt+0 (10th), Alt+Q/W/E/R (11-14) — переключение вкладок.
+  // Игнорируем, если фокус в поле ввода / textarea / contenteditable,
+  // или если открыта любая модалка (dialog, command palette).
+  useEffect(() => {
+    const TAB_IDS = [
+      'anki', 'quiz', 'weak', 'exam', 'stats',
+      'mistakes', 'favorites', 'mnemonics', 'logic', 'tutorial',
+      'diagram', 'bigdiagram', 'sync',
+    ]
+    const KEY_MAP: Record<string, number> = {
+      '1': 0, '2': 1, '3': 2, '4': 3, '5': 4,
+      '6': 5, '7': 6, '8': 7, '9': 8, '0': 9,
+      'q': 10, 'w': 11, 'e': 12, 'r': 13,
+    }
+    const handler = (e: KeyboardEvent) => {
+      if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+      const target = e.target as HTMLElement | null
+      if (target) {
+        const tag = target.tagName
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+          return
+        }
+      }
+      // Если открыта модалка — не переключаем вкладки
+      if (document.querySelector('[role="dialog"][data-state="open"], [cmdk-root]')) return
+      const key = e.key.toLowerCase()
+      if (!(key in KEY_MAP)) return
+      const idx = KEY_MAP[key]
+      if (idx >= TAB_IDS.length) return
+      e.preventDefault()
+      setTab(TAB_IDS[idx])
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
+
   const handleSelectTicket = useCallback((ticketId: string) => {
     setFocusTicketId(ticketId)
     // Clear focus after a tick so the same ticket can be re-selected later

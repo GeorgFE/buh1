@@ -8,14 +8,16 @@ import { Separator } from '@/components/ui/separator'
 import { Input } from '@/components/ui/input'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle, Keyboard } from 'lucide-react'
+import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle, Keyboard, Snowflake } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
-import { createCard, scheduleCard, isDue, xpForRating, levelFromXp, loadProgress, saveProgress, updateStreak, recordStudySession, type Rating, type Progress } from '@/lib/anki-sm2'
+import { createCard, scheduleCard, isDue, xpForRating, levelFromXp, loadProgress, saveProgress, updateStreak, recordStudySession, awardStreakFreezeIfNeeded, type Rating, type Progress } from '@/lib/anki-sm2'
 import { loadFavorites, toggleFavorite, type FavoritesData } from '@/lib/favorites'
 import { addMistake, removeMistake, loadMistakes } from '@/lib/mistakes'
 import { loadSettings, saveSettings } from '@/lib/sync-data'
 import { useConfirm } from '@/components/confirm-dialog'
+import { toast } from 'sonner'
+import { getStreakFreezeSummary } from '@/lib/streak-freeze'
 
 export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }) {
   const initialSettings = typeof window === 'undefined' ? { autoNext: true, onlyDue: false } : loadSettings()
@@ -47,6 +49,7 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
   const [currentOptions, setCurrentOptions] = useState<QuestionOption[]>([])
   const [lastWasCorrect, setLastWasCorrect] = useState<boolean | null>(null)
   const [favorites, setFavorites] = useState<FavoritesData>(() => { if (typeof window === 'undefined') return { ticketIds: [], notes: {} }; return loadFavorites() })
+  const [freezeCount, setFreezeCount] = useState(() => getStreakFreezeSummary())
   const [mistakesCount, setMistakesCount] = useState(() => { if (typeof window === 'undefined') return 0; return loadMistakes().length })
   const { confirm, dialogElement } = useConfirm()
 
@@ -100,6 +103,15 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
     saveProgress(streakProgress)
     // Записываем факт изучения для heatmap-статистики
     recordStudySession(1)
+    // Проверяем, не заработал ли пользователь заморозку серии
+    const freeze = awardStreakFreezeIfNeeded()
+    if (freeze.earned) {
+      setFreezeCount(getStreakFreezeSummary())
+      toast.success('🛡️ Заморозка серии получена!', {
+        description: 'Теперь вы можете пропустить 1 день без потери серии. Заморозки сохраняются до 2 штук.',
+        duration: 5000,
+      })
+    }
     setSessionStats({ studied: sessionStats.studied + 1, correct: sessionStats.correct + (isCorrect ? 1 : 0), wrong: sessionStats.wrong + (isCorrect ? 0 : 1) })
     if (isCorrect) { const u = removeMistake(currentTicket.id); setMistakesCount(u.length) } else { const u = addMistake(currentTicket.id); setMistakesCount(u.length) }
     if (isCorrect && autoNext) setTimeout(() => goToNext(), 1200)
@@ -188,7 +200,7 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Zap className="w-5 h-5 text-amber-500" /><span className="text-xs text-muted-foreground">Уровень</span></div><div className="text-2xl font-bold">{stats.level}</div><div className="text-[11px] text-muted-foreground mt-0.5">XP: {stats.xp}</div></CardContent></Card>
-        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Flame className="w-5 h-5 text-orange-500" /><span className="text-xs text-muted-foreground">Серия дней</span></div><div className="text-2xl font-bold">{stats.streak}</div><div className="text-[11px] text-muted-foreground mt-0.5">{stats.streak > 0 ? 'Так держать!' : 'Начни сегодня'}</div></CardContent></Card>
+        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Flame className="w-5 h-5 text-orange-500" /><span className="text-xs text-muted-foreground">Серия дней</span></div><div className="text-2xl font-bold">{stats.streak}</div><div className="text-[11px] text-muted-foreground mt-0.5 flex items-center justify-center gap-1"><Snowflake className="w-3 h-3 text-cyan-500" />{freezeCount.available}/{freezeCount.max} заморозок</div></CardContent></Card>
         <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><CheckCircle2 className="w-5 h-5 text-emerald-500" /><span className="text-xs text-muted-foreground">Изучено</span></div><div className="text-2xl font-bold">{stats.learnedCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">из {TICKETS.length}</div></CardContent></Card>
         <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Clock className="w-5 h-5 text-sky-500" /><span className="text-xs text-muted-foreground">На повторение</span></div><div className="text-2xl font-bold">{stats.dueCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">вопросов</div></CardContent></Card>
       </div>

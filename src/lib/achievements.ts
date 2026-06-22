@@ -38,6 +38,8 @@ export type Achievement = {
   color: string
   /** Функция проверки — открыто ли достижение */
   check: (ctx: AchievementContext) => boolean
+  /** Человеческое описание цели и текущего прогресса (0..1) */
+  progress?: (ctx: AchievementContext) => { current: number; target: number; label: string }
 }
 
 export type AchievementContext = {
@@ -65,6 +67,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Star',
     color: 'text-amber-500',
     check: (c) => c.totalReviewed >= 1,
+    progress: (c) => ({ current: Math.min(c.totalReviewed, 1), target: 1, label: 'Вопросов отвечено' }),
   },
   {
     id: 'ten-questions',
@@ -73,6 +76,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'CheckCircle2',
     color: 'text-emerald-500',
     check: (c) => c.totalReviewed >= 10,
+    progress: (c) => ({ current: Math.min(c.totalReviewed, 10), target: 10, label: 'Вопросов отвечено' }),
   },
   {
     id: 'fifty-questions',
@@ -81,6 +85,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Zap',
     color: 'text-sky-500',
     check: (c) => c.totalReviewed >= 50,
+    progress: (c) => ({ current: Math.min(c.totalReviewed, 50), target: 50, label: 'Вопросов отвечено' }),
   },
   {
     id: 'hundred-questions',
@@ -89,6 +94,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Trophy',
     color: 'text-orange-500',
     check: (c) => c.totalReviewed >= 100,
+    progress: (c) => ({ current: Math.min(c.totalReviewed, 100), target: 100, label: 'Вопросов отвечено' }),
   },
   {
     id: 'level-5',
@@ -97,6 +103,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Award',
     color: 'text-violet-500',
     check: (c) => c.level >= 5,
+    progress: (c) => ({ current: Math.min(c.level, 5), target: 5, label: 'Текущий уровень' }),
   },
   {
     id: 'level-10',
@@ -105,6 +112,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Award',
     color: 'text-fuchsia-500',
     check: (c) => c.level >= 10,
+    progress: (c) => ({ current: Math.min(c.level, 10), target: 10, label: 'Текущий уровень' }),
   },
   {
     id: 'streak-3',
@@ -113,6 +121,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Flame',
     color: 'text-red-500',
     check: (c) => c.streak >= 3,
+    progress: (c) => ({ current: Math.min(c.streak, 3), target: 3, label: 'Дней подряд' }),
   },
   {
     id: 'streak-7',
@@ -121,6 +130,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Calendar',
     color: 'text-fuchsia-500',
     check: (c) => c.streak >= 7,
+    progress: (c) => ({ current: Math.min(c.streak, 7), target: 7, label: 'Дней подряд' }),
   },
   {
     id: 'streak-30',
@@ -129,6 +139,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Calendar',
     color: 'text-rose-500',
     check: (c) => c.streak >= 30,
+    progress: (c) => ({ current: Math.min(c.streak, 30), target: 30, label: 'Дней подряд' }),
   },
   {
     id: 'learned-100',
@@ -137,6 +148,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'BookOpen',
     color: 'text-teal-500',
     check: (c) => c.totalLearned >= 100,
+    progress: (c) => ({ current: Math.min(c.totalLearned, 100), target: 100, label: 'Билетов изучено' }),
   },
   {
     id: 'learned-half',
@@ -145,6 +157,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Target',
     color: 'text-indigo-500',
     check: (c) => c.totalLearned >= 390,
+    progress: (c) => ({ current: Math.min(c.totalLearned, 390), target: 390, label: 'Билетов изучено' }),
   },
   {
     id: 'all-learned',
@@ -153,6 +166,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Trophy',
     color: 'text-yellow-500',
     check: (c) => c.totalLearned >= 780,
+    progress: (c) => ({ current: Math.min(c.totalLearned, 780), target: 780, label: 'Билетов изучено' }),
   },
   {
     id: 'quiz-perfect',
@@ -161,6 +175,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Sparkles',
     color: 'text-violet-500',
     check: (c) => c.quizzesCompleted >= 1,
+    progress: (c) => ({ current: Math.min(c.quizzesCompleted, 1), target: 1, label: 'Идеальных квизов' }),
   },
   {
     id: 'daily-goal-7',
@@ -169,11 +184,13 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: 'Target',
     color: 'text-emerald-500',
     check: (c) => c.dailyGoalStreak >= 7,
+    progress: (c) => ({ current: Math.min(c.dailyGoalStreak, 7), target: 7, label: 'Дней подряд с целью' }),
   },
 ]
 
 const UNLOCKED_KEY = '1c-pro-unlocked-achievements-v1'
 const SEEN_KEY = '1c-pro-achievements-seen-v1'
+const UNLOCK_DATES_KEY = '1c-pro-achievement-unlock-dates-v1'
 
 /** Загружает множество id уже открытых достижений. */
 export function loadUnlockedAchievements(): Set<AchievementId> {
@@ -192,6 +209,24 @@ export function loadUnlockedAchievements(): Set<AchievementId> {
 export function saveUnlockedAchievements(ids: Set<AchievementId>) {
   if (typeof window === 'undefined') return
   localStorage.setItem(UNLOCKED_KEY, JSON.stringify(Array.from(ids)))
+}
+
+/** Загружает карту: id достижения → ISO-дата открытия. */
+export function loadUnlockDates(): Record<string, string> {
+  if (typeof window === 'undefined') return {}
+  try {
+    const raw = localStorage.getItem(UNLOCK_DATES_KEY)
+    if (!raw) return {}
+    return JSON.parse(raw) as Record<string, string>
+  } catch {
+    return {}
+  }
+}
+
+/** Сохраняет карту дат открытия достижений. */
+export function saveUnlockDates(dates: Record<string, string>) {
+  if (typeof window === 'undefined') return
+  localStorage.setItem(UNLOCK_DATES_KEY, JSON.stringify(dates))
 }
 
 /**
@@ -243,6 +278,13 @@ export function detectNewlyUnlocked(ctx: AchievementContext): {
 
   if (newlyUnlocked.length > 0) {
     saveUnlockedAchievements(allUnlocked)
+    // Записываем даты открытия для модалки деталей достижения
+    const dates = loadUnlockDates()
+    const nowIso = new Date().toISOString()
+    for (const a of newlyUnlocked) {
+      if (!dates[a.id]) dates[a.id] = nowIso
+    }
+    saveUnlockDates(dates)
   }
 
   return { newlyUnlocked, allUnlocked }

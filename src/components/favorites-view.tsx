@@ -61,7 +61,26 @@ export function FavoritesView() {
       </CardContent></Card>
 
       {favorites.ticketIds.length === 0 ? (
-        <Card><CardContent className="py-16 text-center"><Star className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" /><h3 className="text-lg font-medium text-muted-foreground mb-2">Пока нет избранных билетов</h3><p className="text-sm text-muted-foreground">Нажимайте звёздочку ☆ в тесте, чтобы добавить билеты сюда.</p></CardContent></Card>
+        <Card className="border-2 border-dashed border-amber-200 dark:border-amber-900 bg-gradient-to-br from-amber-50/50 to-yellow-50/30 dark:from-amber-950/15 dark:to-yellow-950/10">
+          <CardContent className="py-16 text-center space-y-4">
+            <div className="relative inline-block">
+              <div className="absolute inset-0 bg-amber-400/20 blur-2xl rounded-full" />
+              <Star className="relative w-16 h-16 text-amber-500/60 mx-auto" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-lg font-semibold text-foreground">Пока нет избранных билетов</h3>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+                Нажимайте звёздочку <Star className="inline w-3.5 h-3.5 text-amber-500 fill-amber-500 -mt-0.5" /> рядом с вопросом в Тесте, чтобы добавить его сюда для быстрого повторения.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 justify-center pt-2">
+              <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { key: '1', altKey: true })) }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium transition-colors">
+                <Star className="w-4 h-4" />
+                Перейти к Тесту
+              </a>
+            </div>
+          </CardContent>
+        </Card>
       ) : (
         <>
           <Card><CardContent className="pt-4 pb-4"><div className="grid grid-cols-1 md:grid-cols-2 gap-3">

@@ -8,6 +8,7 @@ import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 import { AchievementNotifier } from "@/components/achievement-notifier";
 import { AchievementChecker } from "@/components/achievement-checker";
 import { OnboardingHint } from "@/components/onboarding-hint";
+import { ConfettiCanvas } from "@/components/confetti-canvas";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -94,6 +95,7 @@ export default function RootLayout({
           <AchievementChecker />
           <AchievementNotifier />
           <OnboardingHint />
+          <ConfettiCanvas />
         </ThemeProvider>
       </body>
     </html>

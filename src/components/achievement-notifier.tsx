@@ -6,6 +6,7 @@ import {
   ACHIEVEMENT_EVENT,
   type Achievement,
 } from '@/lib/achievements'
+import { triggerConfetti } from '@/components/confetti-canvas'
 import {
   Star,
   CheckCircle2,
@@ -38,7 +39,10 @@ const ICONS: Record<string, LucideIcon> = {
  * Глобальный слушатель достижений.
  *
  * Подписывается на '1c-pro-achievement-unlocked' и показывает sonner-toast
- * с иконкой и описанием. Должен монтироваться ОДИН раз на уровне layout.
+ * с иконкой и описанием. Запускает также салют (canvas-confetti) из
+ * верхнего центра экрана для эмоциональной поддержки.
+ *
+ * Должен монтироваться ОДИН раз на уровне layout.
  *
  * Использование:
  * ```tsx
@@ -58,6 +62,8 @@ export function AchievementNotifier() {
         // Уникальный id, чтобы одно и то же достижение не дублировалось
         id: `achievement-${a.id}`,
       })
+      // Салют! Из верхнего центра экрана.
+      triggerConfetti(window.innerWidth / 2, 80)
     }
     window.addEventListener(ACHIEVEMENT_EVENT, handler as EventListener)
     return () =>
@@ -66,3 +72,4 @@ export function AchievementNotifier() {
 
   return null
 }
+

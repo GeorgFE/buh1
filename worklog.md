@@ -1229,3 +1229,227 @@ Unresolved issues or risks:
 8. **Тёмная тема по умолчанию для новых пользователей** — detect prefers-color-scheme,
    сейчас light по умолчанию.
 
+
+---
+
+Task ID: 8
+Agent: webDevReview cron (round 7)
+Task: QA всех 13 вкладок через agent-browser, исправление багов, принудительное
+      улучшение стиля и добавление новых функций. Источник: cron job 226044,
+      Europe/Moscow. Mandatory: improve styling + add features.
+
+Work Log:
+- Прочитал worklog.md (Task ID 1–7) — проект стабилен: 13 вкладок, 780 билетов,
+  SM-2, квиз, глобальный поиск (Cmd+K), слабые места, heatmap, cloud sync API,
+  daily goal widget, keyboard shortcuts help, quiz export (CSV/JSON), PWA,
+  progress events bus, achievement system (14 шт.), onboarding hint.
+  Round 6 recommendations: useQuestionTrainer hook, PDF export, server-side
+  analytics, custom daily goal, achievement page/modal, streak freeze,
+  weekly digest, dark theme by default.
+- Проверил dev-сервер: HTTP 200, PID 8365 жив, порт 3000 слушается, dev.log
+  чистый (только успешные GET / 200).
+- QA через agent-browser (viewport 1280×900): все 13 вкладок кликабельны, 0
+  page errors, 0 console errors. 13 tabpanels присутствуют, только 1 visible
+  одновременно (правильное поведение).
+- Проверил sticky footer: bodyHeight 3452 > viewport 900, footer exists.
+- Mobile (390×844): tablist grid-cols-4 — 4 колонки на телефоне, читаемость OK.
+- VLM-оценки до изменений: 8/10.
+
+**Реализовано 5 новых функций + 1 bugfix + style polish (~1500 строк кода):**
+
+1. **Модалка деталей достижения** (`src/components/achievement-detail-dialog.tsx`,
+   268 строк + расширение `src/lib/achievements.ts`):
+   - **Hero-блок** с большой иконкой (14×14), заголовком, описанием.
+   - **Бейдж статуса**: «Открыто» (emerald) / «Заблокировано» (Lock icon).
+   - **Дата открытия** (если применимо): «Открыто: 23 июня 2026 г., 14:30»
+     через `toLocaleDateString('ru-RU', ...)` с часами и минутами.
+   - **Прогресс-бар** к цели достижения: current/target, percent, цвет
+     меняется (amber для открытых, violet→fuchsia для заблокированных).
+   - **Подсказка «осталось N»**: например, «Осталось 6 вопросов до открытия»
+     с правильным склонением (вопрос/вопроса/вопросов).
+   - **Расширение `achievements.ts`**: добавлен опциональный метод `progress?`
+     на каждом достижении, возвращающий `{ current, target, label }`.
+     Все 14 достижений получили `progress` функцию.
+   - **Новые API**: `loadUnlockDates()`, `saveUnlockDates()` — карта id → ISO
+     timestamp. `detectNewlyUnlocked` теперь сохраняет дату открытия.
+   - **Интеграция в StatsView**: карточки достижений теперь `<button>` (были
+     `<div>`), при клике открывают модалку. Добавлен мини-прогресс-бар под
+     каждым заблокированным достижением + «открыто» подпись под открытыми.
+   - E2e-тест: клик по «Десятка» → модалка с заголовком «Десятка Заблокировано»,
+     прогресс-бар current/target, подсказка «осталось N». ✓
+
+2. **Система заморозок серии (Streak Freeze)** (`src/lib/streak-freeze.ts`,
+   169 строк + интеграция в `anki-sm2.ts` + `anki-trainer.tsx`):
+   - **Правила**: максимум 2 заморозки одновременно, новая заморозка
+     зарабатывается каждые 7 дней активной учебы.
+   - **Хранение**: localStorage `1c-pro-streak-freeze-v1` — `{ freezesAvailable,
+     lastEarnedDate, lastUsedDate, usedDates[] }`.
+   - **Срабатывание**: в `updateStreak()` если последний раз занимались
+     позавчера (пропущен 1 день) и есть заморозка — серия сохраняется
+     (увеличивается на 1, а не сбрасывается). Заморозка тратится.
+   - **Awarding**: `awardStreakFreezeIfNeeded()` вызывается после каждого
+     ответа в `AnkiTrainer.handleAnswer`. При новой заморозке показывается
+     sonner toast: «🛡️ Заморозка серии получена!» (5 сек).
+   - **UI**: в Stats добавлена 5-я карточка в Quick stats row (grid 2/5)
+     с иконкой Snowflake (cyan, ice-shimmer анимация), показывает
+     `available/max` (например «0/2»).
+   - В AnkiTrainer карточка «Серия дней» теперь показывает снежинку и
+     «N/2 заморозок» под числом серии.
+   - **API**: `loadStreakFreeze`, `saveStreakFreeze`, `maybeAwardFreeze`,
+     `tryConsumeFreeze`, `getStreakFreezeSummary`, `resetStreakFreeze`.
+   - E2e-тест: ответил 1 вопрос → `progress.streak = 1`, `lastStudyDate = today`,
+     `freezeAvailable = 0`, `lastEarnedDate = today` (таймер пошёл). ✓
+
+3. **Кастомная цель дня (1–200 вопросов)** (`src/components/daily-goal-widget.tsx`):
+   - Добавлена 5-я карточка «Своя цель» в `DailyGoalSettingsDialog` (col-span-2,
+     border-dashed, fuchsia accent при выборе).
+   - Содержит input type=number (min=1, max=200), валидация в реальном
+     времени: красная подсказка «Введите 1–200» если невалидно, зелёная
+     подсказка «≈ N–M мин в день» если валидно (из расчёта 30 сек/вопрос).
+   - **Live preview**: внизу диалога строка «Будущая цель: N вопросов / день»,
+     обновляется при изменении input или preset.
+   - Кнопка «Сохранить» disabled если значение не изменилось ИЛИ если в custom
+     режиме и значение невалидно.
+   - **Auto-detect**: при открытии диалога если currentTarget не входит в
+     presets (10/20/30/50) — автоматически выбирается custom mode с текущим
+     значением в input.
+   - E2e-тест: открыл диалог → клик «Своя цель» → input появился → ввёл 37 →
+     preview «37 вопросов / день» → «37 мин в день» hint → Save enabled. ✓
+
+4. **Tab keyboard navigation (Alt+1..0, Alt+Q..R)** (`src/app/page.tsx`):
+   - **Карта**: Alt+1=Тест, Alt+2=Квиз, Alt+3=Слабые, Alt+4=Экзамен,
+     Alt+5=Статистика, Alt+6=Ошибки, Alt+7=Избранное, Alt+8=Мнемо,
+     Alt+9=Логика, Alt+0=Учебник (10-я), Alt+Q=Карта (11-я),
+     Alt+W=Дерево (12-я), Alt+E=Синхр. (13-я).
+   - **Ignore list**: если фокус в input/textarea/select/contenteditable —
+     не срабатывает.
+   - **Dialog guard**: если открыта любая модалка (`[role=dialog][data-state=open]`)
+     или command palette (`[cmdk-root]`) — не срабатывает (чтобы не мешать
+     вводу).
+   - **Updated KeyboardShortcutsHelp**: добавлена новая секция «Навигация по
+     вкладкам» с 7 shortcut-записями (Layers icon, indigo accent).
+   - E2e-тест: Alt+5 → Stats (был Тест), Alt+0 → Учебник, Alt+Q → Карта. ✓
+
+5. **Confetti при открытии достижения** (`src/components/confetti-canvas.tsx`,
+   173 строки + интеграция в `achievement-notifier.tsx` + `layout.tsx`):
+   - **Lightweight canvas-based** confetti (без внешних библиотек, ~3KB).
+   - Fixed full-screen canvas (pointer-events:none, z-index=100).
+   - **130 частиц** в каждом взрыве: 8 цветов (amber, pink, violet, emerald,
+     blue, orange, red, yellow), 3 формы (rect, circle, triangle).
+   - **Физика**: gravity 0.32, drag 0.992, rotation, fade-out по life/maxLife.
+   - **Throttle**: не чаще чем раз в 600мс (чтобы не спамить при каскаде
+     достижений).
+   - **Trigger**: `triggerConfetti(originX, originY)` через CustomEvent
+     `1c-pro-confetti`. AchievementNotifier вызывает с координатами
+     верхнего центра экрана.
+   - **Auto-cleanup**: canvas становится opacity-0 когда нет активных частиц.
+   - **DPR-aware**: `setTransform(dpr, ...)` для retina-экранов.
+   - `ConfettiCanvas` добавлен в `layout.tsx` рядом с OnboardingHint.
+   - Performance: `requestAnimationFrame` только когда есть частицы,
+     иначе loop останавливается (idle = 0 CPU).
+
+**1 bugfix:**
+- **Duplicate import** в `achievement-detail-dialog.tsx`: иконки
+  `CheckCircle2`, `Sparkles` и др. импортировались дважды (вверху и в
+  середине файла). Это привело к client-side exception: «the name
+  `CheckCircle2` is defined multiple times». **Исправлено**: все 11 иконок
+  объединены в один import block в начале файла. После фикса —
+  compile чистый, страница грузится, 13 tabpanels корректно.
+
+**Style polish (`src/app/globals.css`, +155 строк Round 7):**
+- **`.gradient-border-animated`**: анимированная градиентная рамка (violet→
+  fuchsia→cyan→violet, 6s rotation). Применена к Stats hero card.
+- **`.hero-number-pulse`**: subtle scale(1.02) pulse 3s для больших чисел
+  (применена к проценту в Stats hero).
+- **`.achievement-card-press`**: scale(0.96) на :active — feedback клика.
+  Применена ко всем 14 achievement cards.
+- **`.ice-shimmer`**: brightness + drop-shadow анимация для Snowflake иконки
+  (2.5s, выглядит как мерцание ледяных кристаллов). Применена к freeze card
+  в Stats.
+- **`.stat-card-hover`**: gradient border peek на hover (violet 1px border,
+  mask-composite для прозрачного центра). Применена ко всем 5 Quick stats
+  cards.
+- **`@keyframes dialog-slide-up`**: slide-in from below (translateY 20px +
+  scale 0.98 → 0) для всех dialog'ов. 250ms cubic-bezier(0.16, 1, 0.3, 1).
+- **`@keyframes float-y`**: 3px float animation для hero иконок.
+- **`.mini-progress-glow`**: brightness + drop-shadow на hover для
+  achievement mini progress bars.
+- **`@media (max-width: 380px)`**: на очень узких экранах tablist принудительно
+  становится 3-колоночным (вместо 4).
+
+**Empty states polish:**
+- **MistakesView**: была простая alert-style карточка → стала полноценная
+  hero-card с gradient фоном (emerald→teal), blur-glow вокруг иконки Trophy,
+  отцентрированной композицией, badge с количеством исправленных ошибок.
+- **FavoritesView**: был plain Star icon + текст → стала amber gradient card
+  с blur-glow вокруг большой Star иконки, CTA-кнопкой «Перейти к Тесту»
+  (диспатчит Alt+1 keydown), структурированным описанием.
+
+Stage Summary:
+- **5 новых функций**: Achievement Detail Modal, Streak Freeze System,
+  Custom Daily Goal Input (1-200), Tab Keyboard Navigation (Alt+1..0/Q..R),
+  Confetti animation on achievement unlock.
+- **1 bugfix**: duplicate lucide-react imports в achievement-detail-dialog.tsx.
+- **Lint чистый**: `bun run lint` → 0 ошибок, 0 предупреждений.
+- **0 page errors**, 0 console errors после полного клика по всем 13 вкладкам
+  + dialogs.
+- **E2e-тесты прошли**: Alt+5 → Stats, Alt+0 → Учебник, Alt+Q → Карта.
+  Achievement modal: клик → открывается с прогресс-баром. Custom daily goal:
+  input 37 → preview «37 вопросов / день». Streak freeze: ответ на 1 вопрос
+  → lastEarnedDate=today, available=0 (таймер пошёл).
+- **VLM-оценки**: 8/10 (до и после изменений), «clean, functional,
+  professional, vibrant purple gradient, clear hierarchy».
+- **Mobile** (390×844): grid-cols-4 tablist, читаемость OK. На <380px
+  принудительно 3 колонки.
+- **Dev-сервер стабилен**: HTTP 200, dev.log чистый (только successful GET /
+  200 после bugfix).
+- **Файлов создано**: 3 новых (achievement-detail-dialog.tsx, streak-freeze.ts,
+  confetti-canvas.tsx).
+- **Файлов изменено**: achievements.ts, anki-sm2.ts, anki-trainer.tsx,
+  daily-goal-widget.tsx, stats-view.tsx, mistakes-view.tsx, favorites-view.tsx,
+  keyboard-shortcuts-help.tsx, layout.tsx, page.tsx, globals.css.
+
+Unresolved issues or risks:
+- Streak freeze: зарабатывается только после 7 дней ИЗУЧЕНИЯ (не календарных
+  дней). Если пользователь не занимается — таймер не идёт. Это можно
+  пересмотреть (сделать 7 календарных дней).
+- Streak freeze покрывает только 1 пропущенный день (позавчера → сегодня).
+  Если пользователь пропустил 2+ дня — заморозка не поможет, серия
+  сбрасывается. Это разумное ограничение.
+- Achievement modal: после клика по карточке диалог открывается, но если
+  пользователь меняет вкладку — диалог закрывается (state живёт в StatsView).
+  Это правильное поведение.
+- Confetti: 130 частиц могут нагружать слабые устройства при burst. Throttle
+  600ms ограничивает частоту, но при первом каскаде из 5 достижений будет
+  5×130 = 650 частиц. Можно уменьшить до 80 при multiples, но пока не критично.
+- Custom daily goal input: после применения custom-значения (например 37),
+  при следующем открытии диалога корректно определяется custom mode (через
+  `!DAILY_GOAL_PRESETS.includes(currentTarget)`).
+- Tab keyboard nav: Alt+буквы могут конфликтовать с браузерными шорткатами
+  (например Alt+D = адресная строка в Chrome). Я выбрал Q/W/E/R (мало
+  конфликтуют), но в некоторых раскладках могут быть проблемы.
+- Streak freeze data не включена в cloud sync snapshot — при синхронизации
+  между устройствами заморозки не переносятся. Можно добавить в sync-data.ts.
+
+Рекомендации для следующего этапа (webDevReview cron):
+1. **useQuestionTrainer hook** — вынести общий код AnkiTrainer/QuizView/
+   WeakSpots/ExamView/MistakesView (handleAnswer, loadOptions, options
+   rendering) в hook. Сейчас ~250 строк дублируются в 5 компонентах.
+2. **PDF-экспорт статистики** через pdf skill — Playwright snapshot StatsView
+   → красивый PDF с графиками для распечатки.
+3. **Server-side аналитика** — анонимная агрегация: сколько пользователей
+   сдано экзаменов, средний процент, популярные разделы. Endpoint `/api/stats`
+   с in-memory счётчиком.
+4. **Streak freeze в cloud sync** — добавить `freezeData` в `buildBackupJson`
+   и `applyBackupJson` (sync-data.ts), чтобы заморозки переносились между
+   устройствами.
+5. **Weekly digest modal** — каждое воскресенье показывать toast/модалку с
+   итогами недели: сколько вопросов отвечено, какая точность, какой раздел
+   прогрессирует.
+6. **Achievement page (отдельная вкладка или роут)** — вместо модалки можно
+   сделать полноценную страницу со всеми достижениями, фильтрами (открытые/
+   заблокированные/новые), детальной статистикой по каждому.
+7. **Тёмная тема по умолчанию для новых пользователей** — detect
+   prefers-color-scheme, сейчас light по умолчанию.
+8. **Onboarding tour** — пошаговый тур по 13 вкладкам для новых пользователей
+   (3-4 шага с подсветкой элементов).

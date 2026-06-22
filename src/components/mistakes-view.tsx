@@ -52,12 +52,31 @@ export function MistakesView() {
   const goToPrev = () => { if (currentIndex === 0) return; const t = mistakeTickets[currentIndex - 1]; if (t) { loadOptions(t); setCurrentIndex(currentIndex - 1) } }
 
   if (mistakeTickets.length === 0) return (
-    <Card className="bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900"><CardContent className="pt-6 pb-6">
-      <div className="flex items-start gap-3"><div className="bg-emerald-500 text-white rounded-full p-2 flex-shrink-0"><Trophy className="w-5 h-5" /></div>
-      <div><h3 className="font-semibold text-emerald-900 dark:text-emerald-100 mb-1">🎉 Все ошибки исправлены!</h3>
-      <p className="text-sm text-emerald-800 dark:text-emerald-200 leading-relaxed">Когда вы ответите неправильно в тесте, билет автоматически попадёт сюда.</p>
-      {sessionStats.removed > 0 && <div className="mt-3 text-sm text-emerald-700">За сессию исправлено: <strong>{sessionStats.removed}</strong> ошибок</div>}</div></div>
-    </CardContent></Card>
+    <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/20 border-emerald-200 dark:border-emerald-900 border-2 overflow-hidden relative">
+      <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, rgba(16,185,129,0.2) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(20,184,166,0.2) 0%, transparent 40%)' }} />
+      <CardContent className="pt-8 pb-8 relative">
+        <div className="text-center space-y-4">
+          <div className="relative inline-block">
+            <div className="absolute inset-0 bg-emerald-400/30 blur-2xl rounded-full" />
+            <div className="relative bg-emerald-500 text-white rounded-full p-3 inline-flex">
+              <Trophy className="w-7 h-7" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-xl font-semibold text-emerald-900 dark:text-emerald-100">🎉 Все ошибки исправлены!</h3>
+            <p className="text-sm text-emerald-800 dark:text-emerald-200 max-w-md mx-auto leading-relaxed">
+              Когда вы ответите неправильно в Тесте, Квизе или Экзамене, билет автоматически попадёт сюда для отработки.
+            </p>
+          </div>
+          {sessionStats.removed > 0 && (
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-sm font-medium">
+              <CheckCircle2 className="w-4 h-4" />
+              За сессию исправлено: <strong>{sessionStats.removed}</strong> ошибок
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   )
 
   return (
