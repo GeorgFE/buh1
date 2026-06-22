@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { AnkiTrainer } from '@/components/anki-trainer'
 import { MnemonicsView } from '@/components/mnemonics-view'
 import { AnalysisView } from '@/components/analysis-view'
@@ -16,15 +17,66 @@ import { SyncView } from '@/components/sync-view'
 import { StatsView } from '@/components/stats-view'
 import { ExamView } from '@/components/exam-view'
 import { WeakSpotsView } from '@/components/weak-spots-view'
+import { QuizView } from '@/components/quiz-view'
+import { GlobalSearch } from '@/components/global-search'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { MNEMONICS } from '@/lib/mnemonics-data'
 import { GENERAL_STRATEGY, SECTIONS_ANALYSIS, PURE_MEMORY_TIPS } from '@/lib/analysis-data'
-import { Brain, Sparkles, BookOpen, GraduationCap, Lightbulb, Star, AlertCircle, Map, Cloud, Network, BarChart3, Trophy, Target } from 'lucide-react'
+import {
+  Brain,
+  Sparkles,
+  BookOpen,
+  GraduationCap,
+  Lightbulb,
+  Star,
+  AlertCircle,
+  Map,
+  Cloud,
+  Network,
+  BarChart3,
+  Trophy,
+  Target,
+  Timer,
+  Search,
+  ChevronDown,
+  ChevronUp,
+  Layers,
+} from 'lucide-react'
 
 export default function Home() {
   const [tab, setTab] = useState('anki')
-  const totalAnalysisBlocks = GENERAL_STRATEGY.length + SECTIONS_ANALYSIS.reduce((acc, s) => acc + s.blocks.length, 0)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [focusTicketId, setFocusTicketId] = useState<string | null>(null)
+  const [sectionsExpanded, setSectionsExpanded] = useState(false)
+  const totalAnalysisBlocks =
+    GENERAL_STRATEGY.length + SECTIONS_ANALYSIS.reduce((acc, s) => acc + s.blocks.length, 0)
+
+  // Cmd+K / Ctrl+K to open global search
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
+
+  const handleSelectTicket = useCallback((ticketId: string) => {
+    setFocusTicketId(ticketId)
+    // Clear focus after a tick so the same ticket can be re-selected later
+    setTab('anki')
+    setTimeout(() => setFocusTicketId(null), 100)
+  }, [])
+
+  // Compute section stats for the collapsed badge
+  const totalCompleted = SECTIONS.reduce((acc, s) => {
+    const count = TICKETS.filter((t) => t.section === s.id).length
+    return acc + Math.min(count, s.total)
+  }, 0)
+  const totalAvailable = SECTIONS.reduce((acc, s) => acc + s.total, 0)
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -54,70 +106,229 @@ export default function Home() {
               </div>
               <div className="min-w-0">
                 <h1 className="text-xl md:text-3xl font-bold tracking-tight leading-tight">
-                  <span className="bg-gradient-to-r from-white via-white to-indigo-100 bg-clip-text text-transparent">1С:Профессионал</span> <span className="text-white/70 font-light">—</span> <span className="bg-gradient-to-r from-indigo-100 to-white bg-clip-text text-transparent">Бухгалтерия</span>
+                  <span className="bg-gradient-to-r from-white via-white to-indigo-100 bg-clip-text text-transparent">
+                    1С:Профессионал
+                  </span>{' '}
+                  <span className="text-white/70 font-light">—</span>{' '}
+                  <span className="bg-gradient-to-r from-indigo-100 to-white bg-clip-text text-transparent">
+                    Бухгалтерия
+                  </span>
                 </h1>
-                <p className="text-xs md:text-sm text-white/75 leading-snug mt-0.5">
-                  Тренажёр · Тест · Экзамен · Статистика · Мнемотехники · Учебник
+                <p className="text-xs md:text-sm text-white/80 leading-snug mt-0.5">
+                  Тренажёр · Тест · Квиз · Экзамен · Статистика · Мнемотехники · Учебник
                 </p>
               </div>
             </div>
-            <ThemeToggle />
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSearchOpen(true)}
+                className="text-white/90 hover:text-white hover:bg-white/15 gap-2 h-9 px-3"
+                aria-label="Поиск (Cmd+K)"
+              >
+                <Search className="w-4 h-4" />
+                <span className="hidden sm:inline text-xs">Поиск</span>
+                <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-white/30 bg-white/10 px-1.5 font-mono text-[10px] text-white/80">
+                  ⌘K
+                </kbd>
+              </Button>
+              <ThemeToggle />
+            </div>
           </div>
-          {/* Бейджи разделов с hover-эффектом */}
-          <div className="flex flex-wrap gap-1.5 md:gap-2 mt-3 md:mt-4">
-            {SECTIONS.map(s => {
-              const count = TICKETS.filter(t => t.section === s.id).length
-              const isComplete = count >= s.total
-              return (
-                <span
-                  key={s.id}
-                  className={`text-[11px] md:text-xs px-2.5 md:px-3 py-0.5 md:py-1 rounded-full backdrop-blur-sm border transition-all hover:scale-105 hover:bg-white/25 cursor-default ${
-                    isComplete
-                      ? 'bg-emerald-400/20 border-emerald-300/30 hover:bg-emerald-400/30'
-                      : 'bg-white/10 border-white/15 hover:bg-white/20'
-                  }`}
-                  title={`${s.title}: ${count} из ${s.total} билетов`}
-                >
-                  <span className="font-mono font-semibold opacity-80">{s.id}</span>
-                  <span className="mx-1 opacity-50">·</span>
-                  <span>{s.short}</span>
-                  <span className="ml-1.5 opacity-60 tabular-nums">{count}/{s.total}</span>
-                </span>
-              )
-            })}
+
+          {/* Бейджи разделов — сворачиваемые для уменьшения визуального шума */}
+          <div className="mt-3 md:mt-4">
+            <button
+              onClick={() => setSectionsExpanded((v) => !v)}
+              className="flex items-center gap-2 text-xs text-white/80 hover:text-white transition-colors mb-2 group"
+              aria-expanded={sectionsExpanded}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span className="font-medium">
+                Разделы: {totalCompleted} / {totalAvailable} вопросов
+              </span>
+              <span className="opacity-60">·</span>
+              <span className="text-white/60">
+                {SECTIONS.filter((s) => {
+                  const c = TICKETS.filter((t) => t.section === s.id).length
+                  return c >= s.total
+                }).length}
+                /{SECTIONS.length} готово
+              </span>
+              {sectionsExpanded ? (
+                <ChevronUp className="w-3.5 h-3.5 ml-1 group-hover:translate-y-[-1px] transition-transform" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5 ml-1 group-hover:translate-y-[1px] transition-transform" />
+              )}
+            </button>
+            <div
+              className={`flex flex-wrap gap-1.5 md:gap-2 transition-all duration-300 overflow-hidden ${
+                sectionsExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+              }`}
+            >
+              {SECTIONS.map((s) => {
+                const count = TICKETS.filter((t) => t.section === s.id).length
+                const isComplete = count >= s.total
+                return (
+                  <span
+                    key={s.id}
+                    className={`text-[11px] md:text-xs px-2.5 md:px-3 py-0.5 md:py-1 rounded-full backdrop-blur-sm border transition-all hover:scale-105 hover:bg-white/25 cursor-default ${
+                      isComplete
+                        ? 'bg-emerald-400/20 border-emerald-300/30 hover:bg-emerald-400/30'
+                        : 'bg-white/10 border-white/15 hover:bg-white/20'
+                    }`}
+                    title={`${s.title}: ${count} из ${s.total} билетов`}
+                  >
+                    <span className="font-mono font-semibold opacity-80">{s.id}</span>
+                    <span className="mx-1 opacity-50">·</span>
+                    <span>{s.short}</span>
+                    <span className="ml-1.5 opacity-70 tabular-nums">
+                      {count}/{s.total}
+                    </span>
+                  </span>
+                )
+              })}
+            </div>
           </div>
         </div>
       </header>
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 mb-6 h-auto">
-            <TabsTrigger value="anki" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Brain className="w-4 h-4" /><span className="font-medium text-xs">Тест</span></div><span className="text-[10px] text-muted-foreground">{TICKETS.length}</span></TabsTrigger>
-            <TabsTrigger value="weak" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Target className="w-4 h-4" /><span className="font-medium text-xs">Слабые</span></div><span className="text-[10px] text-muted-foreground">Отработка</span></TabsTrigger>
-            <TabsTrigger value="exam" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Trophy className="w-4 h-4" /><span className="font-medium text-xs">Экзамен</span></div><span className="text-[10px] text-muted-foreground">14 вопр.</span></TabsTrigger>
-            <TabsTrigger value="stats" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><BarChart3 className="w-4 h-4" /><span className="font-medium text-xs">Статистика</span></div><span className="text-[10px] text-muted-foreground">Прогресс</span></TabsTrigger>
-            <TabsTrigger value="mistakes" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><AlertCircle className="w-4 h-4" /><span className="font-medium text-xs">Ошибки</span></div><span className="text-[10px] text-muted-foreground">Отработка</span></TabsTrigger>
-            <TabsTrigger value="favorites" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Star className="w-4 h-4" /><span className="font-medium text-xs">Избранное</span></div><span className="text-[10px] text-muted-foreground">Закладки</span></TabsTrigger>
-            <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Sparkles className="w-4 h-4" /><span className="font-medium text-xs">Мнемо</span></div><span className="text-[10px] text-muted-foreground">{MNEMONICS.length}</span></TabsTrigger>
-            <TabsTrigger value="logic" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><BookOpen className="w-4 h-4" /><span className="font-medium text-xs">Логика</span></div><span className="text-[10px] text-muted-foreground">{totalAnalysisBlocks}</span></TabsTrigger>
-            <TabsTrigger value="tutorial" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><GraduationCap className="w-4 h-4" /><span className="font-medium text-xs">Учебник</span></div><span className="text-[10px] text-muted-foreground">14 разд.</span></TabsTrigger>
-            <TabsTrigger value="diagram" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Map className="w-4 h-4" /><span className="font-medium text-xs">Карта</span></div><span className="text-[10px] text-muted-foreground">Темы</span></TabsTrigger>
-            <TabsTrigger value="bigdiagram" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Network className="w-4 h-4" /><span className="font-medium text-xs">Дерево</span></div><span className="text-[10px] text-muted-foreground">Все темы</span></TabsTrigger>
-            <TabsTrigger value="sync" className="flex flex-col gap-1 py-3"><div className="flex items-center gap-1.5"><Cloud className="w-4 h-4" /><span className="font-medium text-xs">Синхр.</span></div><span className="text-[10px] text-muted-foreground">Токен</span></TabsTrigger>
+          <TabsList className="grid grid-cols-4 sm:grid-cols-7 lg:grid-cols-[repeat(13,minmax(0,1fr))] mb-6 h-auto gap-1">
+            <TabsTrigger value="anki" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <Brain className="w-4 h-4" />
+                <span className="font-medium text-xs">Тест</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">{TICKETS.length}</span>
+            </TabsTrigger>
+            <TabsTrigger value="quiz" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <Timer className="w-4 h-4" />
+                <span className="font-medium text-xs">Квиз</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">Таймер</span>
+            </TabsTrigger>
+            <TabsTrigger value="weak" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <Target className="w-4 h-4" />
+                <span className="font-medium text-xs">Слабые</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">Отработка</span>
+            </TabsTrigger>
+            <TabsTrigger value="exam" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <Trophy className="w-4 h-4" />
+                <span className="font-medium text-xs">Экзамен</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">14 вопр.</span>
+            </TabsTrigger>
+            <TabsTrigger value="stats" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <BarChart3 className="w-4 h-4" />
+                <span className="font-medium text-xs">Статистика</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">Прогресс</span>
+            </TabsTrigger>
+            <TabsTrigger value="mistakes" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4" />
+                <span className="font-medium text-xs">Ошибки</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">Отработка</span>
+            </TabsTrigger>
+            <TabsTrigger value="favorites" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <Star className="w-4 h-4" />
+                <span className="font-medium text-xs">Избранное</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">Закладки</span>
+            </TabsTrigger>
+            <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4" />
+                <span className="font-medium text-xs">Мнемо</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">{MNEMONICS.length}</span>
+            </TabsTrigger>
+            <TabsTrigger value="logic" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4" />
+                <span className="font-medium text-xs">Логика</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">{totalAnalysisBlocks}</span>
+            </TabsTrigger>
+            <TabsTrigger value="tutorial" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4" />
+                <span className="font-medium text-xs">Учебник</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">14 разд.</span>
+            </TabsTrigger>
+            <TabsTrigger value="diagram" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <Map className="w-4 h-4" />
+                <span className="font-medium text-xs">Карта</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">Темы</span>
+            </TabsTrigger>
+            <TabsTrigger value="bigdiagram" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <Network className="w-4 h-4" />
+                <span className="font-medium text-xs">Дерево</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">Все темы</span>
+            </TabsTrigger>
+            <TabsTrigger value="sync" className="flex flex-col gap-1 py-3">
+              <div className="flex items-center gap-1.5">
+                <Cloud className="w-4 h-4" />
+                <span className="font-medium text-xs">Синхр.</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">Токен</span>
+            </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="anki" className="mt-0"><AnkiTrainer /></TabsContent>
-          <TabsContent value="weak" className="mt-0"><WeakSpotsView /></TabsContent>
-          <TabsContent value="exam" className="mt-0"><ExamView /></TabsContent>
-          <TabsContent value="stats" className="mt-0"><StatsView /></TabsContent>
-          <TabsContent value="mistakes" className="mt-0"><MistakesView /></TabsContent>
-          <TabsContent value="favorites" className="mt-0"><FavoritesView /></TabsContent>
-          <TabsContent value="mnemonics" className="mt-0"><MnemonicsView /></TabsContent>
-          <TabsContent value="logic" className="mt-0"><AnalysisView /></TabsContent>
-          <TabsContent value="tutorial" className="mt-0"><TutorialView /></TabsContent>
-          <TabsContent value="diagram" className="mt-0"><TopicsDiagram /></TabsContent>
-          <TabsContent value="bigdiagram" className="mt-0"><BigDiagram /></TabsContent>
-          <TabsContent value="sync" className="mt-0"><SyncView /></TabsContent>
+          <TabsContent value="anki" className="mt-0">
+            <AnkiTrainer focusTicketId={focusTicketId} />
+          </TabsContent>
+          <TabsContent value="quiz" className="mt-0">
+            <QuizView />
+          </TabsContent>
+          <TabsContent value="weak" className="mt-0">
+            <WeakSpotsView />
+          </TabsContent>
+          <TabsContent value="exam" className="mt-0">
+            <ExamView />
+          </TabsContent>
+          <TabsContent value="stats" className="mt-0">
+            <StatsView />
+          </TabsContent>
+          <TabsContent value="mistakes" className="mt-0">
+            <MistakesView />
+          </TabsContent>
+          <TabsContent value="favorites" className="mt-0">
+            <FavoritesView />
+          </TabsContent>
+          <TabsContent value="mnemonics" className="mt-0">
+            <MnemonicsView />
+          </TabsContent>
+          <TabsContent value="logic" className="mt-0">
+            <AnalysisView />
+          </TabsContent>
+          <TabsContent value="tutorial" className="mt-0">
+            <TutorialView />
+          </TabsContent>
+          <TabsContent value="diagram" className="mt-0">
+            <TopicsDiagram />
+          </TabsContent>
+          <TabsContent value="bigdiagram" className="mt-0">
+            <BigDiagram />
+          </TabsContent>
+          <TabsContent value="sync" className="mt-0">
+            <SyncView />
+          </TabsContent>
         </Tabs>
       </main>
 
@@ -129,10 +340,12 @@ export default function Home() {
                 <span className="bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg p-1.5">
                   <Brain className="w-4 h-4" />
                 </span>
-                Тест + Ошибки
+                Тест + Квиз + Ошибки
               </div>
               <p className="text-muted-foreground text-xs leading-relaxed pl-1">
-                {TICKETS.length} вопросов с вариантами ответов. SM-2 алгоритм интервального повторения. Неправильные ответы попадают в «Ошибки» для отработки.
+                {TICKETS.length} вопросов с вариантами ответов. SM-2 алгоритм интервального повторения.
+                Квиз-режим с таймером для разогрева перед экзаменом. Неправильные ответы попадают в
+                «Ошибки» для отработки.
               </p>
             </div>
             <div className="space-y-2">
@@ -143,7 +356,8 @@ export default function Home() {
                 Мнемотехники + Логика
               </div>
               <p className="text-muted-foreground text-xs leading-relaxed pl-1">
-                {MNEMONICS.length} мнемоник + {totalAnalysisBlocks} блоков анализа. {PURE_MEMORY_TIPS.length} билетов только для запоминания.
+                {MNEMONICS.length} мнемоник + {totalAnalysisBlocks} блоков анализа.{' '}
+                {PURE_MEMORY_TIPS.length} билетов только для запоминания.
               </p>
             </div>
             <div className="space-y-2">
@@ -151,17 +365,21 @@ export default function Home() {
                 <span className="bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg p-1.5">
                   <Star className="w-4 h-4" />
                 </span>
-                Избранное + Экзамен
+                Поиск + Избранное + Экзамен
               </div>
               <p className="text-muted-foreground text-xs leading-relaxed pl-1">
-                Отмечайте сложные вопросы звёздочкой для повторения перед экзаменом. Тренируйтесь в режиме экзамена с таймером.
+                Нажмите <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">⌘K</kbd>{' '}
+                для мгновенного поиска по всем {TICKETS.length} билетам. Отмечайте сложные вопросы
+                звёздочкой для повторения перед экзаменом.
               </p>
             </div>
           </div>
           <div className="mt-6 pt-4 border-t text-xs text-muted-foreground text-center flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="font-medium">1С:Профессионал по Бухгалтерии 8</span>
             <span className="opacity-40">·</span>
-            <span><strong className="text-foreground tabular-nums">{TICKETS.length}</strong> вопросов в базе</span>
+            <span>
+              <strong className="text-foreground tabular-nums">{TICKETS.length}</strong> вопросов в базе
+            </span>
             <span className="opacity-40">·</span>
             <span className="text-indigo-600 dark:text-indigo-400">
               <Lightbulb className="w-3 h-3 inline mr-1" />
@@ -170,6 +388,8 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} onSelectTicket={handleSelectTicket} />
     </div>
   )
 }

@@ -626,3 +626,185 @@ Unresolved issues or risks:
    на домашний экран.
 8. **Добавить A/B-тестирование** для UX-решений (например, autoNext
    по умолчанию вкл/выкл).
+
+---
+
+Task ID: 5
+Agent: webDevReview cron (round 4)
+Task: QA всех 13 вкладок, добавление 2 новых крупных функций (Квиз-режим с
+      таймером + Глобальный поиск Cmd+K), полировка стиля (сворачиваемые бейджи
+      разделов, улучшенный контраст, анимации).
+
+Work Log:
+- Прочитал worklog.md (Task ID 1–4) — проект стабилен: 12 вкладок, критический
+  баг с потерей прогресса исправлен в round 3, добавлены weak-spots/CSV/heatmap
+  modal/keyboard nav/rate-limiting.
+- Проверил dev-сервер: HTTP 200 (38ms), PID жив, порт 3000 слушается.
+  В dev.log видны только успешные GET / 200 и 429 от rate-limiting на /api/progress
+  (это норма — cloud sync polling из браузера). Ошибок компиляции нет.
+- QA через agent-browser: все 12 вкладок кликабельны, 0 page errors, 0 console
+  errors (только Fast Refresh логи). VLM-оценки до изменений: Test 7/10, Stats 7/10,
+  Weak 7/10. Главные замечания: 14 бейджей разделов в header перегружают
+  визуал, muted-foreground текст ("Так держать!") слишком серый, иконки мелкие.
+
+**Реализовано 2 новые крупные функции + полировка стиля (~1100 строк кода):**
+
+1. **Режим «Квиз»** (`src/components/quiz-view.tsx`, 954 строки — НОВАЯ вкладка):
+   - **3 фазы**: setup → running → results. Полноценный flow.
+   - **Setup screen**: выбор кол-ва вопросов (10/20/30, карточки-кнопки с
+     визуальным feedback), фильтр по разделу (все/конкретный), тумблер таймера
+     с 4 опциями (30 сек блиц / 1 мин стандарт / 1.5 мин спокойно / 2 мин экзамен).
+     Hero-карточка с градиентным фоном (violet→fuchsia), иконка Timer.
+   - **Running screen**:
+     - Верхняя панель: прогресс (N/M), таймер с пульсирующей красной анимацией
+       при <10 сек, кнопка «Прервать».
+     - Отдельный тонкий progress-bar для таймера (меняет цвет: violet→amber→red).
+     - Карточка вопроса с 4 вариантами (A/B/C/D), badges раздела + номера.
+     - После ответа: ✅/❌ badge, логика, мнемоника (как в AnkiTrainer).
+     - При тайм-ауте: auto-ответ как неверный (selectedAnswer = -1), билет
+       попадает в mistakes, XP начисляется.
+     - **Mini-map** внизу: 10 пронумерованных клеток, цвет = статус
+       (зелёный=верно, красный=неверно, фиолетовый=текущий, серый=не отвечен).
+       Клик по отвеченной клетке → переход к ней.
+     - Горячие клавиши: 1-4/A-D для ответа, Enter/Space для «Далее».
+   - **Results screen**:
+     - Hero с большой цифрой % (number-pop анимация), grade-иконка (Award/
+       Trophy/TrendingUp/Target/RotateCcw по точности), цветной gradient.
+     - 4 stat-карточки: верных / ошибок / среднее время / +XP заработано.
+     - Кнопки «Новый квиз» (Restart) и «Изменить настройки» (Back to setup).
+     - **Разбор по разделам**: топ-N разделов с progress-bar (зелёный/жёлтый/
+       красный по точности), счётчик correct/total.
+     - **Анализ времени**: «Самый долгий» билет (orange card) + «Быстрый верный»
+       (emerald card) с line-clamp-2 вопроса.
+     - **Все вопросы**: scroll-список (max-h-96) всех N билетов с цветовой
+       кодировкой (зелёный/красный border), badge раздела, время, статус.
+   - **Интеграция с прогрессом**: каждый ответ вызывает scheduleCard() (SM-2),
+     updateStreak(), recordStudySession() — XP и серия дней растут как в Тест.
+     Ошибки попадают в mistakes list (и в «Слабые места»).
+   - VLM-оценки: setup 7/10, running 7/10, answer feedback **9/10**.
+   - E2e-тест: клик «Начать квиз · 10 вопросов» → виден вопрос + таймер →
+     клик A → «✅ Верно!» + логика + мнемоника → mini-map обновился. ✓
+
+2. **Глобальный поиск (Cmd+K)** (`src/components/global-search.tsx`, 220 строк):
+   - **Триггер**: кнопка «Поиск» в header (с ⌘K kbd badge) ИЛИ Cmd+K/Ctrl+K
+     глобальный hotkey (useEffect + keydown listener).
+   - **Dialog + Command** (cmdk): инпут с авто-фокусом,ESC для закрытия,
+     стрелки для навигации, Enter для выбора.
+   - **Поиск по 5 полям**: question, answer, logic, mnemonic, ticket id.
+     Сортировка: совпадение в question выше, favorites приоритетнее.
+     Лимит 50 результатов.
+   - **Подсветка совпадений** (`<mark>`): жёлтый фон на найденном тексте,
+     стилизованный через globals.css (light/dark варианты).
+   - **Section filter chips**: «Все (780)» + 14 кнопок разделов в
+     горизонтальном scroll-баре, активная = violet background.
+   - **Empty state (без запроса)**: показывает top-5 избранных + top-5 ошибок
+     (если есть). Иконка Search + «Начните вводить запрос».
+   - **Empty state (нет результатов)**: иконка XCircle + «Ничего не найдено».
+   - **Бейджи статуса**: «изучено» (emerald), «ошибка» (red), ⭐ (favorites),
+     badge раздела. Видно, какие билеты уже проработаны.
+   - **Footer**: подсказки (↵ открыть, ↑↓ навигация, → переход в «Тест»).
+   - **Jump-to-ticket**: при выборе билета → onOpenChange(false) +
+     onSelectTicket(id) → page.tsx setFocusTicketId(id) + setTab('anki') →
+     AnkiTrainer принимает focusTicketId prop → useEffect setSearch(id) →
+     фильтр показывает только этот билет. Поиск по id добавлен в filter.
+   - **Refactoring**: sidecar data (favorites/mistakes/learned) вычисляется
+     через useMemo (зависимость от `open`), без setState-in-effect. Query
+     сбрасывается через setTimeout после выбора (не в useEffect).
+   - VLM-оценки: search results 7/10, jump-to-test работает (9-72 «Амортизация
+     НМА в БУ» показан в Тест после клика). ✓
+
+3. **Header refactoring** (`src/app/page.tsx`):
+   - **Кнопка «Поиск»**: в header справа (ghost button, white/90 текст,
+     ⌘K kbd badge). Открывает GlobalSearch dialog.
+   - **Сворачиваемые бейджи разделов**: 14 бейджей теперь скрыты по умолчанию.
+     Кнопка-тоггл «Разделы: 780/781 вопросов · 13/14 готово» с иконкой
+     ChevronDown/Up. При раскрытии — smooth max-h transition (300ms).
+     Снижает визуальный шум (главное замечание VLM).
+   - **13 вкладок**: добавлена «Квиз» (Timer иконка). Grid изменён на
+     `grid-cols-4 sm:grid-cols-7 lg:grid-cols-[repeat(13,minmax(0,1fr))]`
+     (arbitrary value для 13 колонок в Tailwind 4).
+   - **Footer обновлён**: упоминание «Квиз» в первой колонке, «Поиск + ⌘K»
+     в третьей колонке с kbd-стилем.
+
+4. **AnkiTrainer extension** (`src/components/anki-trainer.tsx`):
+   - Добавлен prop `focusTicketId?: string | null`.
+   - useEffect при изменении focusTicketId → setSearch(id) + сброс фильтров.
+   - Search filter расширен: теперь ищет и по `t.id` (раньше только question/
+     answer). Это позволяет global search находить билеты по ID типа «9-72».
+
+5. **Style polish** (`src/app/globals.css`, +80 строк):
+   - **`--muted-foreground: oklch(0.45 0 0)`** (было 0.556) — улучшенный
+     контраст для вспомогательного текста на светлом фоне. Главное замечание
+     VLM («Так держать!» слишком серый) исправлено.
+   - **`mark` стили**: жёлтый фон (light) / тёплый оранжевый (dark) для
+     подсветки search-совпадений. padding + border-radius + font-weight 500.
+   - **`.quiz-timer-critical`**: пульсирующий красный ring (box-shadow
+     анимация) для квиз-таймера при <10 сек.
+   - **`.number-pop`**: spring-анимация (cubic-bezier 0.34,1.56,0.64,1) для
+     больших чисел в results — scale(0.8)+translateY → scale(1).
+   - **`.card-depth`**: улучшенная тень для primary cards (двухслойная,
+     violet-tinted в light / чёрная в dark).
+   - **`.quiz-mini-cell`**: hover scale(1.15) для клеток mini-map.
+   - **`.search-chip`**: hover translateY(-1px) для chip-кнопок.
+
+**Дополнительно:**
+- **Lint чистый**: `bun run lint` → 0 ошибок, 0 предупреждений. Исправлены
+  3 изначальные ошибки: rules-of-hooks (useMemo после early return в quiz-view),
+  set-state-in-effect ×2 (в global-search — рефакторинг sidecar в useMemo).
+- **0 page errors** в agent-browser после клика по всем 13 вкладкам + поиска.
+- **Dev-сервер стабилен**: HTTP 200, dev.log чистый (только successful GET /
+  200 и компиляции).
+
+Stage Summary:
+- **13 вкладок** работают: Тест, **Квиз (новая)**, Слабые, Экзамен, Статистика,
+  Ошибки, Избранное, Мнемо (137), Логика (101), Учебник (14), Карта, Дерево, Синхр.
+- **Квиз-режим**: 3 фазы (setup/running/results), таймер с критической
+  анимацией, mini-map навигация, разбор по разделам, анализ времени.
+  VLM: answer feedback 9/10.
+- **Глобальный поиск**: Cmd+K hotkey, поиск по 5 полям, подсветка, section
+  filter chips, jump-to-test. Работает end-to-end.
+- **Header**: сворачиваемые бейджи (13/14 готово), кнопка поиска с ⌘K.
+  VLM: 8/10 (было 7/10).
+- **Контраст**: muted-foreground oklch 0.556 → 0.45 — улучшена читаемость.
+- **Анимации**: number-pop, quiz-timer-critical, card-depth, quiz-mini-cell.
+- **Lint**: 0 ошибок. **Errors**: 0. **Server**: HTTP 200 (63ms).
+- **VLM-оценки**: header 8/10, quiz setup 7/10, quiz running 7/10, quiz
+  answer 9/10, search 7/10.
+
+Unresolved issues or risks:
+- Quiz mini-map показывает только номера (1-10) — нет preview вопроса при
+  hover. Можно добавить tooltip с текстом вопроса.
+- Global search хранит query в state — при повторном открытии диалога
+  предыдущий запрос уже сброшен (через setTimeout). Но если пользователь
+  закроет диалог во время загрузки sidecar, возможен race condition
+  (маловероятно, useMemo синхронный).
+- Quiz results screen не показывает правильный ответ для неверных билетов
+  (только в running phase). Можно добавить expand-able review.
+- Tailwind 4 arbitrary value `grid-cols-[repeat(13,minmax(0,1fr))]` —
+  работает, но нестандартно. На экранах 1024-1280px 13 вкладок могут быть
+  тесноваты (каждая ~75px). Стоит проверить на реальном устройстве.
+- Cmd+K hotkey перехватывается даже при открытом Dialog/Command — если
+  пользователь нажмёт Cmd+K в инпуте поиска, диалог закроется и откроется
+  снова (toggle). Не баг, но можно debounce.
+- AnkiTrainer focusTicketId сбрасывается через setTimeout(100ms) в page.tsx —
+  если пользователь быстро кликнет другой билет в поиске, фокус может
+  «застрять» на предыдущем. Можно использовать ref-счётчик.
+
+Рекомендации для следующего этапа (webDevReview cron):
+1. **Добавить PDF-экспорт статистики** — через pdf skill (Playwright snapshot
+   stats-view → PDF). Полезно для распечатки прогресса.
+2. **Добавить PWA manifest + service worker** — оффлайн-доступ, install
+   prompt. Все данные в localStorage, идеально для PWA.
+3. **Рефакторинг: вынести общий код AnkiTrainer/QuizView/WeakSpots/ExamView**
+   в `useQuestionTrainer` hook (handleAnswer, loadOptions, options rendering).
+   Сейчас ~200 строк дублируются в 4 компонентах.
+4. **Добавить daily goal widget** — в Stats: «Цель дня: 20 вопросов» с
+   progress-ring, streak-иконкой, настройкой цели.
+5. **Добавить A/B-тест autoNext** — сейчас по умолчанию true, но некоторые
+   пользователи могут предпочитать ручной режим. Сохранять preference.
+6. **Добавить тёмную тему по умолчанию для новых пользователей** — сейчас
+   light по умолчанию, но тренажёр часто используют вечером.
+7. **Добавить keyboard shortcut help modal** — `?` открывает список всех
+   горячих клавиш (1-4, Enter, ←→, Cmd+K, ?).
+8. **Добавить export quiz results** — кнопка «Сохранить результат квиза» в
+   CSV/JSON для отслеживания прогресса во времени.

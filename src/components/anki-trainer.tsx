@@ -17,7 +17,7 @@ import { addMistake, removeMistake, loadMistakes } from '@/lib/mistakes'
 import { loadSettings, saveSettings } from '@/lib/sync-data'
 import { useConfirm } from '@/components/confirm-dialog'
 
-export function AnkiTrainer() {
+export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }) {
   const initialSettings = typeof window === 'undefined' ? { autoNext: true, onlyDue: false } : loadSettings()
   const [progress, setProgress] = useState<Progress | null>(() => { if (typeof window === 'undefined') return null; return loadProgress() })
   const [sectionFilter, setSectionFilter] = useState<number | 'all'>('all')
@@ -25,6 +25,16 @@ export function AnkiTrainer() {
   const [search, setSearch] = useState('')
   const [onlyDue, setOnlyDue] = useState(initialSettings.onlyDue)
   const [autoNext, setAutoNext] = useState(initialSettings.autoNext)
+
+  // When focusTicketId changes (from GlobalSearch), filter to that ticket
+  useEffect(() => {
+    if (focusTicketId) {
+      setSearch(focusTicketId)
+      setSectionFilter('all')
+      setTypeFilter('all')
+      setOnlyDue(false)
+    }
+  }, [focusTicketId])
 
   // Сохраняем настройки в localStorage при изменении
   useMemo(() => {
@@ -43,7 +53,7 @@ export function AnkiTrainer() {
   const filteredTickets = useMemo(() => TICKETS.filter(t => {
     if (sectionFilter !== 'all' && t.section !== sectionFilter) return false
     if (typeFilter !== 'all' && t.answerType !== typeFilter) return false
-    if (search.trim()) { const q = search.toLowerCase(); if (!t.question.toLowerCase().includes(q) && !t.answer.toLowerCase().includes(q)) return false }
+    if (search.trim()) { const q = search.toLowerCase(); if (!t.question.toLowerCase().includes(q) && !t.answer.toLowerCase().includes(q) && !t.id.toLowerCase().includes(q)) return false }
     if (onlyDue && progress) { const card = progress.cards[t.id]; if (card && !isDue(card)) return false }
     return true
   }), [sectionFilter, typeFilter, search, onlyDue])

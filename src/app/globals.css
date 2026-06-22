@@ -337,6 +337,82 @@ kbd {
   opacity: 0.6;
 }
 
+/* ===== Round 5 style polish ===== */
+
+/* Quiz timer critical state — pulsing red ring */
+@keyframes quiz-timer-critical {
+  0%, 100% {
+    box-shadow: 0 0 0 0 oklch(0.65 0.25 27 / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px oklch(0.65 0.25 27 / 0);
+  }
+}
+.quiz-timer-critical {
+  animation: quiz-timer-critical 1s ease-in-out infinite;
+}
+
+/* Gradient hero stat — for big percentage numbers in Quiz results */
+@keyframes number-count-up {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.number-pop {
+  animation: number-count-up 500ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+/* Section chip in global search — subtle gradient hover */
+.search-chip {
+  transition: all 180ms ease-out;
+}
+.search-chip:hover {
+  transform: translateY(-1px);
+}
+
+/* Better text contrast for muted-foreground on light bg (was 0.556, now 0.45 for readability) */
+:root {
+  --muted-foreground: oklch(0.45 0 0);
+}
+
+/* Mark (search highlight) — better visual emphasis */
+mark {
+  background: oklch(0.85 0.15 84 / 0.5);
+  color: inherit;
+  padding: 0 0.125rem;
+  border-radius: 0.125rem;
+  font-weight: 500;
+}
+.dark mark {
+  background: oklch(0.55 0.18 70 / 0.45);
+  color: oklch(0.95 0 0);
+}
+
+/* Card depth — improved shadow for primary content cards */
+.card-depth {
+  box-shadow:
+    0 1px 2px 0 oklch(0.5 0.1 264 / 0.04),
+    0 4px 12px -2px oklch(0.5 0.1 264 / 0.06);
+}
+.dark .card-depth {
+  box-shadow:
+    0 1px 2px 0 oklch(0 0 0 / 0.2),
+    0 4px 12px -2px oklch(0 0 0 / 0.3);
+}
+
+/* Quiz mini-map button transitions */
+.quiz-mini-cell {
+  transition: transform 150ms ease-out, background-color 150ms ease-out;
+}
+.quiz-mini-cell:hover {
+  transform: scale(1.15);
+}
+
 /* Reduced-motion respect — disable animations for users who prefer it */
 @media (prefers-reduced-motion: reduce) {
   *,
