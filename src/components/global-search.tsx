@@ -4,11 +4,12 @@ import { useState, useMemo } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandSeparator } from '@/components/ui/command'
 import { Badge } from '@/components/ui/badge'
-import { Search, CornerDownLeft, Filter, Hash, Star, XCircle, ArrowRight } from 'lucide-react'
+import { Search, CornerDownLeft, Filter, Hash, Star, XCircle, ArrowRight, MessageSquare } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { loadFavorites } from '@/lib/favorites'
 import { loadMistakes } from '@/lib/mistakes'
 import { loadProgress } from '@/lib/anki-sm2'
+import { loadNotes } from '@/lib/question-notes'
 
 type GlobalSearchProps = {
   open: boolean
@@ -24,7 +25,7 @@ export function GlobalSearch({ open, onOpenChange, onSelectTicket }: GlobalSearc
   // useMemo recomputes only when `open` changes — no setState-in-effect needed.
   const sidecar = useMemo(() => {
     if (!open || typeof window === 'undefined') {
-      return { favorites: [] as string[], mistakes: [] as string[], learnedIds: new Set<string>() }
+      return { favorites: [] as string[], mistakes: [] as string[], learnedIds: new Set<string>(), notesIds: new Set<string>() }
     }
     const favs = loadFavorites().ticketIds
     const mists = loadMistakes()
@@ -36,10 +37,12 @@ export function GlobalSearch({ open, onOpenChange, onSelectTicket }: GlobalSearc
         if (card.repetitions >= 2) learned.add(id)
       }
     }
-    return { favorites: favs, mistakes: mists, learnedIds: learned }
+    const notesMap = loadNotes()
+    const notesIds = new Set(Object.keys(notesMap).filter((k) => notesMap[k] && notesMap[k].trim() !== ''))
+    return { favorites: favs, mistakes: mists, learnedIds: learned, notesIds }
   }, [open])
 
-  const { favorites, mistakes, learnedIds } = sidecar
+  const { favorites, mistakes, learnedIds, notesIds } = sidecar
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -170,6 +173,7 @@ export function GlobalSearch({ open, onOpenChange, onSelectTicket }: GlobalSearc
                     isFavorite
                     isLearned={learnedIds.has(t.id)}
                     isMistake={mistakes.includes(t.id)}
+                    hasNote={notesIds.has(t.id)}
                     sectionLabel={sectionLabel(t.section)}
                     onSelect={() => handleSelect(t.id)}
                   />
@@ -189,6 +193,7 @@ export function GlobalSearch({ open, onOpenChange, onSelectTicket }: GlobalSearc
                       isFavorite={favorites.includes(t.id)}
                       isLearned={learnedIds.has(t.id)}
                       isMistake
+                      hasNote={notesIds.has(t.id)}
                       sectionLabel={sectionLabel(t.section)}
                       onSelect={() => handleSelect(t.id)}
                     />
@@ -208,6 +213,7 @@ export function GlobalSearch({ open, onOpenChange, onSelectTicket }: GlobalSearc
                     isFavorite={favorites.includes(t.id)}
                     isLearned={learnedIds.has(t.id)}
                     isMistake={mistakes.includes(t.id)}
+                    hasNote={notesIds.has(t.id)}
                     sectionLabel={sectionLabel(t.section)}
                     onSelect={() => handleSelect(t.id)}
                   />
@@ -245,11 +251,12 @@ type TicketItemProps = {
   isFavorite: boolean
   isLearned: boolean
   isMistake: boolean
+  hasNote: boolean
   sectionLabel: string
   onSelect: () => void
 }
 
-function TicketItem({ ticket, query, isFavorite, isLearned, isMistake, sectionLabel, onSelect }: TicketItemProps) {
+function TicketItem({ ticket, query, isFavorite, isLearned, isMistake, hasNote, sectionLabel, onSelect }: TicketItemProps) {
   // Highlight matching text
   const highlight = (text: string, q?: string) => {
     if (!q) return text
@@ -292,6 +299,9 @@ function TicketItem({ ticket, query, isFavorite, isLearned, isMistake, sectionLa
           )}
           {isFavorite && (
             <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+          )}
+          {hasNote && (
+            <MessageSquare className="w-3 h-3 text-violet-500 fill-violet-500" />
           )}
         </div>
       </div>

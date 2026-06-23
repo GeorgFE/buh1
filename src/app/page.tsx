@@ -23,6 +23,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { KeyboardShortcutsHelp, useKeyboardShortcutsHelp } from '@/components/keyboard-shortcuts-help'
 import { OnboardingTour } from '@/components/onboarding-tour'
 import { WeeklyDigest } from '@/components/weekly-digest'
+import { CommandPalette } from '@/components/command-palette'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { MNEMONICS } from '@/lib/mnemonics-data'
 import { GENERAL_STRATEGY, SECTIONS_ANALYSIS, PURE_MEMORY_TIPS } from '@/lib/analysis-data'
@@ -30,7 +31,7 @@ import { shouldAutoStartTour } from '@/lib/onboarding-tour'
 import { shouldAutoShowDigest } from '@/lib/weekly-digest'
 import {
   Brain,
-  Sparkles,
+  Sparkles as SparklesIcon,
   BookOpen,
   GraduationCap,
   Lightbulb,
@@ -50,11 +51,15 @@ import {
   Keyboard,
   Compass,
   Calendar,
+  Zap,
+  RotateCcw,
+  Download,
 } from 'lucide-react'
 
 export default function Home() {
   const [tab, setTab] = useState('anki')
   const [searchOpen, setSearchOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [focusTicketId, setFocusTicketId] = useState<string | null>(null)
   const [sectionsExpanded, setSectionsExpanded] = useState(false)
   const [tourOpen, setTourOpen] = useState(false)
@@ -62,6 +67,34 @@ export default function Home() {
   const shortcuts = useKeyboardShortcutsHelp()
   const totalAnalysisBlocks =
     GENERAL_STRATEGY.length + SECTIONS_ANALYSIS.reduce((acc, s) => acc + s.blocks.length, 0)
+
+  // Простой обработчик сброса прогресса: подтверждение + очистка localStorage.
+  const handleResetProgress = useCallback(() => {
+    if (!confirm('Сбросить весь прогресс? Это удалит все карточки, XP, серию, избранное и ошибки. Действие необратимо!')) return
+    if (!confirm('Точно? Все достижения и статистика будут потеряны.')) return
+    try {
+      const keysToKeep = new Set(['1c-pro-tour-completed-v1', '1c-pro-tour-skipped-v1'])
+      const toRemove: string[] = []
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i)
+        if (k && k.startsWith('1c-pro-') && !keysToKeep.has(k)) toRemove.push(k)
+      }
+      toRemove.forEach((k) => localStorage.removeItem(k))
+      window.location.reload()
+    } catch (e) {
+      console.error('Reset failed', e)
+    }
+  }, [])
+
+  // Обработчик экспорта CSV из палитры команд.
+  const handlePaletteExportCsv = useCallback(() => {
+    // Перейти на вкладку статистики и триггерить экспорт.
+    setTab('stats')
+    setTimeout(() => {
+      const btn = document.querySelector('[title="Экспортировать прогресс в CSV"]') as HTMLButtonElement | null
+      btn?.click()
+    }, 300)
+  }, [])
 
   // Авто-старт onboarding-тура для новых пользователей (1 раз, после 1.5s задержки).
   useEffect(() => {
@@ -83,6 +116,18 @@ export default function Home() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setSearchOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
+
+  // Cmd+P / Ctrl+P to open command palette
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault()
+        setPaletteOpen((v) => !v)
       }
     }
     window.addEventListener('keydown', handler)
@@ -192,6 +237,20 @@ export default function Home() {
                 <span className="hidden sm:inline text-xs">Поиск</span>
                 <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-white/30 bg-white/10 px-1.5 font-mono text-[10px] text-white/80">
                   ⌘K
+                </kbd>
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setPaletteOpen(true)}
+                className="text-white/90 hover:text-white hover:bg-white/15 gap-2 h-9 px-3"
+                aria-label="Палитра команд (Cmd+P)"
+                title="Палитра команд (Cmd+P)"
+              >
+                <Zap className="w-4 h-4" />
+                <span className="hidden lg:inline text-xs">Команды</span>
+                <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-white/30 bg-white/10 px-1.5 font-mono text-[10px] text-white/80">
+                  ⌘P
                 </kbd>
               </Button>
               <Button
@@ -339,7 +398,7 @@ export default function Home() {
             </TabsTrigger>
             <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4" />
+                <SparklesIcon className="w-4 h-4" />
                 <span className="font-medium text-xs">Мнемо</span>
               </div>
               <span className="text-[10px] text-muted-foreground">{MNEMONICS.length}</span>
@@ -394,7 +453,7 @@ export default function Home() {
             <ExamView />
           </TabsContent>
           <TabsContent value="stats" className="mt-0">
-            <StatsView onOpenDigest={() => setDigestOpen(true)} />
+            <StatsView onOpenDigest={() => setDigestOpen(true)} onStartTicket={handleSelectTicket} />
           </TabsContent>
           <TabsContent value="mistakes" className="mt-0">
             <MistakesView />
@@ -460,7 +519,9 @@ export default function Home() {
               </div>
               <p className="text-muted-foreground text-xs leading-relaxed pl-1">
                 Нажмите <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">⌘K</kbd>{' '}
-                для мгновенного поиска по всем {TICKETS.length} билетам. Нажмите{' '}
+                для мгновенного поиска по всем {TICKETS.length} билетам,{' '}
+                <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">⌘P</kbd>{' '}
+                для палитры команд,{' '}
                 <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">?</kbd>{' '}
                 для списка горячих клавиш или{' '}
                 <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">Compass</kbd>{' '}
@@ -487,6 +548,24 @@ export default function Home() {
       <KeyboardShortcutsHelp open={shortcuts.open} onOpenChange={shortcuts.setOpen} />
       <OnboardingTour open={tourOpen} onClose={() => setTourOpen(false)} />
       <WeeklyDigest open={digestOpen} onOpenChange={setDigestOpen} />
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        onNavigate={setTab}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenTour={() => setTourOpen(true)}
+        onOpenDigest={() => setDigestOpen(true)}
+        onOpenAchievements={() => {
+          setTab('stats')
+          setTimeout(() => {
+            const btn = document.querySelector('[title="Открыть галерею достижений"]') as HTMLButtonElement | null
+            btn?.click()
+          }, 300)
+        }}
+        onOpenShortcuts={() => shortcuts.setOpen(true)}
+        onExportCsv={handlePaletteExportCsv}
+        onResetProgress={handleResetProgress}
+      />
     </div>
   )
 }

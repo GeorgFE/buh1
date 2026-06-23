@@ -1,0 +1,537 @@
+     1→     1→'use client'
+     2→     2→import { useState, useMemo, useEffect, useRef } from 'react'
+     3→     3→import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card'
+     4→     4→import { Badge } from '@/components/ui/badge'
+     5→     5→import { Button } from '@/components/ui/button'
+     6→     6→import { Progress } from '@/components/ui/progress'
+     7→     7→import { Separator } from '@/components/ui/separator'
+     8→     8→import { Input } from '@/components/ui/input'
+     9→     9→import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+    10→    10→import { Checkbox } from '@/components/ui/checkbox'
+    11→    11→import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles as SparklesIcon, Star, AlertCircle, Keyboard, Snowflake, Eye, EyeOff, CircleDot } from 'lucide-react'
+    12→    12→import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
+    13→    13→import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
+    14→    14→import { createCard, scheduleCard, isDue, xpForRating, levelFromXp, loadProgress, saveProgress, updateStreak, recordStudySession, awardStreakFreezeIfNeeded, type Rating, type Progress } from '@/lib/anki-sm2'
+    15→    15→import { loadFavorites, toggleFavorite, type FavoritesData } from '@/lib/favorites'
+    16→    16→import { addMistake, removeMistake, loadMistakes } from '@/lib/mistakes'
+    17→    17→import { loadSettings, saveSettings } from '@/lib/sync-data'
+    18→    18→import { useConfirm } from '@/components/confirm-dialog'
+    19→    19→import { toast } from 'sonner'
+    20→    20→import { getStreakFreezeSummary } from '@/lib/streak-freeze'
+    21→    21→
+    22→    22→export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }) {
+    23→    23→  const initialSettings = typeof window === 'undefined' ? { autoNext: true, onlyDue: false, flashcardMode: false } : loadSettings()
+    24→    24→  const [progress, setProgress] = useState<Progress | null>(() => { if (typeof window === 'undefined') return null; return loadProgress() })
+    25→    25→  const [sectionFilter, setSectionFilter] = useState<number | 'all'>('all')
+    26→    26→  const [typeFilter, setTypeFilter] = useState<string>('all')
+    27→    27→  const [search, setSearch] = useState('')
+    28→    28→  const [onlyDue, setOnlyDue] = useState(initialSettings.onlyDue)
+    29→    29→  const [autoNext, setAutoNext] = useState(initialSettings.autoNext)
+    30→    30→  const [flashcardMode, setFlashcardMode] = useState(initialSettings.flashcardMode ?? false)
+    31→    31→  const [flashcardRevealed, setFlashcardRevealed] = useState(false)
+    32→    32→  const [answerElapsedSeconds, setAnswerElapsedSeconds] = useState(0)
+    33→    33→  const timerStartRef = useRef(Date.now())
+    34→    34→
+    35→    35→  // When focusTicketId changes (from GlobalSearch), filter to that ticket
+    36→    36→  useEffect(() => {
+    37→    37→    if (focusTicketId) {
+    38→    38→      setSearch(focusTicketId)
+    39→    39→      setSectionFilter('all')
+    40→    40→      setTypeFilter('all')
+    41→    41→      setOnlyDue(false)
+    42→    42→    }
+    43→    43→  }, [focusTicketId])
+    44→    44→
+    45→    45→  // Сохраняем настройки в localStorage при изменении
+    46→    46→  useEffect(() => {
+    47→    47→    saveSettings({ autoNext, onlyDue, flashcardMode })
+    48→    48→  }, [autoNext, onlyDue, flashcardMode])
+    49→    49→  const [currentIndex, setCurrentIndex] = useState(0)
+    50→    50→  const [sessionStats, setSessionStats] = useState({ studied: 0, correct: 0, wrong: 0 })
+    51→    51→  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
+    52→    52→  const [showResult, setShowResult] = useState(false)
+    53→    53→  const [currentOptions, setCurrentOptions] = useState<QuestionOption[]>([])
+    54→    54→  const [lastWasCorrect, setLastWasCorrect] = useState<boolean | null>(null)
+    55→    55→  const [favorites, setFavorites] = useState<FavoritesData>(() => { if (typeof window === 'undefined') return { ticketIds: [], notes: {} }; return loadFavorites() })
+    56→    56→  const [freezeCount, setFreezeCount] = useState(() => getStreakFreezeSummary())
+    57→    57→  const [mistakesCount, setMistakesCount] = useState(() => { if (typeof window === 'undefined') return 0; return loadMistakes().length })
+    58→    58→  const { confirm, dialogElement } = useConfirm()
+    59→    59→
+    60→    60→  const filteredTickets = useMemo(() => TICKETS.filter(t => {
+    61→    61→    if (sectionFilter !== 'all' && t.section !== sectionFilter) return false
+    62→    62→    if (typeFilter !== 'all' && t.answerType !== typeFilter) return false
+    63→    63→    if (search.trim()) { const q = search.toLowerCase(); if (!t.question.toLowerCase().includes(q) && !t.answer.toLowerCase().includes(q) && !t.id.toLowerCase().includes(q)) return false }
+    64→    64→    if (onlyDue && progress) { const card = progress.cards[t.id]; if (card && !isDue(card)) return false }
+    65→    65→    return true
+    66→    66→  }), [sectionFilter, typeFilter, search, onlyDue])
+    67→    67→
+    68→    68→  const currentTicket = filteredTickets[currentIndex]
+    69→    69→
+    70→    70→  // Загружаем варианты ТОЛЬКО при смене индекса — через функцию, не через useMemo
+    71→    71→  const loadOptions = (ticket: typeof currentTicket) => {
+    72→    72→    if (!ticket) return
+    73→    73→    setCurrentOptions(getShuffledOptions(ticket))
+    74→    74→    setSelectedAnswer(null)
+    75→    75→    setShowResult(false)
+    76→    76→    setLastWasCorrect(null)
+    77→    77→    setFlashcardRevealed(false)
+    78→    78→    setAnswerElapsedSeconds(0)
+    79→    79→    timerStartRef.current = Date.now()
+    80→    80→  }
+    81→    81→
+    82→    82→  // Загружаем при первом рендере или смене фильтров
+    83→    83→  useEffect(() => {
+    84→    84→    loadOptions(filteredTickets[0])
+    85→    85→    setCurrentIndex(0)
+    86→    86→  }, [sectionFilter, typeFilter, search, onlyDue])
+    87→    87→
+    88→    88→  const stats = useMemo(() => {
+    89→    89→    if (!progress) return null
+    90→    90→    let dueCount = 0, learnedCount = 0
+    91→    91→    for (const id of Object.keys(progress.cards)) { const c = progress.cards[id]; if (isDue(c)) dueCount++; if (c.repetitions >= 2) learnedCount++ }
+    92→    92→    const level = levelFromXp(progress.xp)
+    93→    93→    return { dueCount, learnedCount, xp: progress.xp, level: level.level, streak: progress.streak, levelPercent: level.percent, levelCurrent: level.current, levelNeeded: level.needed }
+    94→    94→  }, [progress])
+    95→    95→
+    96→    96→  const handleAnswer = (optionIndex: number) => {
+    97→    97→    if (showResult || !currentOptions[optionIndex] || !currentTicket) return
+    98→    98→    setSelectedAnswer(optionIndex); setShowResult(true)
+    99→    99→    setAnswerElapsedSeconds(Math.round((Date.now() - timerStartRef.current) / 1000))
+   100→   100→    const isCorrect = currentOptions[optionIndex].isCorrect
+   101→   101→    setLastWasCorrect(isCorrect)
+   102→   102→    if (!progress) return
+   103→   103→    const rating: Rating = isCorrect ? 4 : 0
+   104→   104→    const existingCard = progress.cards[currentTicket.id] || createCard(currentTicket.id)
+   105→   105→    const updatedCard = scheduleCard(existingCard, rating)
+   106→   106→    const xp = xpForRating(rating)
+   107→   107→    const newProgress: Progress = { ...progress, cards: { ...progress.cards, [currentTicket.id]: updatedCard }, xp: progress.xp + xp }
+   108→   108→    // Сохраняем прогресс в localStorage (иначе он теряется при reload)
+   109→   109→    const streakProgress = updateStreak(newProgress)
+   110→   110→    setProgress(streakProgress)
+   111→   111→    saveProgress(streakProgress)
+   112→   112→    // Записываем факт изучения для heatmap-статистики
+   113→   113→    recordStudySession(1)
+   114→   114→    // Проверяем, не заработал ли пользователь заморозку серии
+   115→   115→    const freeze = awardStreakFreezeIfNeeded()
+   116→   116→    if (freeze.earned) {
+   117→   117→      setFreezeCount(getStreakFreezeSummary())
+   118→   118→      toast.success('🛡️ Заморозка серии получена!', {
+   119→   119→        description: 'Теперь вы можете пропустить 1 день без потери серии. Заморозки сохраняются до 2 штук.',
+   120→   120→        duration: 5000,
+   121→   121→      })
+   122→   122→    }
+   123→   123→    setSessionStats({ studied: sessionStats.studied + 1, correct: sessionStats.correct + (isCorrect ? 1 : 0), wrong: sessionStats.wrong + (isCorrect ? 0 : 1) })
+   124→   124→    if (isCorrect) { const u = removeMistake(currentTicket.id); setMistakesCount(u.length) } else { const u = addMistake(currentTicket.id); setMistakesCount(u.length) }
+   125→   125→    if (isCorrect && autoNext) setTimeout(() => goToNext(), 1200)
+   126→   126→  }
+   127→   127→
+   128→   128→  const handleRevealFlashcard = () => {
+   129→   129→    setFlashcardRevealed(true)
+   130→   130→  }
+   131→   131→
+   132→   132→  const handleFlashcardAnswer = (knewIt: boolean) => {
+   133→   133→    if (showResult || !currentTicket) return
+   134→   134→    setShowResult(true)
+   135→   135→    setLastWasCorrect(knewIt)
+   136→   136→    setAnswerElapsedSeconds(Math.round((Date.now() - timerStartRef.current) / 1000))
+   137→   137→    if (!progress) return
+   138→   138→    const rating: Rating = knewIt ? 4 : 0
+   139→   139→    const existingCard = progress.cards[currentTicket.id] || createCard(currentTicket.id)
+   140→   140→    const updatedCard = scheduleCard(existingCard, rating)
+   141→   141→    const xp = xpForRating(rating)
+   142→   142→    const newProgress: Progress = { ...progress, cards: { ...progress.cards, [currentTicket.id]: updatedCard }, xp: progress.xp + xp }
+   143→   143→    const streakProgress = updateStreak(newProgress)
+   144→   144→    setProgress(streakProgress)
+   145→   145→    saveProgress(streakProgress)
+   146→   146→    recordStudySession(1)
+   147→   147→    const freeze = awardStreakFreezeIfNeeded()
+   148→   148→    if (freeze.earned) {
+   149→   149→      setFreezeCount(getStreakFreezeSummary())
+   150→   150→      toast.success('🛡️ Заморозка серии получена!', {
+   151→   151→        description: 'Теперь вы можете пропустить 1 день без потери серии. Заморозки сохраняются до 2 штук.',
+   152→   152→        duration: 5000,
+   153→   153→      })
+   154→   154→    }
+   155→   155→    setSessionStats({ studied: sessionStats.studied + 1, correct: sessionStats.correct + (knewIt ? 1 : 0), wrong: sessionStats.wrong + (knewIt ? 0 : 1) })
+   156→   156→    if (knewIt) { const u = removeMistake(currentTicket.id); setMistakesCount(u.length) } else { const u = addMistake(currentTicket.id); setMistakesCount(u.length) }
+   157→   157→    if (knewIt && autoNext) setTimeout(() => goToNext(), 1200)
+   158→   158→  }
+   159→   159→
+   160→   160→  const handleToggleFlashcard = () => {
+   161→   161→    const newMode = !flashcardMode
+   162→   162→    setFlashcardMode(newMode)
+   163→   163→    if (currentTicket) loadOptions(currentTicket)
+   164→   164→  }
+   165→   165→
+   166→   166→  const goToNext = () => {
+   167→   167→    const nextIndex = currentIndex < filteredTickets.length - 1 ? currentIndex + 1 : 0
+   168→   168→    const t = filteredTickets[nextIndex]
+   169→   169→    if (t) { loadOptions(t); setCurrentIndex(nextIndex) }
+   170→   170→  }
+   171→   171→  const goToPrev = () => {
+   172→   172→    if (currentIndex === 0) return
+   173→   173→    const t = filteredTickets[currentIndex - 1]
+   174→   174→    if (t) { loadOptions(t); setCurrentIndex(currentIndex - 1) }
+   175→   175→  }
+   176→   176→  const handleReset = () => {
+   177→   177→    confirm({
+   178→   178→      title: 'Сбросить прогресс?',
+   179→   179→      description: 'Все ваши XP, уровень, серия дней и история изучения будут удалены без возможности восстановления. Действие необратимо.',
+   180→   180→      confirmText: 'Сбросить',
+   181→   181→      variant: 'destructive',
+   182→   182→      onConfirm: () => {
+   183→   183→        const f: Progress = { cards: {}, xp: 0, streak: 0, lastStudyDate: null }
+   184→   184→        setProgress(f); saveProgress(f); setSessionStats({ studied: 0, correct: 0, wrong: 0 }); setCurrentIndex(0)
+   185→   185→      },
+   186→   186→    })
+   187→   187→  }
+   188→   188→  const handleToggleFavorite = () => { if (!currentTicket) return; setFavorites({ ...toggleFavorite(currentTicket.id) }) }
+   189→   189→  const isCurrentFavorite = currentTicket ? favorites.ticketIds.includes(currentTicket.id) : false
+   190→   190→
+   191→   191→  // --- Keyboard navigation (после определений handleAnswer/goToNext/goToPrev) ---
+   192→   192→  // Refs хранят актуальные значения, чтобы обработчик не пере-подписывался.
+   193→   193→  const showResultRef = useRef(showResult)
+   194→   194→  showResultRef.current = showResult
+   195→   195→  const currentOptionsRef = useRef<QuestionOption[]>(currentOptions)
+   196→   196→  currentOptionsRef.current = currentOptions
+   197→   197→  const handleAnswerRef = useRef(handleAnswer)
+   198→   198→  handleAnswerRef.current = handleAnswer
+   199→   199→  const goToNextRef = useRef(goToNext)
+   200→   200→  goToNextRef.current = goToNext
+   201→   201→  const goToPrevRef = useRef(goToPrev)
+   202→   202→  goToPrevRef.current = goToPrev
+   203→   203→  const flashcardModeRef = useRef(flashcardMode)
+   204→   204→  flashcardModeRef.current = flashcardMode
+   205→   205→  const flashcardRevealedRef = useRef(flashcardRevealed)
+   206→   206→  flashcardRevealedRef.current = flashcardRevealed
+   207→   207→  const handleRevealFlashcardRef = useRef(handleRevealFlashcard)
+   208→   208→  handleRevealFlashcardRef.current = handleRevealFlashcard
+   209→   209→  const handleFlashcardAnswerRef = useRef(handleFlashcardAnswer)
+   210→   210→  handleFlashcardAnswerRef.current = handleFlashcardAnswer
+   211→   211→
+   212→   212→  useEffect(() => {
+   213→   213→    const handler = (e: KeyboardEvent) => {
+   214→   214→      // Игнорируем ввод в полях ввода/textarea/select
+   215→   215→      const target = e.target as HTMLElement | null
+   216→   216→      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+   217→   217→        return
+   218→   218→      }
+   219→   219→      const key = e.key.toLowerCase()
+   220→   220→
+   221→   221→      // Flashcard mode: after reveal, 1 = Знал, 2 = Не знал
+   222→   222→      if (flashcardModeRef.current && flashcardRevealedRef.current && !showResultRef.current) {
+   223→   223→        if (key === '1' || key === 'y') {
+   224→   224→          e.preventDefault()
+   225→   225→          handleFlashcardAnswerRef.current(true)
+   226→   226→          return
+   227→   227→        }
+   228→   228→        if (key === '2' || key === 'n') {
+   229→   229→          e.preventDefault()
+   230→   230→          handleFlashcardAnswerRef.current(false)
+   231→   231→          return
+   232→   232→        }
+   233→   233→      }
+   234→   234→
+   235→   235→      // 1-4 или a-d — выбор ответа (только если ответ ещё не показан и не flashcard mode)
+   236→   236→      const optIdx = ['1', '2', '3', '4', 'a', 'b', 'c', 'd'].indexOf(key)
+   237→   237→      if (optIdx >= 0 && optIdx < 4) {
+   238→   238→        const idx = optIdx % 4
+   239→   239→        if (!showResultRef.current && currentOptionsRef.current[idx] && !flashcardModeRef.current) {
+   240→   240→          e.preventDefault()
+   241→   241→          handleAnswerRef.current(idx)
+   242→   242→        }
+   243→   243→        return
+   244→   244→      }
+   245→   245→      if (key === 'enter' || key === ' ') {
+   246→   246→        // Flashcard mode: Space/Enter reveals answer
+   247→   247→        if (flashcardModeRef.current && !showResultRef.current && !flashcardRevealedRef.current) {
+   248→   248→          e.preventDefault()
+   249→   249→          handleRevealFlashcardRef.current()
+   250→   250→          return
+   251→   251→        }
+   252→   252→        if (showResultRef.current) {
+   253→   253→          e.preventDefault()
+   254→   254→          goToNextRef.current()
+   255→   255→        }
+   256→   256→        return
+   257→   257→      }
+   258→   258→      if (key === 'arrowleft') {
+   259→   259→        e.preventDefault()
+   260→   260→        goToPrevRef.current()
+   261→   261→        return
+   262→   262→      }
+   263→   263→      if (key === 'arrowright' && showResultRef.current) {
+   264→   264→        e.preventDefault()
+   265→   265→        goToNextRef.current()
+   266→   266→      }
+   267→   267→    }
+   268→   268→    window.addEventListener('keydown', handler)
+   269→   269→    return () => window.removeEventListener('keydown', handler)
+   270→   270→  }, [])
+   271→   271→
+   272→   272→  if (!progress || !stats) return <div className="text-center py-12 text-muted-foreground">Загрузка...</div>
+   273→   273→
+   274→   274→  return (
+   275→   275→    <div className="space-y-6">
+   276→   276→      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+   277→   277→        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Zap className="w-5 h-5 text-amber-500" /><span className="text-xs text-muted-foreground">Уровень</span></div><div className="text-2xl font-bold">{stats.level}</div><div className="text-[11px] text-muted-foreground mt-0.5">XP: {stats.xp}</div></CardContent></Card>
+   278→   278→        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Flame className="w-5 h-5 text-orange-500" /><span className="text-xs text-muted-foreground">Серия дней</span></div><div className="text-2xl font-bold">{stats.streak}</div><div className="text-[11px] text-muted-foreground mt-0.5 flex items-center justify-center gap-1"><Snowflake className="w-3 h-3 text-cyan-500" />{freezeCount.available}/{freezeCount.max} заморозок</div></CardContent></Card>
+   279→   279→        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><CheckCircle2 className="w-5 h-5 text-emerald-500" /><span className="text-xs text-muted-foreground">Изучено</span></div><div className="text-2xl font-bold">{stats.learnedCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">из {TICKETS.length}</div></CardContent></Card>
+   280→   280→        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Clock className="w-5 h-5 text-sky-500" /><span className="text-xs text-muted-foreground">На повторение</span></div><div className="text-2xl font-bold">{stats.dueCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">вопросов</div></CardContent></Card>
+   281→   281→      </div>
+   282→   282→
+   283→   283→      <Card><CardContent className="pt-6">
+   284→   284→        <div className="flex items-center justify-between mb-2 text-sm"><span className="text-muted-foreground">До следующего уровня</span><span className="font-medium">{stats.levelCurrent} / {stats.levelNeeded} XP</span></div>
+   285→   285→        <Progress value={stats.levelPercent} className="h-2" />
+   286→   286→        <div className="flex items-center justify-between mt-3">
+   287→   287→          {mistakesCount > 0 ? <span className="text-red-600 font-medium flex items-center gap-1 text-sm"><AlertCircle className="w-4 h-4" />{mistakesCount} ошибок для исправления</span> : <span />}
+   288→   288→          <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+   289→   289→            <Checkbox checked={autoNext} onCheckedChange={(v) => setAutoNext(v === true)} />
+   290→   290→            <span>Авто-переход при верном ответе</span>
+   291→   291→            {autoNext && <Badge variant="secondary" className="text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">вкл</Badge>}
+   292→   292→          </label>
+   293→   293→        </div>
+   294→   294→      </CardContent></Card>
+   295→   295→
+   296→   296→      {sessionStats.studied > 0 && (() => {
+   297→   297→        const accuracy = sessionStats.studied > 0 ? Math.round((sessionStats.correct / sessionStats.studied) * 100) : 0
+   298→   298→        const ringRadius = 7
+   299→   299→        const ringCircumference = 2 * Math.PI * ringRadius
+   300→   300→        const ringOffset = ringCircumference - (accuracy / 100) * ringCircumference
+   301→   301→        return (
+   302→   302→        <Card className="gradient-border-animated bg-violet-50 dark:bg-violet-950/20 border-violet-200 dark:border-violet-900"><CardContent className="pt-4 pb-4">
+   303→   303→          <div className="flex items-center justify-between text-sm flex-wrap gap-3">
+   304→   304→            <span className="font-medium flex items-center gap-2"><Flame className="w-4 h-4 text-violet-500" />Сессия</span>
+   305→   305→            <div className="flex items-center gap-4">
+   306→   306→              <span className="text-muted-foreground">Изучено: <strong className="text-foreground text-lg font-bold">{sessionStats.studied}</strong></span>
+   307→   307→              <span className="text-emerald-600 flex items-center gap-1"><CircleDot className="w-3 h-3 text-emerald-500 fill-emerald-500" />Верно: <strong className="text-lg font-bold">{sessionStats.correct}</strong></span>
+   308→   308→              <span className="text-red-600 flex items-center gap-1"><CircleDot className="w-3 h-3 text-red-500 fill-red-500" />Ошибок: <strong className="text-lg font-bold">{sessionStats.wrong}</strong></span>
+   309→   309→              <span className="text-muted-foreground flex items-center gap-2">Точность:
+   310→   310→                <svg width="22" height="22" viewBox="0 0 22 22" className="shrink-0">
+   311→   311→                  <circle cx="11" cy="11" r={ringRadius} fill="none" stroke="currentColor" strokeWidth="2.5" className="text-violet-200 dark:text-violet-800" />
+   312→   312→                  <circle cx="11" cy="11" r={ringRadius} fill="none" stroke="oklch(0.6 0.25 295)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={ringCircumference} strokeDashoffset={ringOffset} transform="rotate(-90 11 11)" className="accuracy-ring-animated" />
+   313→   313→                </svg>
+   314→   314→                <strong className="text-foreground text-lg font-bold">{accuracy}%</strong>
+   315→   315→              </span>
+   316→   316→            </div>
+   317→   317→          </div>
+   318→   318→        </CardContent></Card>
+   319→   319→        )
+   320→   320→      })()}
+   321→   321→
+   322→   322→      <Card><CardHeader className="pb-3"><div className="text-lg font-semibold flex items-center gap-2"><Filter className="w-4 h-4" />Фильтры</div></CardHeader>
+   323→   323→      <CardContent className="space-y-3">
+   324→   324→        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+   325→   325→          <div><label className="text-xs text-muted-foreground mb-1 block">Раздел</label>
+   326→   326→            <Select value={String(sectionFilter)} onValueChange={(v) => { setSectionFilter(v === 'all' ? 'all' : Number(v)); setCurrentIndex(0) }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+   327→   327→              <SelectItem value="all">Все разделы</SelectItem>
+   328→   328→              {SECTIONS.map(s => <SelectItem key={s.id} value={String(s.id)}>{s.id}. {s.short} ({TICKETS.filter(t => t.section === s.id).length})</SelectItem>)}
+   329→   329→            </SelectContent></Select></div>
+   330→   330→          <div><label className="text-xs text-muted-foreground mb-1 block">Тип ответа</label>
+   331→   331→            <Select value={typeFilter} onValueChange={(v) => { setTypeFilter(v); setCurrentIndex(0) }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+   332→   332→              <SelectItem value="all">Все типы</SelectItem>
+   333→   333→              <SelectItem value="all-listed">Все перечисленные</SelectItem>
+   334→   334→              <SelectItem value="multi-correct">Верны несколько</SelectItem>
+   335→   335→              <SelectItem value="any-of-list">Любую из перечисленных</SelectItem>
+   336→   336→              <SelectItem value="single-fact">Одиночный факт</SelectItem>
+   337→   337→              <SelectItem value="none">Ничего из перечисленного</SelectItem>
+   338→   338→              <SelectItem value="calculation">Расчётная</SelectItem>
+   339→   339→            </SelectContent></Select></div>
+   340→   340→          <div><label className="text-xs text-muted-foreground mb-1 block">Поиск</label>
+   341→   341→            <div className="relative"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+   342→   342→            <Input value={search} onChange={(e) => { setSearch(e.target.value); setCurrentIndex(0) }} placeholder="Поиск..." className="pl-9" /></div></div>
+   343→   343→        </div>
+   344→   344→        <div className="flex items-center gap-2 flex-wrap">
+   345→   345→          <label className="flex items-center gap-2 text-sm cursor-pointer"><Checkbox checked={onlyDue} onCheckedChange={(v) => { setOnlyDue(v === true); setCurrentIndex(0) }} />Только на повторение (due)</label>
+   346→   346→          <Button
+   347→   347→            variant={flashcardMode ? 'default' : 'outline'}
+   348→   348→            size="sm"
+   349→   349→            onClick={handleToggleFlashcard}
+   350→   350→            className="h-7 gap-1.5 text-xs"
+   351→   351→          >
+   352→   352→            {flashcardMode ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+   353→   353→            {flashcardMode ? 'Карточки' : 'Тест'}
+   354→   354→          </Button>
+   355→   355→          <Badge variant="secondary" className="ml-auto">Найдено: {filteredTickets.length}</Badge>
+   356→   356→        </div>
+   357→   357→        <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground pt-1 border-t mt-2">
+   358→   358→          <Keyboard className="w-3.5 h-3.5" />
+   359→   359→          <span>Горячие клавиши:</span>
+   360→   360→          {flashcardMode ? (
+   361→   361→            <>
+   362→   362→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">Space</kbd>
+   363→   363→              <span>— показать ответ,</span>
+   364→   364→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">1</kbd>
+   365→   365→              <span>Знал</span>
+   366→   366→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">2</kbd>
+   367→   367→              <span>Не знал,</span>
+   368→   368→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">Enter</kbd>
+   369→   369→              <span>— далее,</span>
+   370→   370→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">←</kbd>
+   371→   371→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">→</kbd>
+   372→   372→              <span>— навигация</span>
+   373→   373→            </>
+   374→   374→          ) : (
+   375→   375→            <>
+   376→   376→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">1</kbd>
+   377→   377→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">2</kbd>
+   378→   378→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">3</kbd>
+   379→   379→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">4</kbd>
+   380→   380→              <span>— выбор ответа,</span>
+   381→   381→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">Enter</kbd>
+   382→   382→              <span>— далее,</span>
+   383→   383→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">←</kbd>
+   384→   384→              <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">→</kbd>
+   385→   385→              <span>— навигация</span>
+   386→   386→            </>
+   387→   387→          )}
+   388→   388→        </div>
+   389→   389→      </CardContent></Card>
+   390→   390→
+   391→   391→      {currentTicket ? (() => {
+   392→   392→        const currentSection = SECTIONS.find(s => s.id === currentTicket.section)
+   393→   393→        const progressRatio = filteredTickets.length > 0 ? ((currentIndex + 1) / filteredTickets.length) * 100 : 0
+   394→   394→        return (
+   395→   395→        <Card className="border-2 overflow-hidden">
+   396→   396→          {/* Mini progress bar at the very top */}
+   397→   397→          <div className="w-full bg-muted/50">
+   398→   398→            <div className="question-progress-bar" style={{ width: `${progressRatio}%` }} />
+   399→   399→          </div>
+   400→   400→          <CardHeader className="pb-3">
+   401→   401→            <div className="flex items-center justify-between gap-2 flex-wrap">
+   402→   402→              <div className="flex items-center gap-2">
+   403→   403→                <Badge className={currentSection?.color}>Раздел {currentTicket.section}</Badge>
+   404→   404→                <span className="text-xs text-muted-foreground font-medium">{currentSection?.short}</span>
+   405→   405→                <Badge variant="outline">Вопрос {currentTicket.number}{showResult ? ` · ${answerElapsedSeconds}с` : ''}</Badge>
+   406→   406→              </div>
+   407→   407→              <div className="flex items-center gap-2">
+   408→   408→                <span className="text-xs text-muted-foreground">{currentIndex + 1} / {filteredTickets.length}</span>
+   409→   409→                <Button variant="ghost" size="sm" onClick={handleToggleFavorite} className={`h-8 w-8 p-0 ${isCurrentFavorite ? 'text-amber-500' : 'text-muted-foreground'}`}>
+   410→   410→                  <Star className={`w-5 h-5 ${isCurrentFavorite ? 'fill-amber-500' : ''}`} />
+   411→   411→                </Button>
+   412→   412→              </div>
+   413→   413→            </div>
+   414→   414→          </CardHeader>
+   415→   415→          <CardContent className="space-y-4">
+   416→   416→            <div><div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div><div className="text-lg leading-relaxed">{currentTicket.question}</div></div>
+   417→   417→            <Separator />
+   418→   418→
+   419→   419→            {flashcardMode ? (
+   420→   420→              /* ===== Flashcard Mode ===== */
+   421→   421→              <div className="space-y-3">
+   422→   422→                {!flashcardRevealed ? (
+   423→   423→                  <div className="flex flex-col items-center gap-4 py-6">
+   424→   424→                    <p className="text-sm text-muted-foreground">Подумайте над ответом, затем нажмите кнопку</p>
+   425→   425→                    <Button size="lg" onClick={handleRevealFlashcard} className="gap-2 px-8 bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600 text-white border-0 shadow-md shadow-violet-500/20">
+   426→   426→                      <Eye className="w-5 h-5" />
+   427→   427→                      Показать ответ
+   428→   428→                    </Button>
+   429→   429→                  </div>
+   430→   430→                ) : (
+   431→   431→                  <div className="flashcard-reveal">
+   432→   432→                    <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Правильный ответ:</div>
+   433→   433→                    <div className="border-2 border-l-4 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 rounded-lg p-4 flex items-start gap-3 flashcard-border-pulse">
+   434→   434→                      <span className="flex-shrink-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm font-bold">
+   435→   435→                        <CheckCircle2 className="w-4 h-4" />
+   436→   436→                      </span>
+   437→   437→                      <span className="text-sm leading-relaxed flex-1 pt-0.5">{currentTicket.answer}</span>
+   438→   438→                    </div>
+   439→   439→                    {!showResult && (
+   440→   440→                      <div className="flex gap-3 justify-center pt-3">
+   441→   441→                        <Button
+   442→   442→                          size="lg"
+   443→   443→                          variant="outline"
+   444→   444→                          className="gap-2 px-8 border-emerald-500 text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/30"
+   445→   445→                          onClick={() => handleFlashcardAnswer(true)}
+   446→   446→                        >
+   447→   447→                          <CheckCircle2 className="w-5 h-5" />
+   448→   448→                          Знал
+   449→   449→                          <Badge variant="secondary" className="text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 ml-1">+8 XP</Badge>
+   450→   450→                        </Button>
+   451→   451→                        <Button
+   452→   452→                          size="lg"
+   453→   453→                          variant="outline"
+   454→   454→                          className="gap-2 px-8 border-red-400 text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/30"
+   455→   455→                          onClick={() => handleFlashcardAnswer(false)}
+   456→   456→                        >
+   457→   457→                          <XCircle className="w-5 h-5" />
+   458→   458→                          Не знал
+   459→   459→                          <Badge variant="secondary" className="text-[10px] bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 ml-1">+0 XP</Badge>
+   460→   460→                        </Button>
+   461→   461→                      </div>
+   462→   462→                    )}
+   463→   463→                  </div>
+   464→   464→                )}
+   465→   465→              </div>
+   466→   466→            ) : (
+   467→   467→              /* ===== Normal Multiple-Choice Mode ===== */
+   468→   468→              <div className="space-y-2">
+   469→   469→                <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Выберите правильный ответ:</div>
+   470→   470→                {currentOptions.map((option, idx) => {
+   471→   471→                  const isSelected = selectedAnswer === idx
+   472→   472→                  const showCorrect = showResult && option.isCorrect
+   473→   473→                  const showWrong = showResult && isSelected && !option.isCorrect
+   474→   474→                  const letter = String.fromCharCode(65 + idx)
+   475→   475→                  // Per-letter color classes for badge (not answered state)
+   476→   476→                  const letterBadgeColors: Record<number, string> = {
+   477→   477→                    0: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300',
+   478→   478→                    1: 'bg-sky-100 text-sky-700 dark:bg-sky-950/30 dark:text-sky-300',
+   479→   479→                    2: 'bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300',
+   480→   480→                    3: 'bg-violet-100 text-violet-700 dark:bg-violet-950/30 dark:text-violet-300',
+   481→   481→                  }
+   482→   482→                  // Per-letter option background (not answered, not hovered)
+   483→   483→                  const letterBgColors: Record<number, string> = {
+   484→   484→                    0: 'bg-emerald-50 dark:bg-emerald-950/10',
+   485→   485→                    1: 'bg-sky-50 dark:bg-sky-950/10',
+   486→   486→                    2: 'bg-amber-50 dark:bg-amber-950/10',
+   487→   487→                    3: 'bg-violet-50 dark:bg-violet-950/10',
+   488→   488→                  }
+   489→   489→                  const borderAccentClass = `answer-option-${letter.toLowerCase()}`
+   490→   490→                  let cls = 'border-2 text-left answer-option-hover '
+   491→   491→                  if (!showResult) cls += `${borderAccentClass} ${letterBgColors[idx] ?? ''} hover:border-primary hover:bg-primary/5 `
+   492→   492→                  else if (showCorrect) cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 '
+   493→   493→                  else if (showWrong) cls += `border-red-500 bg-red-50 dark:bg-red-950/30 ${borderAccentClass} `
+   494→   494→                  else cls += `border-border opacity-60 ${borderAccentClass} `
+   495→   495→                  return (
+   496→   496→                    <button key={idx} onClick={() => handleAnswer(idx)} disabled={showResult} className={`w-full p-3 rounded-lg ${cls} flex items-start gap-3`}>
+   497→   497→                      <span className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${showCorrect ? 'bg-emerald-500 text-white' : showWrong ? 'bg-red-500 text-white' : (letterBadgeColors[idx] ?? 'bg-muted text-muted-foreground')}`}>
+   498→   498→                        {showCorrect ? <CheckCircle2 className="w-4 h-4" /> : showWrong ? <XCircle className="w-4 h-4" /> : letter}
+   499→   499→                      </span>
+   500→   500→                      <span className="text-sm leading-relaxed flex-1 pt-1">{option.text}</span>
+   501→   501→                    </button>
+   502→   502→                  )
+   503→   503→                })}
+   504→   504→              </div>
+   505→   505→            )}
+   506→   506→
+   507→   507→            {showResult && (
+   508→   508→              <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+   509→   509→                <Separator />
+   510→   510→                <div className={`p-3 rounded-lg border-2 ${lastWasCorrect ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30' : 'border-red-300 bg-red-50 dark:bg-red-950/30'}`}>
+   511→   511→                  <div className={`text-sm font-medium ${lastWasCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>{lastWasCorrect ? '✅ Верно!' : '❌ Неправильно!'}</div>
+   512→   512→                  <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5">
+   513→   513→                    <Clock className="w-3 h-3" />{answerElapsedSeconds}с
+   514→   514→                    <span className="mx-1">·</span>
+   515→   515→                    {lastWasCorrect ? `+${xpForRating(4)} XP · Следующий показ через ${progress.cards[currentTicket.id]?.interval || 1} дн.` : `+${xpForRating(0)} XP · Вопрос будет показан снова через 10 минут`}
+   516→   516→                  </div>
+   517→   517→                </div>
+   518→   518→                {currentTicket.logic && <div><div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed">{currentTicket.logic}</div></div>}
+   519→   519→                {currentTicket.mnemonic && <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg"><div className="text-xs text-amber-700 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><SparklesIcon className="w-3 h-3" />Мнемоника</div><div className="text-sm text-amber-900 dark:text-amber-100">{currentTicket.mnemonic}</div></div>}
+   520→   520→              </div>
+   521→   521→            )}
+   522→   522→          </CardContent>
+   523→   523→          <CardFooter className="flex justify-between items-center w-full pt-3 border-t">
+   524→   524→            <Button variant="outline" size="sm" onClick={goToPrev} disabled={currentIndex === 0}><ChevronLeft className="w-4 h-4 mr-1" />Назад</Button>
+   525→   525→            <div className="text-xs text-muted-foreground">{showResult ? (autoNext && lastWasCorrect ? 'Авто-переход...' : 'Нажми "Далее"') : flashcardMode ? (flashcardRevealed ? 'Знал или Не знал?' : 'Нажми "Показать ответ"') : 'Выбери вариант ответа'}</div>
+   526→   526→            <Button variant={showResult ? 'default' : 'outline'} size="sm" onClick={goToNext} disabled={!showResult}>Далее <ChevronRight className="w-4 h-4 ml-1" /></Button>
+   527→   527→          </CardFooter>
+   528→   528→        </Card>
+   529→   529→      )
+   530→   530→      })() : <Card><CardContent className="py-12 text-center text-muted-foreground">Нет билетов по выбранным фильтрам</CardContent></Card>}
+   531→   531→
+   532→   532→      <div className="flex justify-end"><Button variant="ghost" size="sm" onClick={handleReset} className="text-muted-foreground"><RotateCcw className="w-3 h-3 mr-1" />Сбросить прогресс</Button></div>
+   533→   533→      {dialogElement}
+   534→   534→    </div>
+   535→   535→  )
+   536→   536→}
+   537→   537→

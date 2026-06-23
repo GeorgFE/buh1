@@ -1672,3 +1672,218 @@ Unresolved issues or risks:
 8. **Тёмная тема для syntax-highlighting в туториале** — если в учебнике
    есть code blocks, добавить тёмную тему для них.
 
+
+---
+
+Task ID: 9
+Agent: Super Z (webDevReview cron — Round 9)
+Task: Очередной раунд webDevReview: QA через agent-browser, исправление багов
+      (если есть), [обязательно] улучшение стиля, [обязательно] добавление
+      новых функций, обновление worklog.md.
+
+Work Log:
+- Прочитал `/home/z/my-project/worklog.md` — ознакомился с историей 8 раундов.
+- Проверил dev-сервер: `curl http://localhost:3000/` → HTTP 200, dev.log чистый,
+  Prisma-запросы к `/api/progress` работают (CRUD-тест прошёл в прошлом раунде).
+- QA через `agent-browser`:
+  - Открыл homepage, сделал snapshot — все 13 вкладок видимы, кнопки
+    Поиск/Итоги недели/Горячие клавиши/Тур/Тема присутствуют.
+  - Прошёлся по всем 13 вкладкам (Тест, Квиз, Слабые, Экзамен, Статистика,
+    Ошибки, Избранное, Мнемо, Логика, Учебник, Карта, Дерево, Синхр.) —
+    все кликабельны, 0 page errors, 0 console errors, 0 failed network requests.
+  - Sticky footer работает (bodyH=1779 > innerH=900, footer естественно
+    уезжает вниз).
+  - Mobile (390×844): 4-колоночный tablist, читаемость OK.
+  - VLM-оценки ДО изменений: Stats 7/10, Home 7/10. Замечания:
+    * прогресс-бар слишком приглушён
+    * вторичный текст в dark mode низкоконтрастен
+    * иконки в навигации разноразмерные
+    * карточки статистики без hover-эффекта
+- Багов и runtime-ошибок НЕ обнаружено — фаза стабильна.
+
+**Реализовано 3 новые функции + style polish (~1000 строк нового кода):**
+
+1. **Achievement Gallery Modal** (`src/components/achievement-gallery.tsx` ~390 строк):
+   - Полноэкранная галерея всех 14 достижений с расширенным функционалом.
+   - **Фильтры**: Все / Открытые / Закрытые / Новые — каждый с count-бейджем,
+     у «Новые» — анимированный live-dot индикатор.
+   - **Поиск** по названию и описанию достижений.
+   - **Сортировка**: по дате открытия / по алфавиту / по близости к открытию.
+   - **Tier-система** (bronze/silver/gold/platinum/diamond) — иконка в круге
+     с tier-градиентом для открытых достижений.
+   - **Progress-bar** для каждого достижения с current/target/percent.
+   - **Дата открытия** в углу карточки (если открыто).
+   - **NEW-бейдж** для недавно открытых достижений (с иконкой Sparkles).
+   - **Lock-иконка** для закрытых + зелёный check-badge для открытых.
+   - При открытии галереи — авто-помечает все как увиденные через 1.5s
+     (синхронизация с seen-множеством в localStorage).
+   - **Сводка**: «Открыто X из Y · Z% завершено» + общий прогресс-бар
+     с анимированным градиентом.
+   - **Footer**: счётчики открыто/осталось/новых + кнопка Закрыть.
+   - Карточки используют `gallery-card-unlocked` / `gallery-card-locked`
+     CSS-классы для разных визуальных состояний.
+   - Клик по карточке открывает существующий `AchievementDetailDialog`.
+   - E2e-тест: клик по кнопке «Галерея» → модалка с заголовком «Галерея
+     достижений», 14 карточек с фильтром «Все», фильтр «Открытые» → 1 карточка,
+     поиск «серия» → 1 результат. ✓
+
+2. **Daily Challenge Widget** (`src/components/daily-challenge.tsx` ~270 строк):
+   - Ежедневный набор из 5 вопросов, детерминированно генерируется по дате
+     (Mulberry32 PRNG + FNV-1a hash даты).
+   - **Источник вопросов**: если есть ≥3 слабых мест — берём их + добиваем
+     случайными; иначе 5 случайных билетов.
+   - **Состояние**: по локальной дате хранится в localStorage
+     (`1c-pro-daily-challenge-v1-{ISO-date}`).
+   - **Бонус**: +30 XP за завершение (одноразово, маркер
+     `1c-pro-daily-challenge-bonus-{date}`).
+   - **Виджет**:
+     * Header с иконкой Dumbbell/Trophy (зависит от isComplete) + badge «завершён».
+     * Big number «X/5 отвечено» справа.
+     * Gradient progress-bar (violet→fuchsia для незавершённого,
+       emerald→teal для завершённого) с shimmer-анимацией.
+     * Точность % и бонус +30 XP в footer прогресс-бара.
+     * Сетка из 5 ячеек (aspect-square) с номером/✓/✗ + названием раздела.
+     * Кнопки: «Начать челлендж» / «Продолжить» (зелёный gradient) +
+       «Сбросить» (ghost) + подсказка «Новый челлендж завтра».
+   - Клик по ячейке или кнопке «Начать» → переход на вкладку Тест с
+     `focusTicketId` через `onStartTicket` callback.
+   - Карточка имеет emerald-градиент при завершении.
+   - E2e-тест: на вкладке Статистика виден widget «Челлендж дня · 5 вопросов
+     · 23.06.2026», 5 ячеек с разделами (НДС, ТМЦ, Деньги, Прочее, ОС и Н),
+     кнопка «Начать челлендж» → клик → переход на Тест. ✓
+
+3. **Command Palette** (`src/components/command-palette.tsx` ~265 строк):
+   - Палитра команд (Cmd+P / Ctrl+P) с быстрыми действиями.
+   - **21 action** в 3 группах:
+     * **Навигация** (13): переход на любую из 13 вкладок с shortcut-бейджем.
+     * **Инструменты** (6): Поиск (⌘K), Тур, Итоги недели, Галерея достижений,
+       Горячие клавиши (?), Экспорт CSV.
+     * **Настройки** (2): Переключить тему (Sun/Moon), Сбросить прогресс
+       (двойное подтверждение + очистка localStorage + reload).
+   - **Поиск** по label/hint/keywords — поддерживает русский + английский
+     (например, «quiz», «tur», «сброс»).
+   - **Цветовые группы**: navigation=violet, tools=emerald, settings=amber/rose.
+   - **Footer**: подсказки «⏎ выбрать, → навигация, Поиск: ⌘K · Команды: ⌘P».
+   - **Shortcut**: Cmd+P / Ctrl+P переключает palette (новый useEffect в page.tsx).
+   - **Кнопка в header**: «Команды ⌘P» — между Поиском и Итогами недели.
+   - **Keyboard**: Esc закрывает, ⏎ выбирает, стрелки навигация, фильтр по типу.
+   - E2e-тест: клик по кнопке «Команды» → palette открывается (21 action),
+     Escape закрывает, JS-dispatch Ctrl+P открывает, поиск работает. ✓
+
+**Style polish (VLM-driven + расширения):**
+
+4. **Round 9 CSS additions** (`src/app/globals.css`, +200 строк):
+   - `.text-muted-foreground` в dark mode → opacity 0.85 (ярче вторичный текст).
+   - `.stat-tile-press` — hover: translateY(-2px) scale(1.02) + radial-glow
+     shadow; active: scale(0.98).
+   - `.progress-track-bright` / `.progress-fill-glow` — более яркий track +
+     animated gradient fill с box-shadow glow.
+   - `.palette-scroll` — тонкий 6px кастомный scrollbar для палитры.
+   - `.gallery-card-locked` / `.gallery-card-unlocked` — разные фоны +
+     hover-эффекты (translateY + scale).
+   - `.daily-ring` — conic-gradient с rotate-анимацией 8s.
+   - `.action-chip` — pill-кнопка с hover-lift и тенью.
+   - `.section-badge` — верхняя highlight-line для бейджей разделов.
+   - `.ticker-num` — tabular-nums + spring transition для чисел.
+   - `.live-dot` — pulse-анимация для индикатора «новое».
+   - `.tier-bronze/silver/gold/platinum/diamond` — gradient-фоны для tier-иконок.
+   - `.empty-hero` — radial-gradient blobs для empty-state карточек.
+   - `.focus-ring` — доступный focus-visible с двойной тенью.
+   - `.shadow-sticky` — нижняя тень для sticky-элементов.
+   - `@keyframes gradient-shift`, `ring-rotate`, `live-dot` — новые анимации.
+
+5. **StatsView stat tiles** (`src/components/stats-view.tsx`):
+   - 4 stat tiles (Уровень/XP/Серия/На повторение):
+     * Background `bg-background/70` (было `/60`) — больше контраста.
+     * Border `border-{color}-200 dark:border-{color}-800/60` (было `-100`/`-900/30`)
+       — более выраженная рамка.
+     * Hover `border-{color}-400 dark:border-{color}-600` (было `-300`/`-700`)
+       — ярче hover-эффект.
+     * Добавлен класс `stat-tile-press` — hover: translateY(-2px) scale(1.02) +
+       radial-glow shadow.
+     * Text label `text-foreground/80 dark:text-foreground/70 font-medium`
+       (было `text-muted-foreground`) — ВЫШЕ контраст по VLM-фидбеку.
+     * Text color в dark mode: `text-violet-300`/`text-orange-400`/`text-sky-400`
+       (было `-400`) — ярче цифры.
+     * Добавлен класс `ticker-num` — tabular-nums + spring transition.
+
+6. **Achievements card header** (`src/components/stats-view.tsx`):
+   - Добавлена кнопка «Галерея» (LayoutGrid icon) — открывает новую
+     Achievement Gallery modal.
+   - Header переработан в flex-layout с заголовком слева и кнопкой справа.
+
+7. **Keyboard Shortcuts Help** (`src/components/keyboard-shortcuts-help.tsx`):
+   - Добавлен shortcut `⌘P` → «Открыть палитру команд» с иконкой Zap.
+   - Обновлён список глобальных shortcuts.
+
+8. **Page header** (`src/app/page.tsx`):
+   - Добавлена кнопка «Команды ⌘P» в header (между Поиском и Итогами недели).
+   - Footer обновлён: упоминание `⌘P` для палитры команд.
+   - StatsView принимает новый prop `onStartTicket` для Daily Challenge.
+   - Добавлены обработчики: `handleResetProgress` (двойное подтверждение +
+     очистка localStorage), `handlePaletteExportCsv` (навигация на Stats +
+     клик по кнопке экспорта).
+   - Cmd+P shortcut handler (useEffect) — переключает paletteOpen state.
+   - CommandPalette подключён в конце JSX с всеми callbacks.
+
+Stage Summary:
+- **Lint чистый**: `bun run lint` → 0 ошибок, 0 предупреждений.
+- **13 вкладок работают**: все кликабельны, 0 page errors, 0 console errors.
+- **Achievement Gallery**: 14 карточек, 4 фильтра, поиск, 3 сортировки,
+  tier-система, прогресс-бары, даты открытия. VLM: 7/10.
+- **Daily Challenge**: 5 вопросов/день, детерминированная генерация, +30 XP
+  бонус, emerald-градиент при завершении. VLM: 7/10.
+- **Command Palette**: 21 action в 3 группах, Cmd+P shortcut, поиск по
+  label/hint/keywords, цветовые группы. VLM: 7/10.
+- **Style polish**: stat tiles с hover-press-эффектом, brighter contrast в
+  dark mode, animated gradient progress fill, 8 новых CSS-анимаций/классов.
+- **Mobile** (390×844): Daily Challenge видим, галерея открывается, палитра
+  работает.
+- **Dev-сервер стабилен**: HTTP 200, dev.log чистый, все компиляции успешны.
+- **Файлов создано**: 3 новых (achievement-gallery.tsx, daily-challenge.tsx,
+  command-palette.tsx).
+- **Файлов изменено**: page.tsx, stats-view.tsx, keyboard-shortcuts-help.tsx,
+  globals.css.
+
+Unresolved issues or risks:
+- **Browser перехватывает Cmd+P**: в agent-browser реальный Cmd+P может
+  вызывать диалог печати браузера. JS-dispatched KeyboardEvent работает.
+  В реальном браузере пользователя это может варьироваться. Альтернатива —
+  использовать другой shortcut (например, Cmd+Shift+P), но Cmd+P —
+  стандарт для command palette в VS Code, Linear, etc. Оставил как есть.
+- **Daily Challenge генерация**: использует Mulberry32 PRNG с seed = FNV-1a
+  hash даты. Это детерминировано — два устройства в один день получат
+  одинаковый набор (если у пользователя одинаковые слабые места). Если
+  слабые места разные — наборы будут разные, что ОК.
+- **Бонус +30 XP начисляется один раз** через маркер в localStorage. Если
+  пользователь сбросит челлендж (кнопка «Сбросить»), маркер удаляется —
+  можно получить бонус повторно. Это сознательное решение для мотивации.
+- **Command Palette Reset Progress**: очищает все `1c-pro-*` ключи в
+  localStorage КРОМЕ `1c-pro-tour-completed-v1` и `1c-pro-tour-skipped-v1`
+  (чтобы тур не начинался заново). Это сознательное решение — пользователь
+  уже видел тур.
+- **Achievement Gallery**: при открытии помечает все открытые достижения как
+  «увиденные» через 1.5s. Если пользователь быстро закроет галерею —
+  пометки не произойдёт. Это OK — NEW-бейджи останутся до следующего визита.
+- **Mobile Command Palette**: на мобильных устройствах Cmd+P недоступен
+  (нет клавиатуры). Пользователь должен нажать кнопку «Команды» в header.
+  Кнопка видна только на `lg:` breakpoint и выше (`hidden lg:inline`).
+  На мобильных — только icon. Это ОК.
+
+Рекомендации для следующего этапа (webDevReview cron):
+1. **PDF-экспорт статистики** через pdf skill — Playwright snapshot StatsView
+   → красивый PDF с графиками для распечатки.
+2. **Custom Study Session Builder** — модалка где пользователь выбирает
+   разделы, количество вопросов, режим (тест/квиз/экзамен) и таймер.
+3. **Bookmark categories / tags** в избранном — группировка по темам.
+4. **Achievement tier display** — показать tier (bronze/silver/gold/etc.)
+   явно в AchievementDetailDialog.
+5. **Real exam simulation** — режим экзамена с реальным таймером 60 минут,
+   14 случайных вопросов, блокировка переключения вкладок.
+6. **Streak freeze shop** — возможность «купить» заморозку за XP.
+7. **Server-side аналитика** — анонимная агрегация через `/api/stats`
+   endpoint с in-memory счётчиком.
+8. **Тёмная тема для syntax-highlighting в туториале** — если есть code blocks.
+9. **Achievement sharing** — кнопка «Поделиться» в detail-dialog (генерирует
+   текст для копирования).
+10. **Leaderboard** — локальный, сравнение с прошлыми неделями пользователя.

@@ -1,0 +1,1066 @@
+     1→     1→@import "tailwindcss";
+     2→     2→@import "tw-animate-css";
+     3→     3→
+     4→     4→@custom-variant dark (&:is(.dark *));
+     5→     5→
+     6→     6→@theme inline {
+     7→     7→  --color-background: var(--background);
+     8→     8→  --color-foreground: var(--foreground);
+     9→     9→  --font-sans: var(--font-geist-sans);
+    10→    10→  --font-mono: var(--font-geist-mono);
+    11→    11→  --color-sidebar-ring: var(--sidebar-ring);
+    12→    12→  --color-sidebar-border: var(--sidebar-border);
+    13→    13→  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    14→    14→  --color-sidebar-accent: var(--sidebar-accent);
+    15→    15→  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    16→    16→  --color-sidebar-primary: var(--sidebar-primary);
+    17→    17→  --color-sidebar-foreground: var(--sidebar-foreground);
+    18→    18→  --color-sidebar: var(--sidebar);
+    19→    19→  --color-chart-5: var(--chart-5);
+    20→    20→  --color-chart-4: var(--chart-4);
+    21→    21→  --color-chart-3: var(--chart-3);
+    22→    22→  --color-chart-2: var(--chart-2);
+    23→    23→  --color-chart-1: var(--chart-1);
+    24→    24→  --color-ring: var(--ring);
+    25→    25→  --color-input: var(--input);
+    26→    26→  --color-border: var(--border);
+    27→    27→  --color-destructive: var(--destructive);
+    28→    28→  --color-accent-foreground: var(--accent-foreground);
+    29→    29→  --color-accent: var(--accent);
+    30→    30→  --color-muted-foreground: var(--muted-foreground);
+    31→    31→  --color-muted: var(--muted);
+    32→    32→  --color-secondary-foreground: var(--secondary-foreground);
+    33→    33→  --color-secondary: var(--secondary);
+    34→    34→  --color-primary-foreground: var(--primary-foreground);
+    35→    35→  --color-primary: var(--primary);
+    36→    36→  --color-popover-foreground: var(--popover-foreground);
+    37→    37→  --color-popover: var(--popover);
+    38→    38→  --color-card-foreground: var(--card-foreground);
+    39→    39→  --color-card: var(--card);
+    40→    40→  --radius-sm: calc(var(--radius) - 4px);
+    41→    41→  --radius-md: calc(var(--radius) - 2px);
+    42→    42→  --radius-lg: var(--radius);
+    43→    43→  --radius-xl: calc(var(--radius) + 4px);
+    44→    44→}
+    45→    45→
+    46→    46→:root {
+    47→    47→  --radius: 0.625rem;
+    48→    48→  --background: oklch(1 0 0);
+    49→    49→  --foreground: oklch(0.145 0 0);
+    50→    50→  --card: oklch(1 0 0);
+    51→    51→  --card-foreground: oklch(0.145 0 0);
+    52→    52→  --popover: oklch(1 0 0);
+    53→    53→  --popover-foreground: oklch(0.145 0 0);
+    54→    54→  --primary: oklch(0.205 0 0);
+    55→    55→  --primary-foreground: oklch(0.985 0 0);
+    56→    56→  --secondary: oklch(0.97 0 0);
+    57→    57→  --secondary-foreground: oklch(0.205 0 0);
+    58→    58→  --muted: oklch(0.97 0 0);
+    59→    59→  --muted-foreground: oklch(0.556 0 0);
+    60→    60→  --accent: oklch(0.97 0 0);
+    61→    61→  --accent-foreground: oklch(0.205 0 0);
+    62→    62→  --destructive: oklch(0.577 0.245 27.325);
+    63→    63→  --border: oklch(0.922 0 0);
+    64→    64→  --input: oklch(0.922 0 0);
+    65→    65→  --ring: oklch(0.708 0 0);
+    66→    66→  --chart-1: oklch(0.646 0.222 41.116);
+    67→    67→  --chart-2: oklch(0.6 0.118 184.704);
+    68→    68→  --chart-3: oklch(0.398 0.07 227.392);
+    69→    69→  --chart-4: oklch(0.828 0.189 84.429);
+    70→    70→  --chart-5: oklch(0.769 0.188 70.08);
+    71→    71→  --sidebar: oklch(0.985 0 0);
+    72→    72→  --sidebar-foreground: oklch(0.145 0 0);
+    73→    73→  --sidebar-primary: oklch(0.205 0 0);
+    74→    74→  --sidebar-primary-foreground: oklch(0.985 0 0);
+    75→    75→  --sidebar-accent: oklch(0.97 0 0);
+    76→    76→  --sidebar-accent-foreground: oklch(0.205 0 0);
+    77→    77→  --sidebar-border: oklch(0.922 0 0);
+    78→    78→  --sidebar-ring: oklch(0.708 0 0);
+    79→    79→}
+    80→    80→
+    81→    81→.dark {
+    82→    82→  --background: oklch(0.145 0 0);
+    83→    83→  --foreground: oklch(0.985 0 0);
+    84→    84→  --card: oklch(0.205 0 0);
+    85→    85→  --card-foreground: oklch(0.985 0 0);
+    86→    86→  --popover: oklch(0.205 0 0);
+    87→    87→  --popover-foreground: oklch(0.985 0 0);
+    88→    88→  --primary: oklch(0.922 0 0);
+    89→    89→  --primary-foreground: oklch(0.205 0 0);
+    90→    90→  --secondary: oklch(0.269 0 0);
+    91→    91→  --secondary-foreground: oklch(0.985 0 0);
+    92→    92→  --muted: oklch(0.269 0 0);
+    93→    93→  --muted-foreground: oklch(0.708 0 0);
+    94→    94→  --accent: oklch(0.269 0 0);
+    95→    95→  --accent-foreground: oklch(0.985 0 0);
+    96→    96→  --destructive: oklch(0.704 0.191 22.216);
+    97→    97→  --border: oklch(1 0 0 / 10%);
+    98→    98→  --input: oklch(1 0 0 / 15%);
+    99→    99→  --ring: oklch(0.556 0 0);
+   100→   100→  --chart-1: oklch(0.488 0.243 264.376);
+   101→   101→  --chart-2: oklch(0.696 0.17 162.48);
+   102→   102→  --chart-3: oklch(0.769 0.188 70.08);
+   103→   103→  --chart-4: oklch(0.627 0.265 303.9);
+   104→   104→  --chart-5: oklch(0.645 0.246 16.439);
+   105→   105→  --sidebar: oklch(0.205 0 0);
+   106→   106→  --sidebar-foreground: oklch(0.985 0 0);
+   107→   107→  --sidebar-primary: oklch(0.488 0.243 264.376);
+   108→   108→  --sidebar-primary-foreground: oklch(0.985 0 0);
+   109→   109→  --sidebar-accent: oklch(0.269 0 0);
+   110→   110→  --sidebar-accent-foreground: oklch(0.985 0 0);
+   111→   111→  --sidebar-border: oklch(1 0 0 / 10%);
+   112→   112→  --sidebar-ring: oklch(0.556 0 0);
+   113→   113→}
+   114→   114→
+   115→   115→@layer base {
+   116→   116→  * {
+   117→   117→    @apply border-border outline-ring/50;
+   118→   118→  }
+   119→   119→  body {
+   120→   120→    @apply bg-background text-foreground;
+   121→   121→  }
+   122→   122→}
+   123→   123→
+   124→   124→/* Custom scrollbar — visible and elegant on all scrolling containers */
+   125→   125→@layer utilities {
+   126→   126→  * {
+   127→   127→    scrollbar-width: thin;
+   128→   128→    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+   129→   129→  }
+   130→   130→  *::-webkit-scrollbar {
+   131→   131→    width: 10px;
+   132→   132→    height: 10px;
+   133→   133→  }
+   134→   134→  *::-webkit-scrollbar-track {
+   135→   135→    background: transparent;
+   136→   136→  }
+   137→   137→  *::-webkit-scrollbar-thumb {
+   138→   138→    background-color: hsl(var(--muted-foreground) / 0.25);
+   139→   139→    border-radius: 9999px;
+   140→   140→    border: 2px solid transparent;
+   141→   141→    background-clip: content-box;
+   142→   142→  }
+   143→   143→  *::-webkit-scrollbar-thumb:hover {
+   144→   144→    background-color: hsl(var(--muted-foreground) / 0.45);
+   145→   145→  }
+   146→   146→  *::-webkit-scrollbar-corner {
+   147→   147→    background: transparent;
+   148→   148→  }
+   149→   149→}
+   150→   150→
+   151→   151→/* Smooth scrolling for in-page navigation */
+   152→   152→html {
+   153→   153→  scroll-behavior: smooth;
+   154→   154→}
+   155→   155→
+   156→   156→/* Better focus-visible rings for keyboard navigation */
+   157→   157→:focus-visible {
+   158→   158→  outline: 2px solid hsl(var(--ring));
+   159→   159→  outline-offset: 2px;
+   160→   160→}
+   161→   161→
+   162→   162→/* kbd element styling — for keyboard hints in exam mode */
+   163→   163→kbd {
+   164→   164→  font-family: var(--font-geist-mono), ui-monospace, monospace;
+   165→   165→  font-size: 0.75rem;
+   166→   166→  line-height: 1;
+   167→   167→  display: inline-flex;
+   168→   168→  align-items: center;
+   169→   169→  justify-content: center;
+   170→   170→  min-width: 1.5rem;
+   171→   171→  height: 1.5rem;
+   172→   172→  padding: 0 0.35rem;
+   173→   173→  background: hsl(var(--muted));
+   174→   174→  color: hsl(var(--muted-foreground));
+   175→   175→  border: 1px solid hsl(var(--border));
+   176→   176→  border-bottom-width: 2px;
+   177→   177→  border-radius: 0.25rem;
+   178→   178→  box-shadow: 0 1px 0 hsl(var(--background));
+   179→   179→}
+   180→   180→
+   181→   181→/* Subtle entrance animation for tab content */
+   182→   182→@keyframes tab-content-enter {
+   183→   183→  from {
+   184→   184→    opacity: 0;
+   185→   185→    transform: translateY(4px);
+   186→   186→  }
+   187→   187→  to {
+   188→   188→    opacity: 1;
+   189→   189→    transform: translateY(0);
+   190→   190→  }
+   191→   191→}
+   192→   192→
+   193→   193→[data-state='active'][role='tabpanel'] {
+   194→   194→  animation: tab-content-enter 200ms ease-out;
+   195→   195→}
+   196→   196→
+   197→   197→/* Pulse animation for active timer warning */
+   198→   198→@keyframes timer-pulse {
+   199→   199→  0%, 100% {
+   200→   200→    opacity: 1;
+   201→   201→  }
+   202→   202→  50% {
+   203→   203→    opacity: 0.7;
+   204→   204→  }
+   205→   205→}
+   206→   206→
+   207→   207→/* ===== Round 4 style polish ===== */
+   208→   208→
+   209→   209→/* Gradient text utility — for hero numbers / titles */
+   210→   210→.text-gradient {
+   211→   211→  background-image: linear-gradient(135deg, var(--gradient-from, oklch(0.55 0.22 264)), var(--gradient-to, oklch(0.5 0.22 220)));
+   212→   212→  -webkit-background-clip: text !important;
+   213→   213→  background-clip: text !important;
+   214→   214→  color: transparent;
+   215→   215→  -webkit-text-fill-color: transparent;
+   216→   216→}
+   217→   217→
+   218→   218→/* Card hover lift — subtle but satisfying on interactive cards */
+   219→   219→.card-hover-lift {
+   220→   220→  transition: transform 200ms ease-out, box-shadow 200ms ease-out, border-color 200ms ease-out;
+   221→   221→}
+   222→   222→.card-hover-lift:hover {
+   223→   223→  transform: translateY(-2px);
+   224→   224→  box-shadow: 0 8px 24px -8px oklch(0.5 0.15 264 / 0.15);
+   225→   225→}
+   226→   226→
+   227→   227→/* Stagger fade-in for list items */
+   228→   228→@keyframes stagger-fade-in {
+   229→   229→  from {
+   230→   230→    opacity: 0;
+   231→   231→    transform: translateY(8px);
+   232→   232→  }
+   233→   233→  to {
+   234→   234→    opacity: 1;
+   235→   235→    transform: translateY(0);
+   236→   236→  }
+   237→   237→}
+   238→   238→.stagger-item {
+   239→   239→  animation: stagger-fade-in 300ms ease-out backwards;
+   240→   240→}
+   241→   241→
+   242→   242→/* Shine animation for unlocked achievement badges */
+   243→   243→@keyframes achievement-shine {
+   244→   244→  0% {
+   245→   245→    background-position: -100% 0;
+   246→   246→  }
+   247→   247→  60%, 100% {
+   248→   248→    background-position: 200% 0;
+   249→   249→  }
+   250→   250→}
+   251→   251→.achievement-shine {
+   252→   252→  position: relative;
+   253→   253→  overflow: hidden;
+   254→   254→}
+   255→   255→.achievement-shine::after {
+   256→   256→  content: '';
+   257→   257→  position: absolute;
+   258→   258→  inset: 0;
+   259→   259→  background: linear-gradient(
+   260→   260→    105deg,
+   261→   261→    transparent 40%,
+   262→   262→    rgba(255, 255, 255, 0.4) 50%,
+   263→   263→    transparent 60%
+   264→   264→  );
+   265→   265→  background-size: 200% 100%;
+   266→   266→  animation: achievement-shine 3.5s ease-in-out infinite;
+   267→   267→  pointer-events: none;
+   268→   268→}
+   269→   269→
+   270→   270→/* XP-gain pop animation — when user gains XP, show a brief scale pulse */
+   271→   271→@keyframes xp-pop {
+   272→   272→  0% {
+   273→   273→    transform: scale(1);
+   274→   274→  }
+   275→   275→  40% {
+   276→   276→    transform: scale(1.15);
+   277→   277→    color: oklch(0.7 0.2 84);
+   278→   278→  }
+   279→   279→  100% {
+   280→   280→    transform: scale(1);
+   281→   281→  }
+   282→   282→}
+   283→   283→.xp-pop {
+   284→   284→  animation: xp-pop 600ms ease-out;
+   285→   285→}
+   286→   286→
+   287→   287→/* Correct/wrong answer reveal animation */
+   288→   288→@keyframes reveal-correct {
+   289→   289→  from {
+   290→   290→    opacity: 0;
+   291→   291→    transform: scale(0.96) translateX(-4px);
+   292→   292→  }
+   293→   293→  to {
+   294→   294→    opacity: 1;
+   295→   295→    transform: scale(1) translateX(0);
+   296→   296→  }
+   297→   297→}
+   298→   298→.reveal-correct {
+   299→   299→  animation: reveal-correct 250ms ease-out;
+   300→   300→}
+   301→   301→
+   302→   302→/* Subtle progress bar fill animation */
+   303→   303→@keyframes progress-fill {
+   304→   304→  from {
+   305→   305→    background-position: 100% 0;
+   306→   306→  }
+   307→   307→  to {
+   308→   308→    background-position: 0 0;
+   309→   309→  }
+   310→   310→}
+   311→   311→.progress-animated {
+   312→   312→  background-image: linear-gradient(
+   313→   313→    90deg,
+   314→   314→    transparent 0%,
+   315→   315→    rgba(255, 255, 255, 0.25) 50%,
+   316→   316→    transparent 100%
+   317→   317→  );
+   318→   318→  background-size: 200% 100%;
+   319→   319→  background-repeat: no-repeat;
+   320→   320→  animation: progress-fill 2s linear infinite;
+   321→   321→}
+   322→   322→
+   323→   323→/* Tab trigger active state — gradient bottom border */
+   324→   324→.tab-trigger-active-glow {
+   325→   325→  position: relative;
+   326→   326→}
+   327→   327→.tab-trigger-active-glow[data-state='active']::after {
+   328→   328→  content: '';
+   329→   329→  position: absolute;
+   330→   330→  bottom: -1px;
+   331→   331→  left: 50%;
+   332→   332→  transform: translateX(-50%);
+   333→   333→  width: 60%;
+   334→   334→  height: 2px;
+   335→   335→  background: linear-gradient(90deg, transparent, oklch(0.55 0.22 264), transparent);
+   336→   336→  border-radius: 9999px;
+   337→   337→  opacity: 0.6;
+   338→   338→}
+   339→   339→
+   340→   340→/* ===== Round 5 style polish ===== */
+   341→   341→
+   342→   342→/* Quiz timer critical state — pulsing red ring */
+   343→   343→@keyframes quiz-timer-critical {
+   344→   344→  0%, 100% {
+   345→   345→    box-shadow: 0 0 0 0 oklch(0.65 0.25 27 / 0.4);
+   346→   346→  }
+   347→   347→  50% {
+   348→   348→    box-shadow: 0 0 0 6px oklch(0.65 0.25 27 / 0);
+   349→   349→  }
+   350→   350→}
+   351→   351→.quiz-timer-critical {
+   352→   352→  animation: quiz-timer-critical 1s ease-in-out infinite;
+   353→   353→}
+   354→   354→
+   355→   355→/* Gradient hero stat — for big percentage numbers in Quiz results */
+   356→   356→@keyframes number-count-up {
+   357→   357→  from {
+   358→   358→    opacity: 0;
+   359→   359→    transform: scale(0.8) translateY(8px);
+   360→   360→  }
+   361→   361→  to {
+   362→   362→    opacity: 1;
+   363→   363→    transform: scale(1) translateY(0);
+   364→   364→  }
+   365→   365→}
+   366→   366→.number-pop {
+   367→   367→  animation: number-count-up 500ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+   368→   368→}
+   369→   369→
+   370→   370→/* Section chip in global search — subtle gradient hover */
+   371→   371→.search-chip {
+   372→   372→  transition: all 180ms ease-out;
+   373→   373→}
+   374→   374→.search-chip:hover {
+   375→   375→  transform: translateY(-1px);
+   376→   376→}
+   377→   377→
+   378→   378→/* Better text contrast for muted-foreground on light bg (was 0.556, now 0.42 for readability) */
+   379→   379→:root {
+   380→   380→  --muted-foreground: oklch(0.42 0 0);
+   381→   381→}
+   382→   382→
+   383→   383→/* Mark (search highlight) — better visual emphasis */
+   384→   384→mark {
+   385→   385→  background: oklch(0.85 0.15 84 / 0.5);
+   386→   386→  color: inherit;
+   387→   387→  padding: 0 0.125rem;
+   388→   388→  border-radius: 0.125rem;
+   389→   389→  font-weight: 500;
+   390→   390→}
+   391→   391→.dark mark {
+   392→   392→  background: oklch(0.55 0.18 70 / 0.45);
+   393→   393→  color: oklch(0.95 0 0);
+   394→   394→}
+   395→   395→
+   396→   396→/* Card depth — moved to round 6 (see below, refined violet-tinted shadow) */
+   397→   397→
+   398→   398→/* Quiz mini-map button transitions */
+   399→   399→.quiz-mini-cell {
+   400→   400→  transition: transform 150ms ease-out, background-color 150ms ease-out;
+   401→   401→}
+   402→   402→.quiz-mini-cell:hover {
+   403→   403→  transform: scale(1.15);
+   404→   404→}
+   405→   405→
+   406→   406→/* ===== Round 6 style polish ===== */
+   407→   407→
+   408→   408→/* Active tab trigger — subtle violet glow */
+   409→   409→@keyframes tab-active-glow {
+   410→   410→  0%, 100% {
+   411→   411→    box-shadow: 0 0 0 0 oklch(0.6 0.2 295 / 0);
+   412→   412→  }
+   413→   413→  50% {
+   414→   414→    box-shadow: 0 0 0 3px oklch(0.6 0.2 295 / 0.12);
+   415→   415→  }
+   416→   416→}
+   417→   417→[data-state='active'][role='tab'] {
+   418→   418→  animation: tab-active-glow 2.5s ease-in-out infinite;
+   419→   419→}
+   420→   420→
+   421→   421→/* Button press feedback — quick scale-down on active */
+   422→   422→Button:active:not(:disabled),
+   423→   423→button:active:not(:disabled) {
+   424→   424→  transform: scale(0.98);
+   425→   425→}
+   426→   426→
+   427→   427→/* Better focus-visible rings (violet-tinted) for keyboard navigation */
+   428→   428→:focus-visible {
+   429→   429→  outline: 2px solid oklch(0.6 0.2 295);
+   430→   430→  outline-offset: 2px;
+   431→   431→  border-radius: 4px;
+   432→   432→}
+   433→   433→
+   434→   434→/* Card depth — refined violet-tinted shadow for primary cards */
+   435→   435→.card-depth {
+   436→   436→  box-shadow:
+   437→   437→    0 1px 2px 0 oklch(0.5 0.1 295 / 0.04),
+   438→   438→    0 4px 12px -2px oklch(0.5 0.15 295 / 0.08),
+   439→   439→    0 12px 32px -8px oklch(0.5 0.2 295 / 0.06);
+   440→   440→}
+   441→   441→.dark .card-depth {
+   442→   442→  box-shadow:
+   443→   443→    0 1px 2px 0 oklch(0 0 0 / 0.2),
+   444→   444→    0 4px 12px -2px oklch(0 0 0 / 0.3),
+   445→   445→    0 12px 32px -8px oklch(0 0 0 / 0.4);
+   446→   446→}
+   447→   447→
+   448→   448→/* Confetti-like sparkle for high quiz scores — used on results hero when accuracy >= 90% */
+   449→   449→@keyframes sparkle-twinkle {
+   450→   450→  0%, 100% {
+   451→   451→    opacity: 0;
+   452→   452→    transform: scale(0.5) rotate(0deg);
+   453→   453→  }
+   454→   454→  50% {
+   455→   455→    opacity: 1;
+   456→   456→    transform: scale(1) rotate(180deg);
+   457→   457→  }
+   458→   458→}
+   459→   459→.sparkle::before,
+   460→   460→.sparkle::after {
+   461→   461→  content: '✦';
+   462→   462→  position: absolute;
+   463→   463→  font-size: 1.25rem;
+   464→   464→  color: oklch(0.85 0.15 60);
+   465→   465→  animation: sparkle-twinkle 1.8s ease-in-out infinite;
+   466→   466→  pointer-events: none;
+   467→   467→}
+   468→   468→.sparkle::before {
+   469→   469→  top: 10%;
+   470→   470→  left: 15%;
+   471→   471→  animation-delay: 0s;
+   472→   472→}
+   473→   473→.sparkle::after {
+   474→   474→  top: 60%;
+   475→   475→  right: 12%;
+   476→   476→  animation-delay: 0.9s;
+   477→   477→}
+   478→   478→
+   479→   479→/* Daily goal progress ring — smooth stroke animation */
+   480→   480→.progress-ring-circle {
+   481→   481→  transition: stroke-dashoffset 700ms cubic-bezier(0.4, 0, 0.2, 1),
+   482→   482→              stroke 300ms ease-out;
+   483→   483→}
+   484→   484→
+   485→   485→/* Mini bar chart cell — stagger fade-in */
+   486→   486→@keyframes bar-grow {
+   487→   487→  from {
+   488→   488→    transform: scaleY(0);
+   489→   489→  }
+   490→   490→  to {
+   491→   491→    transform: scaleY(1);
+   492→   492→  }
+   493→   493→}
+   494→   494→.bar-grow {
+   495→   495→  transform-origin: bottom;
+   496→   496→  animation: bar-grow 400ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+   497→   497→}
+   498→   498→
+   499→   499→/* Glassmorphism panel — used in keyboard shortcuts dialog header */
+   500→   500→.glass-panel {
+   501→   501→  background: linear-gradient(
+   502→   502→    135deg,
+   503→   503→    oklch(1 0 0 / 0.8),
+   504→   504→    oklch(0.97 0.01 295 / 0.6)
+   505→   505→  );
+   506→   506→  backdrop-filter: blur(12px);
+   507→   507→  -webkit-backdrop-filter: blur(12px);
+   508→   508→}
+   509→   509→.dark .glass-panel {
+   510→   510→  background: linear-gradient(
+   511→   511→    135deg,
+   512→   512→    oklch(0.18 0.01 295 / 0.7),
+   513→   513→    oklch(0.13 0 0 / 0.7)
+   514→   514→  );
+   515→   515→}
+   516→   516→
+   517→   517→/* Settings preset card — refined hover lift */
+   518→   518→.preset-card {
+   519→   519→  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+   520→   520→}
+   521→   521→.preset-card:hover {
+   522→   522→  transform: translateY(-2px);
+   523→   523→}
+   524→   524→.preset-card[data-active='true'] {
+   525→   525→  box-shadow: 0 8px 20px -6px oklch(0.6 0.2 295 / 0.25);
+   526→   526→}
+   527→   527→
+   528→   528→/* Reduced-motion respect — disable animations for users who prefer it */
+   529→   529→@media (prefers-reduced-motion: reduce) {
+   530→   530→  *,
+   531→   531→  *::before,
+   532→   532→  *::after {
+   533→   533→    animation-duration: 0.01ms !important;
+   534→   534→    animation-iteration-count: 1 !important;
+   535→   535→    transition-duration: 0.01ms !important;
+   536→   536→    scroll-behavior: auto !important;
+   537→   537→  }
+   538→   538→}
+   539→   539→
+   540→   540→/* ===== Round 7 style polish ===== */
+   541→   541→
+   542→   542→/* Animated gradient border for hero cards (Stats, Sync, etc.) */
+   543→   543→@keyframes border-glow-rotate {
+   544→   544→  0%, 100% {
+   545→   545→    background-position: 0% 50%;
+   546→   546→  }
+   547→   547→  50% {
+   548→   548→    background-position: 100% 50%;
+   549→   549→  }
+   550→   550→}
+   551→   551→.gradient-border-animated {
+   552→   552→  position: relative;
+   553→   553→  background-clip: padding-box;
+   554→   554→  border: 2px solid transparent;
+   555→   555→}
+   556→   556→.gradient-border-animated::before {
+   557→   557→  content: '';
+   558→   558→  position: absolute;
+   559→   559→  inset: -2px;
+   560→   560→  border-radius: inherit;
+   561→   561→  z-index: -1;
+   562→   562→  background: linear-gradient(
+   563→   563→    120deg,
+   564→   564→    oklch(0.7 0.2 295),
+   565→   565→    oklch(0.7 0.2 320),
+   566→   566→    oklch(0.75 0.18 200),
+   567→   567→    oklch(0.7 0.2 295)
+   568→   568→  );
+   569→   569→  background-size: 300% 300%;
+   570→   570→  animation: border-glow-rotate 6s ease-in-out infinite;
+   571→   571→  opacity: 0.5;
+   572→   572→}
+   573→   573→.dark .gradient-border-animated::before {
+   574→   574→  opacity: 0.3;
+   575→   575→}
+   576→   576→
+   577→   577→/* Subtle pulse for hero numbers */
+   578→   578→@keyframes hero-number-pulse {
+   579→   579→  0%, 100% {
+   580→   580→    transform: scale(1);
+   581→   581→  }
+   582→   582→  50% {
+   583→   583→    transform: scale(1.02);
+   584→   584→  }
+   585→   585→}
+   586→   586→.hero-number-pulse {
+   587→   587→  animation: hero-number-pulse 3s ease-in-out infinite;
+   588→   588→}
+   589→   589→
+   590→   590→/* Achievement card click feedback — scale-down on press */
+   591→   591→.achievement-card-press {
+   592→   592→  transition: transform 120ms ease-out, box-shadow 200ms ease-out, border-color 200ms ease-out;
+   593→   593→}
+   594→   594→.achievement-card-press:active {
+   595→   595→  transform: scale(0.96);
+   596→   596→}
+   597→   597→
+   598→   598→/* Floating animation for hero icons */
+   599→   599→@keyframes float-y {
+   600→   600→  0%, 100% {
+   601→   601→    transform: translateY(0);
+   602→   602→  }
+   603→   603→  50% {
+   604→   604→    transform: translateY(-3px);
+   605→   605→  }
+   606→   606→}
+   607→   607→.float-y {
+   608→   608→  animation: float-y 3s ease-in-out infinite;
+   609→   609→}
+   610→   610→
+   611→   611→/* Streak freeze icon subtle shimmer — like ice crystals */
+   612→   612→@keyframes ice-shimmer {
+   613→   613→  0%, 100% {
+   614→   614→    filter: brightness(1) drop-shadow(0 0 0 transparent);
+   615→   615→  }
+   616→   616→  50% {
+   617→   617→    filter: brightness(1.2) drop-shadow(0 0 4px oklch(0.8 0.15 200 / 0.5));
+   618→   618→  }
+   619→   619→}
+   620→   620→.ice-shimmer {
+   621→   621→  animation: ice-shimmer 2.5s ease-in-out infinite;
+   622→   622→}
+   623→   623→
+   624→   624→/* Confetti burst origin hint — brief flash overlay */
+   625→   625→@keyframes confetti-flash {
+   626→   626→  0% {
+   627→   627→    opacity: 0;
+   628→   628→    transform: scale(0.5);
+   629→   629→  }
+   630→   630→  30% {
+   631→   631→    opacity: 0.4;
+   632→   632→    transform: scale(1);
+   633→   633→  }
+   634→   634→  100% {
+   635→   635→    opacity: 0;
+   636→   636→    transform: scale(1.5);
+   637→   637→  }
+   638→   638→}
+   639→   639→
+   640→   640→/* Better mobile tab list — wrap to multiple rows on very narrow screens */
+   641→   641→@media (max-width: 380px) {
+   642→   642→  [role='tablist'].grid {
+   643→   643→    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+   644→   644→  }
+   645→   645→}
+   646→   646→
+   647→   647→/* Tooltip-like glow on hover for achievement mini-progress bars */
+   648→   648→.mini-progress-glow {
+   649→   649→  transition: filter 200ms ease-out;
+   650→   650→}
+   651→   651→.mini-progress-glow:hover {
+   652→   652→  filter: brightness(1.15) drop-shadow(0 0 4px oklch(0.7 0.2 295 / 0.4));
+   653→   653→}
+   654→   654→
+   655→   655→/* Achievement detail modal entrance — slide-in from below */
+   656→   656→@keyframes dialog-slide-up {
+   657→   657→  from {
+   658→   658→    opacity: 0;
+   659→   659→    transform: translateY(20px) scale(0.98);
+   660→   660→  }
+   661→   661→  to {
+   662→   662→    opacity: 1;
+   663→   663→    transform: translateY(0) scale(1);
+   664→   664→  }
+   665→   665→}
+   666→   666→[data-state='open'] [role='dialog'] {
+   667→   667→  animation: dialog-slide-up 250ms cubic-bezier(0.16, 1, 0.3, 1);
+   668→   668→}
+   669→   669→
+   670→   670→/* Stat card hover — gradient border peek */
+   671→   671→.stat-card-hover {
+   672→   672→  position: relative;
+   673→   673→  overflow: hidden;
+   674→   674→  transition: border-color 200ms ease-out, transform 200ms ease-out;
+   675→   675→}
+   676→   676→.stat-card-hover::before {
+   677→   677→  content: '';
+   678→   678→  position: absolute;
+   679→   679→  inset: 0;
+   680→   680→  border-radius: inherit;
+   681→   681→  padding: 1px;
+   682→   682→  background: linear-gradient(135deg, oklch(0.7 0.2 295 / 0.3), transparent 60%);
+   683→   683→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+   684→   684→  -webkit-mask-composite: xor;
+   685→   685→  mask-composite: exclude;
+   686→   686→  opacity: 0;
+   687→   687→  transition: opacity 200ms ease-out;
+   688→   688→  pointer-events: none;
+   689→   689→}
+   690→   690→.stat-card-hover:hover {
+   691→   691→  transform: translateY(-1px);
+   692→   692→}
+   693→   693→.stat-card-hover:hover::before {
+   694→   694→  opacity: 1;
+   695→   695→}
+   696→   696→
+   697→   697→/* === Round 8 enhancements === */
+   698→   698→
+   699→   699→/* Shimmer moving highlight for progress bars */
+   700→   700→@keyframes shimmer-move {
+   701→   701→  0% {
+   702→   702→    transform: translateX(-100%);
+   703→   703→  }
+   704→   704→  100% {
+   705→   705→    transform: translateX(100%);
+   706→   706→  }
+   707→   707→}
+   708→   708→.shimmer-move {
+   709→   709→  animation: shimmer-move 2.5s ease-in-out infinite;
+   710→   710→}
+   711→   711→
+   712→   712→/* Mesh gradient background for main content */
+   713→   713→.mesh-bg {
+   714→   714→  background-image:
+   715→   715→    radial-gradient(at 20% 0%, oklch(0.95 0.05 295 / 0.5) 0px, transparent 50%),
+   716→   716→    radial-gradient(at 80% 0%, oklch(0.95 0.05 330 / 0.4) 0px, transparent 50%),
+   717→   717→    radial-gradient(at 0% 50%, oklch(0.95 0.04 200 / 0.3) 0px, transparent 50%),
+   718→   718→    radial-gradient(at 80% 100%, oklch(0.95 0.05 280 / 0.4) 0px, transparent 50%);
+   719→   719→  background-attachment: fixed;
+   720→   720→}
+   721→   721→.dark .mesh-bg {
+   722→   722→  background-image:
+   723→   723→    radial-gradient(at 20% 0%, oklch(0.25 0.08 295 / 0.4) 0px, transparent 50%),
+   724→   724→    radial-gradient(at 80% 0%, oklch(0.25 0.08 330 / 0.3) 0px, transparent 50%),
+   725→   725→    radial-gradient(at 0% 50%, oklch(0.25 0.06 200 / 0.25) 0px, transparent 50%),
+   726→   726→    radial-gradient(at 80% 100%, oklch(0.25 0.08 280 / 0.3) 0px, transparent 50%);
+   727→   727→}
+   728→   728→
+   729→   729→/* Onboarding tour spotlight overlay */
+   730→   730→@keyframes spotlight-pulse {
+   731→   731→  0%, 100% {
+   732→   732→    box-shadow: 0 0 0 0 oklch(0.65 0.25 295 / 0.55), 0 0 0 6px oklch(0.65 0.25 295 / 0.25);
+   733→   733→  }
+   734→   734→  50% {
+   735→   735→    box-shadow: 0 0 0 4px oklch(0.65 0.25 295 / 0.65), 0 0 0 12px oklch(0.65 0.25 295 / 0.15);
+   736→   736→  }
+   737→   737→}
+   738→   738→.tour-spotlight {
+   739→   739→  position: relative;
+   740→   740→  z-index: 60;
+   741→   741→  border-radius: 0.5rem;
+   742→   742→  animation: spotlight-pulse 1.8s ease-in-out infinite;
+   743→   743→}
+   744→   744→
+   745→   745→/* Tour tooltip card */
+   746→   746→@keyframes tour-pop-in {
+   747→   747→  0% {
+   748→   748→    opacity: 0;
+   749→   749→    transform: scale(0.92) translateY(8px);
+   750→   750→  }
+   751→   751→  60% {
+   752→   752→    opacity: 1;
+   753→   753→    transform: scale(1.02) translateY(0);
+   754→   754→  }
+   755→   755→  100% {
+   756→   756→    opacity: 1;
+   757→   757→    transform: scale(1) translateY(0);
+   758→   758→  }
+   759→   759→}
+   760→   760→.tour-pop-in {
+   761→   761→  animation: tour-pop-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
+   762→   762→}
+   763→   763→
+   764→   764→/* Tour progress bar */
+   765→   765→.tour-progress-bar {
+   766→   766→  background: linear-gradient(90deg, oklch(0.65 0.25 295) 0%, oklch(0.7 0.25 330) 100%);
+   767→   767→  transition: width 350ms cubic-bezier(0.16, 1, 0.3, 1);
+   768→   768→}
+   769→   769→
+   770→   770→/* Weekly digest gradient cards */
+   771→   771→.digest-stat-card {
+   772→   772→  position: relative;
+   773→   773→  overflow: hidden;
+   774→   774→  background: linear-gradient(135deg, oklch(0.98 0.02 295) 0%, oklch(0.98 0.02 330) 100%);
+   775→   775→}
+   776→   776→.dark .digest-stat-card {
+   777→   777→  background: linear-gradient(135deg, oklch(0.2 0.05 295 / 0.4) 0%, oklch(0.2 0.05 330 / 0.4) 100%);
+   778→   778→}
+   779→   779→.digest-stat-card::before {
+   780→   780→  content: '';
+   781→   781→  position: absolute;
+   782→   782→  inset: 0;
+   783→   783→  background: radial-gradient(circle at top right, oklch(0.7 0.2 295 / 0.12), transparent 60%);
+   784→   784→  pointer-events: none;
+   785→   785→}
+   786→   786→
+   787→   787→/* Soft fade-in for digest sections */
+   788→   788→@keyframes digest-fade-up {
+   789→   789→  from {
+   790→   790→    opacity: 0;
+   791→   791→    transform: translateY(12px);
+   792→   792→  }
+   793→   793→  to {
+   794→   794→    opacity: 1;
+   795→   795→    transform: translateY(0);
+   796→   796→  }
+   797→   797→}
+   798→   798→.digest-fade-up {
+   799→   799→  animation: digest-fade-up 400ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+   800→   800→}
+   801→   801→
+   802→   802→/* Bounce-in confetti for digest celebration */
+   803→   803→@keyframes big-bounce-in {
+   804→   804→  0% {
+   805→   805→    opacity: 0;
+   806→   806→    transform: scale(0.3) rotate(-15deg);
+   807→   807→  }
+   808→   808→  50% {
+   809→   809→    transform: scale(1.1) rotate(5deg);
+   810→   810→  }
+   811→   811→  70% {
+   812→   812→    transform: scale(0.95) rotate(-2deg);
+   813→   813→  }
+   814→   814→  100% {
+   815→   815→    opacity: 1;
+   816→   816→    transform: scale(1) rotate(0);
+   817→   817→  }
+   818→   818→}
+   819→   819→.big-bounce-in {
+   820→   820→  animation: big-bounce-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1);
+   821→   821→}
+   822→   822→
+   823→   823→/* Header brand badge glow — soft outer halo */
+   824→   824→.brand-glow {
+   825→   825→  position: relative;
+   826→   826→}
+   827→   827→.brand-glow::after {
+   828→   828→  content: '';
+   829→   829→  position: absolute;
+   830→   830→  inset: -4px;
+   831→   831→  background: radial-gradient(circle, oklch(0.85 0.2 295 / 0.4), transparent 70%);
+   832→   832→  filter: blur(8px);
+   833→   833→  z-index: -1;
+   834→   834→  pointer-events: none;
+   835→   835→  border-radius: inherit;
+   836→   836→}
+   837→   837→
+   838→   838→/* Subtle background grid for empty state hero cards */
+   839→   839→.grid-pattern-bg {
+   840→   840→  background-image:
+   841→   841→    linear-gradient(rgba(124, 58, 237, 0.06) 1px, transparent 1px),
+   842→   842→    linear-gradient(90deg, rgba(124, 58, 237, 0.06) 1px, transparent 1px);
+   843→   843→  background-size: 24px 24px;
+   844→   844→}
+   845→   845→.dark .grid-pattern-bg {
+   846→   846→  background-image:
+   847→   847→    linear-gradient(rgba(167, 139, 250, 0.08) 1px, transparent 1px),
+   848→   848→    linear-gradient(90deg, rgba(167, 139, 250, 0.08) 1px, transparent 1px);
+   849→   849→  background-size: 24px 24px;
+   850→   850→}
+   851→   851→
+   852→   852→/* Number ticker animation for stats */
+   853→   853→@keyframes count-up {
+   854→   854→  from {
+   855→   855→    opacity: 0;
+   856→   856→    transform: translateY(8px);
+   857→   857→  }
+   858→   858→  to {
+   859→   859→    opacity: 1;
+   860→   860→    transform: translateY(0);
+   861→   861→  }
+   862→   862→}
+   863→   863→.count-up {
+   864→   864→  animation: count-up 350ms ease-out;
+   865→   865→}
+   866→   866→
+   867→   867→
+   868→   868→/* === Round 9 enhancements — visual polish + new component styles === */
+   869→   869→
+   870→   870→/* Brighter secondary text in dark mode (VLM: contrast issue) */
+   871→   871→.dark .text-muted-foreground {
+   872→   872→  opacity: 0.85;
+   873→   873→}
+   874→   874→
+   875→   875→/* Stat tile — depth + interactive press feedback */
+   876→   876→.stat-tile-press {
+   877→   877→  position: relative;
+   878→   878→  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease-out;
+   879→   879→}
+   880→   880→.stat-tile-press::after {
+   881→   881→  content: '';
+   882→   882→  position: absolute;
+   883→   883→  inset: 0;
+   884→   884→  border-radius: inherit;
+   885→   885→  background: radial-gradient(circle at center, oklch(0.7 0.2 295 / 0.08), transparent 60%);
+   886→   886→  opacity: 0;
+   887→   887→  transition: opacity 200ms ease-out;
+   888→   888→  pointer-events: none;
+   889→   889→}
+   890→   890→.stat-tile-press:hover {
+   891→   891→  transform: translateY(-2px) scale(1.02);
+   892→   892→  box-shadow: 0 8px 20px -8px oklch(0.5 0.2 295 / 0.4);
+   893→   893→}
+   894→   894→.stat-tile-press:hover::after {
+   895→   895→  opacity: 1;
+   896→   896→}
+   897→   897→.stat-tile-press:active {
+   898→   898→  transform: translateY(0) scale(0.98);
+   899→   899→}
+   900→   900→
+   901→   901→/* Hero gradient progress — brighter track + glow */
+   902→   902→.progress-track-bright {
+   903→   903→  background: linear-gradient(90deg, oklch(0.92 0.04 295), oklch(0.92 0.04 330));
+   904→   904→}
+   905→   905→.dark .progress-track-bright {
+   906→   906→  background: linear-gradient(90deg, oklch(0.25 0.06 295 / 0.7), oklch(0.25 0.06 330 / 0.7));
+   907→   907→}
+   908→   908→.progress-fill-glow {
+   909→   909→  position: relative;
+   910→   910→  overflow: hidden;
+   911→   911→  background: linear-gradient(90deg, oklch(0.55 0.25 295), oklch(0.6 0.28 320), oklch(0.55 0.25 295));
+   912→   912→  background-size: 200% 100%;
+   913→   913→  animation: gradient-shift 3s linear infinite;
+   914→   914→  box-shadow: 0 0 12px oklch(0.65 0.25 320 / 0.5);
+   915→   915→}
+   916→   916→@keyframes gradient-shift {
+   917→   917→  0% { background-position: 0% 50%; }
+   918→   918→  100% { background-position: 200% 50%; }
+   919→   919→}
+   920→   920→
+   921→   921→/* Command palette — custom scrollbar */
+   922→   922→.palette-scroll::-webkit-scrollbar {
+   923→   923→  width: 6px;
+   924→   924→}
+   925→   925→.palette-scroll::-webkit-scrollbar-track {
+   926→   926→  background: transparent;
+   927→   927→}
+   928→   928→.palette-scroll::-webkit-scrollbar-thumb {
+   929→   929→  background: oklch(0.7 0.1 295 / 0.3);
+   930→   930→  border-radius: 3px;
+   931→   931→}
+   932→   932→
+   933→   933→/* Achievement gallery card — animated unlock glow */
+   934→   934→.gallery-card-locked {
+   935→   935→  background: linear-gradient(135deg, oklch(0.96 0.005 295), oklch(0.97 0 0));
+   936→   936→  filter: saturate(0.4);
+   937→   937→  transition: filter 250ms ease-out, transform 200ms ease-out;
+   938→   938→}
+   939→   939→.dark .gallery-card-locked {
+   940→   940→  background: linear-gradient(135deg, oklch(0.22 0.01 295), oklch(0.2 0 0));
+   941→   941→}
+   942→   942→.gallery-card-locked:hover {
+   943→   943→  filter: saturate(0.7);
+   944→   944→  transform: translateY(-2px);
+   945→   945→}
+   946→   946→.gallery-card-unlocked {
+   947→   947→  position: relative;
+   948→   948→  background: linear-gradient(135deg, oklch(0.97 0.05 295), oklch(0.97 0.05 330));
+   949→   949→  transition: transform 200ms ease-out;
+   950→   950→}
+   951→   951→.dark .gallery-card-unlocked {
+   952→   952→  background: linear-gradient(135deg, oklch(0.27 0.06 295), oklch(0.27 0.06 330));
+   953→   953→}
+   954→   954→.gallery-card-unlocked::before {
+   955→   955→  content: '';
+   956→   956→  position: absolute;
+   957→   957→  inset: 0;
+   958→   958→  border-radius: inherit;
+   959→   959→  background: radial-gradient(circle at top right, oklch(0.7 0.2 295 / 0.15), transparent 60%);
+   960→   960→  pointer-events: none;
+   961→   961→}
+   962→   962→.gallery-card-unlocked:hover {
+   963→   963→  transform: translateY(-3px) scale(1.01);
+   964→   964→}
+   965→   965→
+   966→   966→/* Daily challenge widget — gradient ring */
+   967→   967→@keyframes ring-rotate {
+   968→   968→  to { transform: rotate(360deg); }
+   969→   969→}
+   970→   970→.daily-ring {
+   971→   971→  background: conic-gradient(from 0deg, oklch(0.6 0.25 295), oklch(0.65 0.28 320), oklch(0.55 0.25 295));
+   972→   972→  animation: ring-rotate 8s linear infinite;
+   973→   973→}
+   974→   974→
+   975→   975→/* Floating action chip — pill with hover lift */
+   976→   976→.action-chip {
+   977→   977→  display: inline-flex;
+   978→   978→  align-items: center;
+   979→   979→  gap: 0.375rem;
+   980→   980→  padding: 0.375rem 0.75rem;
+   981→   981→  border-radius: 9999px;
+   982→   982→  font-size: 0.75rem;
+   983→   983→  font-weight: 500;
+   984→   984→  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+   985→   985→  border: 1px solid oklch(0.9 0.02 295);
+   986→   986→  background: oklch(0.99 0.005 295);
+   987→   987→}
+   988→   988→.dark .action-chip {
+   989→   989→  border-color: oklch(0.3 0.04 295);
+   990→   990→  background: oklch(0.18 0.02 295);
+   991→   991→}
+   992→   992→.action-chip:hover {
+   993→   993→  transform: translateY(-1px);
+   994→   994→  box-shadow: 0 4px 10px -2px oklch(0.5 0.2 295 / 0.3);
+   995→   995→  border-color: oklch(0.7 0.2 295);
+   996→   996→}
+   997→   997→
+   998→   998→/* Section badge — subtle inner highlight */
+   999→   999→.section-badge {
+  1000→  1000→  position: relative;
+  1001→  1001→  overflow: hidden;
+  1002→  1002→}
+  1003→  1003→.section-badge::before {
+  1004→  1004→  content: '';
+  1005→  1005→  position: absolute;
+  1006→  1006→  top: 0;
+  1007→  1007→  left: 0;
+  1008→  1008→  right: 0;
+  1009→  1009→  height: 1px;
+  1010→  1010→  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.4), transparent);
+  1011→  1011→  pointer-events: none;
+  1012→  1012→}
+  1013→  1013→
+  1014→  1014→/* Number ticker — count-up animation */
+  1015→  1015→.ticker-num {
+  1016→  1016→  display: inline-block;
+  1017→  1017→  font-variant-numeric: tabular-nums;
+  1018→  1018→  transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  1019→  1019→}
+  1020→  1020→
+  1021→  1021→/* Soft pulse for live indicator */
+  1022→  1022→@keyframes live-dot {
+  1023→  1023→  0%, 100% {
+  1024→  1024→    box-shadow: 0 0 0 0 oklch(0.7 0.2 145 / 0.7);
+  1025→  1025→  }
+  1026→  1026→  50% {
+  1027→  1027→    box-shadow: 0 0 0 4px oklch(0.7 0.2 145 / 0.2);
+  1028→  1028→  }
+  1029→  1029→}
+  1030→  1030→.live-dot {
+  1031→  1031→  animation: live-dot 1.8s ease-in-out infinite;
+  1032→  1032→}
+  1033→  1033→
+  1034→  1034→/* Achievement tier colors — for gallery grid tiers */
+  1035→  1035→.tier-bronze { background: linear-gradient(135deg, oklch(0.78 0.13 60), oklch(0.7 0.11 50)); }
+  1036→  1036→.tier-silver { background: linear-gradient(135deg, oklch(0.85 0.02 280), oklch(0.75 0.02 270)); }
+  1037→  1037→.tier-gold { background: linear-gradient(135deg, oklch(0.85 0.15 85), oklch(0.75 0.15 75)); }
+  1038→  1038→.tier-platinum { background: linear-gradient(135deg, oklch(0.78 0.18 200), oklch(0.7 0.16 190)); }
+  1039→  1039→.tier-diamond { background: linear-gradient(135deg, oklch(0.78 0.2 320), oklch(0.7 0.22 310)); }
+  1040→  1040→
+  1041→  1041→/* Empty state hero card */
+  1042→  1042→.empty-hero {
+  1043→  1043→  position: relative;
+  1044→  1044→  overflow: hidden;
+  1045→  1045→}
+  1046→  1046→.empty-hero::before {
+  1047→  1047→  content: '';
+  1048→  1048→  position: absolute;
+  1049→  1049→  inset: 0;
+  1050→  1050→  background:
+  1051→  1051→    radial-gradient(circle at 30% 30%, oklch(0.7 0.2 295 / 0.08), transparent 60%),
+  1052→  1052→    radial-gradient(circle at 70% 70%, oklch(0.7 0.2 330 / 0.08), transparent 60%);
+  1053→  1053→  pointer-events: none;
+  1054→  1054→}
+  1055→  1055→
+  1056→  1056→/* Focus ring — accessible + elegant */
+  1057→  1057→.focus-ring:focus-visible {
+  1058→  1058→  outline: none;
+  1059→  1059→  box-shadow: 0 0 0 2px oklch(0.99 0 0), 0 0 0 4px oklch(0.65 0.25 295);
+  1060→  1060→}
+  1061→  1061→
+  1062→  1062→/* Subtle bottom-shadow for sticky elements */
+  1063→  1063→.shadow-sticky {
+  1064→  1064→  box-shadow: 0 4px 20px -8px oklch(0.4 0.15 295 / 0.2);
+  1065→  1065→}
+  1066→  1066→

@@ -15,6 +15,7 @@ import {
   Timer,
   Brain,
   Layers,
+  Zap,
 } from 'lucide-react'
 
 type KeyboardShortcutsHelpProps = {
@@ -32,6 +33,7 @@ type Shortcut = {
 const SHORTCUTS: Shortcut[] = [
   // Global
   { keys: ['⌘', 'K'], description: 'Открыть глобальный поиск по всем билетам', icon: Search, context: 'Везде' },
+  { keys: ['⌘', 'P'], description: 'Открыть палитру команд (навигация, инструменты, настройки)', icon: Zap, context: 'Везде' },
   { keys: ['?'], description: 'Открыть это окно со списком горячих клавиш', icon: HelpCircle, context: 'Везде' },
   { keys: ['Esc'], description: 'Закрыть диалог / окно', icon: X, context: 'Везде' },
   // Tab navigation

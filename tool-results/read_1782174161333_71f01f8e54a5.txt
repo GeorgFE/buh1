@@ -1,0 +1,1004 @@
+     1→     1→'use client'
+     2→     2→
+     3→     3→import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+     4→     4→import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
+     5→     5→import { Badge } from '@/components/ui/badge'
+     6→     6→import { Button } from '@/components/ui/button'
+     7→     7→import { Progress } from '@/components/ui/progress'
+     8→     8→import { Separator } from '@/components/ui/separator'
+     9→     9→import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+    10→    10→import { Checkbox } from '@/components/ui/checkbox'
+    11→    11→import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+    12→    12→import { Label } from '@/components/ui/label'
+    13→    13→import {
+    14→    14→  Timer,
+    15→    15→  Play,
+    16→    16→  RotateCcw,
+    17→    17→  CheckCircle2,
+    18→    18→  XCircle,
+    19→    19→  Trophy,
+    20→    20→  Clock,
+    21→    21→  Target,
+    22→    22→  Sparkles,
+    23→    23→  Brain,
+    24→    24→  ChevronRight,
+    25→    25→  ChevronLeft,
+    26→    26→  Flag,
+    27→    27→  Award,
+    28→    28→  TrendingUp,
+    29→    29→  Layers,
+    30→    30→  Zap,
+    31→    31→  AlertCircle,
+    32→    32→  Download,
+    33→    33→  FileJson,
+    34→    34→  FileSpreadsheet,
+    35→    35→} from 'lucide-react'
+    36→    36→import { ALL_TICKETS as TICKETS, SECTIONS, type Ticket } from '@/lib/tickets-data'
+    37→    37→import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
+    38→    38→import {
+    39→    39→  loadProgress,
+    40→    40→  saveProgress,
+    41→    41→  updateStreak,
+    42→    42→  recordStudySession,
+    43→    43→  xpForRating,
+    44→    44→  createCard,
+    45→    45→  scheduleCard,
+    46→    46→  type Rating,
+    47→    47→  type Progress,
+    48→    48→} from '@/lib/anki-sm2'
+    49→    49→import { addMistake, removeMistake } from '@/lib/mistakes'
+    50→    50→import { buildQuizResultCsv, buildQuizResultJson, downloadTextFile, recordQuizResult } from '@/lib/quiz-export'
+    51→    51→
+    52→    52→type Phase = 'setup' | 'running' | 'results'
+    53→    53→
+    54→    54→type QuizConfig = {
+    55→    55→  questionCount: 10 | 20 | 30
+    56→    56→  sectionFilter: 'all' | number
+    57→    57→  timed: boolean
+    58→    58→  minutesPerQuestion: number // 0.5 / 1 / 1.5 / 2
+    59→    59→}
+    60→    60→
+    61→    61→type QuizQuestion = {
+    62→    62→  ticket: Ticket
+    63→    63→  options: QuestionOption[]
+    64→    64→  selectedAnswer: number | null
+    65→    65→  isCorrect: boolean | null
+    66→    66→  timeSpentMs: number
+    67→    67→}
+    68→    68→
+    69→    69→export type QuizResult = {
+    70→    70→  questions: QuizQuestion[]
+    71→    71→  totalTimeMs: number
+    72→    72→  config: QuizConfig
+    73→    73→  startedAt: number
+    74→    74→  endedAt: number
+    75→    75→}
+    76→    76→
+    77→    77→const DEFAULT_CONFIG: QuizConfig = {
+    78→    78→  questionCount: 10,
+    79→    79→  sectionFilter: 'all',
+    80→    80→  timed: true,
+    81→    81→  minutesPerQuestion: 1,
+    82→    82→}
+    83→    83→
+    84→    84→function shuffleArray<T>(arr: T[]): T[] {
+    85→    85→  const result = [...arr]
+    86→    86→  for (let i = result.length - 1; i > 0; i--) {
+    87→    87→    const j = Math.floor(Math.random() * (i + 1))
+    88→    88→    ;[result[i], result[j]] = [result[j], result[i]]
+    89→    89→  }
+    90→    90→  return result
+    91→    91→}
+    92→    92→
+    93→    93→function formatTime(ms: number): string {
+    94→    94→  const totalSeconds = Math.max(0, Math.floor(ms / 1000))
+    95→    95→  const minutes = Math.floor(totalSeconds / 60)
+    96→    96→  const seconds = totalSeconds % 60
+    97→    97→  return `${minutes}:${String(seconds).padStart(2, '0')}`
+    98→    98→}
+    99→    99→
+   100→   100→export function QuizView() {
+   101→   101→  const [phase, setPhase] = useState<Phase>('setup')
+   102→   102→  const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG)
+   103→   103→  const [questions, setQuestions] = useState<QuizQuestion[]>([])
+   104→   104→  const [currentIndex, setCurrentIndex] = useState(0)
+   105→   105→  const [result, setResult] = useState<QuizResult | null>(null)
+   106→   106→  const [showResult, setShowResult] = useState(false)
+   107→   107→  const [timeRemainingMs, setTimeRemainingMs] = useState(0)
+   108→   108→  const [questionStartedAt, setQuestionStartedAt] = useState(0)
+   109→   109→  const [quizStartedAt, setQuizStartedAt] = useState(0)
+   110→   110→
+   111→   111→  // Refs for timer interval (avoid stale closures)
+   112→   112→  const quizStartedAtRef = useRef(0)
+   113→   113→  quizStartedAtRef.current = quizStartedAt
+   114→   114→  const questionStartedAtRef = useRef(0)
+   115→   115→  questionStartedAtRef.current = questionStartedAt
+   116→   116→  const configRef = useRef(config)
+   117→   117→  configRef.current = config
+   118→   118→  const phaseRef = useRef(phase)
+   119→   119→  phaseRef.current = phase
+   120→   120→
+   121→   121→  // Pool of available tickets based on section filter
+   122→   122→  const availableTickets = useMemo(() => {
+   123→   123→    if (config.sectionFilter === 'all') return TICKETS
+   124→   124→    return TICKETS.filter((t) => t.section === config.sectionFilter)
+   125→   125→  }, [config.sectionFilter])
+   126→   126→
+   127→   127→  const maxQuestions = Math.min(availableTickets.length, 30)
+   128→   128→
+   129→   129→  // ===== Setup → Running =====
+   130→   130→  const startQuiz = useCallback(() => {
+   131→   131→    const pool = config.sectionFilter === 'all' ? TICKETS : TICKETS.filter((t) => t.section === config.sectionFilter)
+   132→   132→    const shuffled = shuffleArray(pool).slice(0, Math.min(config.questionCount, pool.length))
+   133→   133→    const quizQuestions: QuizQuestion[] = shuffled.map((ticket) => ({
+   134→   134→      ticket,
+   135→   135→      options: getShuffledOptions(ticket),
+   136→   136→      selectedAnswer: null,
+   137→   137→      isCorrect: null,
+   138→   138→      timeSpentMs: 0,
+   139→   139→    }))
+   140→   140→    setQuestions(quizQuestions)
+   141→   141→    setCurrentIndex(0)
+   142→   142→    setShowResult(false)
+   143→   143→    const now = Date.now()
+   144→   144→    setQuizStartedAt(now)
+   145→   145→    setQuestionStartedAt(now)
+   146→   146→    if (config.timed) {
+   147→   147→      setTimeRemainingMs(config.minutesPerQuestion * 60 * 1000)
+   148→   148→    }
+   149→   149→    setResult(null)
+   150→   150→    setPhase('running')
+   151→   151→  }, [config])
+   152→   152→
+   153→   153→  // ===== Answer handler =====
+   154→   154→  const handleAnswer = useCallback(
+   155→   155→    (optionIndex: number) => {
+   156→   156→      if (showResult || phase !== 'running') return
+   157→   157→      const q = questions[currentIndex]
+   158→   158→      if (!q || !q.options[optionIndex]) return
+   159→   159→
+   160→   160→      const isCorrect = q.options[optionIndex].isCorrect
+   161→   161→      const now = Date.now()
+   162→   162→      const timeSpentMs = now - questionStartedAt
+   163→   163→
+   164→   164→      // Update question state
+   165→   165→      const updatedQuestions = [...questions]
+   166→   166→      updatedQuestions[currentIndex] = {
+   167→   167→        ...q,
+   168→   168→        selectedAnswer: optionIndex,
+   169→   169→        isCorrect,
+   170→   170→        timeSpentMs,
+   171→   171→      }
+   172→   172→      setQuestions(updatedQuestions)
+   173→   173→      setShowResult(true)
+   174→   174→
+   175→   175→      // Persist to SM-2 progress (same as AnkiTrainer)
+   176→   176→      const progress = loadProgress()
+   177→   177→      if (progress) {
+   178→   178→        const rating: Rating = isCorrect ? 4 : 0
+   179→   179→        const existing = progress.cards[q.ticket.id] || createCard(q.ticket.id)
+   180→   180→        const updated = scheduleCard(existing, rating)
+   181→   181→        const xp = xpForRating(rating)
+   182→   182→        const newProgress: Progress = {
+   183→   183→          ...progress,
+   184→   184→          cards: { ...progress.cards, [q.ticket.id]: updated },
+   185→   185→          xp: progress.xp + xp,
+   186→   186→        }
+   187→   187→        const streakProgress = updateStreak(newProgress)
+   188→   188→        saveProgress(streakProgress)
+   189→   189→        recordStudySession(1)
+   190→   190→      }
+   191→   191→      // Update mistakes list
+   192→   192→      if (isCorrect) {
+   193→   193→        removeMistake(q.ticket.id)
+   194→   194→      } else {
+   195→   195→        addMistake(q.ticket.id)
+   196→   196→      }
+   197→   197→    },
+   198→   198→    [showResult, phase, questions, currentIndex, questionStartedAt],
+   199→   199→  )
+   200→   200→
+   201→   201→  // ===== Next / Prev / Finish =====
+   202→   202→  const goToNext = useCallback(() => {
+   203→   203→    if (currentIndex >= questions.length - 1) {
+   204→   204→      // Finish quiz
+   205→   205→      const endedAt = Date.now()
+   206→   206→      const finalResult: QuizResult = {
+   207→   207→        questions,
+   208→   208→        totalTimeMs: endedAt - quizStartedAt,
+   209→   209→        config,
+   210→   210→        startedAt: quizStartedAt,
+   211→   211→        endedAt,
+   212→   212→      }
+   213→   213→      setResult(finalResult)
+   214→   214→      setPhase('results')
+   215→   215→      // Сохраняем в историю квизов (для достижения «Идеальный квиз»).
+   216→   216→      recordQuizResult(finalResult)
+   217→   217→      return
+   218→   218→    }
+   219→   219→    setCurrentIndex(currentIndex + 1)
+   220→   220→    setShowResult(false)
+   221→   221→    setQuestionStartedAt(Date.now())
+   222→   222→    if (config.timed) {
+   223→   223→      setTimeRemainingMs(config.minutesPerQuestion * 60 * 1000)
+   224→   224→    }
+   225→   225→  }, [currentIndex, questions, quizStartedAt, config])
+   226→   226→
+   227→   227→  const goToPrev = useCallback(() => {
+   228→   228→    if (currentIndex === 0) return
+   229→   229→    setCurrentIndex(currentIndex - 1)
+   230→   230→    setShowResult(true) // previous questions already answered
+   231→   231→    setQuestionStartedAt(Date.now())
+   232→   232→  }, [currentIndex])
+   233→   233→
+   234→   234→  // ===== Timer tick =====
+   235→   235→  useEffect(() => {
+   236→   236→    if (phase !== 'running' || !config.timed || showResult) return
+   237→   237→    const interval = setInterval(() => {
+   238→   238→      const remaining = configRef.current.minutesPerQuestion * 60 * 1000 - (Date.now() - questionStartedAtRef.current)
+   239→   239→      if (remaining <= 0) {
+   240→   240→        // Time's up — auto-answer as wrong (skip)
+   241→   241→        setTimeRemainingMs(0)
+   242→   242→        const q = questions[currentIndex]
+   243→   243→        if (q && !showResult) {
+   244→   244→          const updatedQuestions = [...questions]
+   245→   245→          updatedQuestions[currentIndex] = {
+   246→   246→            ...q,
+   247→   247→            selectedAnswer: -1, // -1 = timeout
+   248→   248→            isCorrect: false,
+   249→   249→            timeSpentMs: configRef.current.minutesPerQuestion * 60 * 1000,
+   250→   250→          }
+   251→   251→          setQuestions(updatedQuestions)
+   252→   252→          setShowResult(true)
+   253→   253→          // Record as mistake
+   254→   254→          addMistake(q.ticket.id)
+   255→   255→          const progress = loadProgress()
+   256→   256→          if (progress) {
+   257→   257→            const existing = progress.cards[q.ticket.id] || createCard(q.ticket.id)
+   258→   258→            const updated = scheduleCard(existing, 0)
+   259→   259→            const newProgress: Progress = {
+   260→   260→              ...progress,
+   261→   261→              cards: { ...progress.cards, [q.ticket.id]: updated },
+   262→   262→              xp: progress.xp + xpForRating(0),
+   263→   263→            }
+   264→   264→            saveProgress(updateStreak(newProgress))
+   265→   265→            recordStudySession(1)
+   266→   266→          }
+   267→   267→        }
+   268→   268→      } else {
+   269→   269→        setTimeRemainingMs(remaining)
+   270→   270→      }
+   271→   271→    }, 100)
+   272→   272→    return () => clearInterval(interval)
+   273→   273→  }, [phase, config.timed, showResult, currentIndex, questions])
+   274→   274→
+   275→   275→  // ===== Keyboard navigation (1-4 / A-D / Enter) =====
+   276→   276→  const showResultRef = useRef(showResult)
+   277→   277→  showResultRef.current = showResult
+   278→   278→  const questionsRef = useRef(questions)
+   279→   279→  questionsRef.current = questions
+   280→   280→  const currentIndexRef = useRef(currentIndex)
+   281→   281→  currentIndexRef.current = currentIndex
+   282→   282→  const handleAnswerRef = useRef(handleAnswer)
+   283→   283→  handleAnswerRef.current = handleAnswer
+   284→   284→  const goToNextRef = useRef(goToNext)
+   285→   285→  goToNextRef.current = goToNext
+   286→   286→
+   287→   287→  useEffect(() => {
+   288→   288→    if (phase !== 'running') return
+   289→   289→    const handler = (e: KeyboardEvent) => {
+   290→   290→      const target = e.target as HTMLElement | null
+   291→   291→      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+   292→   292→        return
+   293→   293→      }
+   294→   294→      const key = e.key.toLowerCase()
+   295→   295→      const optIdx = ['1', '2', '3', '4', 'a', 'b', 'c', 'd'].indexOf(key)
+   296→   296→      if (optIdx >= 0) {
+   297→   297→        const idx = optIdx % 4
+   298→   298→        const q = questionsRef.current[currentIndexRef.current]
+   299→   299→        if (!showResultRef.current && q && q.options[idx]) {
+   300→   300→          e.preventDefault()
+   301→   301→          handleAnswerRef.current(idx)
+   302→   302→        }
+   303→   303→        return
+   304→   304→      }
+   305→   305→      if (key === 'enter' || key === ' ') {
+   306→   306→        if (showResultRef.current) {
+   307→   307→          e.preventDefault()
+   308→   308→          goToNextRef.current()
+   309→   309→        }
+   310→   310→      }
+   311→   311→    }
+   312→   312→    window.addEventListener('keydown', handler)
+   313→   313→    return () => window.removeEventListener('keydown', handler)
+   314→   314→  }, [phase])
+   315→   315→
+   316→   316→  // ===== Restart =====
+   317→   317→  const restart = () => {
+   318→   318→    setPhase('setup')
+   319→   319→    setQuestions([])
+   320→   320→    setResult(null)
+   321→   321→    setShowResult(false)
+   322→   322→    setCurrentIndex(0)
+   323→   323→  }
+   324→   324→
+   325→   325→  // Compute results section stats (must be before any early return — Rules of Hooks)
+   326→   326→  const sectionStats = useMemo(() => {
+   327→   327→    if (!result) return []
+   328→   328→    const map = new Map<number, { total: number; correct: number; section: (typeof SECTIONS)[number] }>()
+   329→   329→    for (const q of result.questions) {
+   330→   330→      const sec = SECTIONS.find((s) => s.id === q.ticket.section)!
+   331→   331→      const existing = map.get(q.ticket.section) || { total: 0, correct: 0, section: sec }
+   332→   332→      existing.total += 1
+   333→   333→      if (q.isCorrect) existing.correct += 1
+   334→   334→      map.set(q.ticket.section, existing)
+   335→   335→    }
+   336→   336→    return Array.from(map.values()).sort((a, b) => b.correct / b.total - a.correct / a.total || b.total - a.total)
+   337→   337→  }, [result])
+   338→   338→
+   339→   339→  // =====================================================================
+   340→   340→  // SETUP PHASE
+   341→   341→  // =====================================================================
+   342→   342→  if (phase === 'setup') {
+   343→   343→    return (
+   344→   344→      <div className="space-y-6">
+   345→   345→        <Card className="bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 dark:from-violet-950/30 dark:via-card dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-900 overflow-hidden relative">
+   346→   346→          <div className="absolute inset-0 opacity-[0.06] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, rgba(139,92,246,0.4) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(217,70,239,0.4) 0%, transparent 50%)' }} />
+   347→   347→          <CardContent className="pt-6 relative">
+   348→   348→            <div className="flex items-start gap-4">
+   349→   349→              <div className="bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white rounded-2xl p-3 shadow-lg shadow-violet-500/30 flex-shrink-0">
+   350→   350→                <Timer className="w-7 h-7" />
+   351→   351→              </div>
+   352→   352→              <div>
+   353→   353→                <h2 className="text-2xl font-bold tracking-tight">Режим «Квиз»</h2>
+   354→   354→                <p className="text-sm text-muted-foreground mt-1 leading-relaxed max-w-2xl">
+   355→   355→                  Быстрая проверка знаний перед экзаменом. Случайные вопросы из всех разделов,
+   356→   356→                  таймер (по желанию), разбор результатов по разделам. Идеально для разогрева
+   357→   357→                  перед настоящим экзаменом на 14 билетов.
+   358→   358→                </p>
+   359→   359→              </div>
+   360→   360→            </div>
+   361→   361→          </CardContent>
+   362→   362→        </Card>
+   363→   363→
+   364→   364→        <Card>
+   365→   365→          <CardHeader>
+   366→   366→            <CardTitle className="flex items-center gap-2 text-lg">
+   367→   367→              <Target className="w-5 h-5 text-violet-500" />
+   368→   368→              Настройки квиза
+   369→   369→            </CardTitle>
+   370→   370→            <CardDescription>Выберите параметры и нажмите «Начать квиз»</CardDescription>
+   371→   371→          </CardHeader>
+   372→   372→          <CardContent className="space-y-6">
+   373→   373→            {/* Question count */}
+   374→   374→            <div className="space-y-3">
+   375→   375→              <Label className="text-sm font-medium flex items-center gap-2">
+   376→   376→                <Layers className="w-4 h-4 text-muted-foreground" />
+   377→   377→                Количество вопросов
+   378→   378→              </Label>
+   379→   379→              <div className="grid grid-cols-3 gap-3">
+   380→   380→                {([10, 20, 30] as const).map((n) => (
+   381→   381→                  <button
+   382→   382→                    key={n}
+   383→   383→                    onClick={() => setConfig((c) => ({ ...c, questionCount: n }))}
+   384→   384→                    disabled={n > maxQuestions}
+   385→   385→                    className={`p-4 rounded-xl border-2 transition-all text-center ${
+   386→   386→                      config.questionCount === n
+   387→   387→                        ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 shadow-md shadow-violet-500/10'
+   388→   388→                        : 'border-border hover:border-violet-300 hover:bg-violet-50/50 dark:hover:bg-violet-950/20'
+   389→   389→                    } ${n > maxQuestions ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+   390→   390→                  >
+   391→   391→                    <div className={`text-2xl font-bold ${config.questionCount === n ? 'text-violet-600 dark:text-violet-300' : ''}`}>{n}</div>
+   392→   392→                    <div className="text-[11px] text-muted-foreground mt-0.5">вопросов</div>
+   393→   393→                  </button>
+   394→   394→                ))}
+   395→   395→              </div>
+   396→   396→              {maxQuestions < 30 && (
+   397→   397→                <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+   398→   398→                  <AlertCircle className="w-3 h-3" />
+   399→   399→                  В выбранном разделе всего {maxQuestions} вопросов
+   400→   400→                </p>
+   401→   401→              )}
+   402→   402→            </div>
+   403→   403→
+   404→   404→            <Separator />
+   405→   405→
+   406→   406→            {/* Section filter */}
+   407→   407→            <div className="space-y-3">
+   408→   408→              <Label className="text-sm font-medium flex items-center gap-2">
+   409→   409→                <Brain className="w-4 h-4 text-muted-foreground" />
+   410→   410→                Раздел
+   411→   411→              </Label>
+   412→   412→              <Select
+   413→   413→                value={String(config.sectionFilter)}
+   414→   414→                onValueChange={(v) => setConfig((c) => ({ ...c, sectionFilter: v === 'all' ? 'all' : Number(v) }))}
+   415→   415→              >
+   416→   416→                <SelectTrigger>
+   417→   417→                  <SelectValue />
+   418→   418→                </SelectTrigger>
+   419→   419→                <SelectContent>
+   420→   420→                  <SelectItem value="all">Все разделы ({TICKETS.length} вопросов)</SelectItem>
+   421→   421→                  {SECTIONS.map((s) => {
+   422→   422→                    const count = TICKETS.filter((t) => t.section === s.id).length
+   423→   423→                    return (
+   424→   424→                      <SelectItem key={s.id} value={String(s.id)}>
+   425→   425→                        {s.id}. {s.short} ({count})
+   426→   426→                      </SelectItem>
+   427→   427→                    )
+   428→   428→                  })}
+   429→   429→                </SelectContent>
+   430→   430→              </Select>
+   431→   431→            </div>
+   432→   432→
+   433→   433→            <Separator />
+   434→   434→
+   435→   435→            {/* Timer toggle */}
+   436→   436→            <div className="space-y-3">
+   437→   437→              <div className="flex items-center justify-between">
+   438→   438→                <Label className="text-sm font-medium flex items-center gap-2 cursor-pointer" htmlFor="timer-toggle">
+   439→   439→                  <Clock className="w-4 h-4 text-muted-foreground" />
+   440→   440→                  Таймер на вопрос
+   441→   441→                </Label>
+   442→   442→                <Checkbox
+   443→   443→                  id="timer-toggle"
+   444→   444→                  checked={config.timed}
+   445→   445→                  onCheckedChange={(v) => setConfig((c) => ({ ...c, timed: v === true }))}
+   446→   446→                />
+   447→   447→              </div>
+   448→   448→              {config.timed && (
+   449→   449→                <div className="space-y-2 pl-6 border-l-2 border-violet-100 dark:border-violet-900/50">
+   450→   450→                  <Label className="text-xs text-muted-foreground">Минут на вопрос</Label>
+   451→   451→                  <RadioGroup
+   452→   452→                    value={String(config.minutesPerQuestion)}
+   453→   453→                    onValueChange={(v) => setConfig((c) => ({ ...c, minutesPerQuestion: Number(v) }))}
+   454→   454→                    className="flex gap-4 flex-wrap"
+   455→   455→                  >
+   456→   456→                    {[
+   457→   457→                      { v: 0.5, label: '30 сек', desc: 'блиц' },
+   458→   458→                      { v: 1, label: '1 мин', desc: 'стандарт' },
+   459→   459→                      { v: 1.5, label: '1.5 мин', desc: 'спокойно' },
+   460→   460→                      { v: 2, label: '2 мин', desc: 'экзамен' },
+   461→   461→                    ].map((opt) => (
+   462→   462→                      <div key={opt.v} className="flex items-center gap-2">
+   463→   463→                        <RadioGroupItem value={String(opt.v)} id={`t-${opt.v}`} />
+   464→   464→                        <Label htmlFor={`t-${opt.v}`} className="text-sm cursor-pointer">
+   465→   465→                          <span className="font-medium">{opt.label}</span>
+   466→   466→                          <span className="text-[10px] text-muted-foreground ml-1">({opt.desc})</span>
+   467→   467→                        </Label>
+   468→   468→                      </div>
+   469→   469→                    ))}
+   470→   470→                  </RadioGroup>
+   471→   471→                </div>
+   472→   472→              )}
+   473→   473→            </div>
+   474→   474→          </CardContent>
+   475→   475→          <CardFooter className="border-t bg-muted/30 py-4">
+   476→   476→            <Button onClick={startQuiz} size="lg" className="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-lg shadow-violet-500/30">
+   477→   477→              <Play className="w-5 h-5 mr-2" />
+   478→   478→              Начать квиз · {Math.min(config.questionCount, maxQuestions)} вопросов
+   479→   479→            </Button>
+   480→   480→          </CardFooter>
+   481→   481→        </Card>
+   482→   482→
+   483→   483→        {/* Tips card */}
+   484→   484→        <Card className="bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900">
+   485→   485→          <CardContent className="pt-6">
+   486→   486→            <div className="flex items-start gap-3">
+   487→   487→              <Sparkles className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+   488→   488→              <div className="text-sm text-amber-900 dark:text-amber-100 leading-relaxed">
+   489→   489→                <strong>Совет:</strong> Квиз сохраняет прогресс в общую статистику (XP, серия дней,
+   490→   490→                ошибки) — как и обычный Тест. Если ответите неверно, билет попадёт в «Ошибки» для
+   491→   491→                отработки. Горячие клавиши: <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">1</kbd>–<kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">4</kbd> для ответа, <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">Enter</kbd> для следующего.
+   492→   492→              </div>
+   493→   493→            </div>
+   494→   494→          </CardContent>
+   495→   495→        </Card>
+   496→   496→      </div>
+   497→   497→    )
+   498→   498→  }
+   499→   499→
+   500→   500→  // =====================================================================
+   501→   501→  // RUNNING PHASE
+   502→   502→  // =====================================================================
+   503→   503→  if (phase === 'running') {
+   504→   504→    const q = questions[currentIndex]
+   505→   505→    if (!q) return <div className="text-center py-12 text-muted-foreground">Нет вопросов</div>
+   506→   506→
+   507→   507→    const totalProgress = ((currentIndex + (showResult ? 1 : 0)) / questions.length) * 100
+   508→   508→    const timerPercent = config.timed ? (timeRemainingMs / (config.minutesPerQuestion * 60 * 1000)) * 100 : 0
+   509→   509→    const isTimerCritical = config.timed && timeRemainingMs < 10000 && !showResult
+   510→   510→    const isTimeout = q.selectedAnswer === -1
+   511→   511→
+   512→   512→    return (
+   513→   513→      <div className="space-y-5">
+   514→   514→        {/* Top status bar */}
+   515→   515→        <Card className="border-2 border-violet-200 dark:border-violet-900 bg-gradient-to-r from-violet-50/50 to-fuchsia-50/50 dark:from-violet-950/20 dark:to-fuchsia-950/20">
+   516→   516→          <CardContent className="pt-5 pb-4">
+   517→   517→            <div className="flex items-center justify-between gap-4 flex-wrap">
+   518→   518→              <div className="flex items-center gap-3">
+   519→   519→                <div className="bg-violet-600 text-white rounded-xl p-2 shadow-md shadow-violet-500/30">
+   520→   520→                  <Timer className="w-5 h-5" />
+   521→   521→                </div>
+   522→   522→                <div>
+   523→   523→                  <div className="text-xs text-muted-foreground uppercase tracking-wide">Вопрос</div>
+   524→   524→                  <div className="text-xl font-bold tabular-nums">
+   525→   525→                    {currentIndex + 1} <span className="text-muted-foreground font-normal text-base">/ {questions.length}</span>
+   526→   526→                  </div>
+   527→   527→                </div>
+   528→   528→              </div>
+   529→   529→              {config.timed && (
+   530→   530→                <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border-2 transition-colors ${
+   531→   531→                  isTimerCritical
+   532→   532→                    ? 'border-red-400 bg-red-50 dark:bg-red-950/30 animate-pulse'
+   533→   533→                    : showResult
+   534→   534→                    ? 'border-muted bg-muted/30'
+   535→   535→                    : 'border-violet-300 bg-white dark:bg-card'
+   536→   536→                }`}>
+   537→   537→                  <Clock className={`w-5 h-5 ${isTimerCritical ? 'text-red-500' : 'text-violet-500'}`} />
+   538→   538→                  <div>
+   539→   539→                    <div className="text-xs text-muted-foreground uppercase tracking-wide">Осталось</div>
+   540→   540→                    <div className={`text-xl font-bold tabular-nums font-mono ${isTimerCritical ? 'text-red-600 dark:text-red-400' : ''}`}>
+   541→   541→                      {formatTime(timeRemainingMs)}
+   542→   542→                    </div>
+   543→   543→                  </div>
+   544→   544→                </div>
+   545→   545→              )}
+   546→   546→              <Button variant="ghost" size="sm" onClick={restart} className="text-muted-foreground">
+   547→   547→                <RotateCcw className="w-3.5 h-3.5 mr-1" />
+   548→   548→                Прервать
+   549→   549→              </Button>
+   550→   550→            </div>
+   551→   551→            <Progress value={totalProgress} className="h-1.5 mt-3" />
+   552→   552→          </CardContent>
+   553→   553→        </Card>
+   554→   554→
+   555→   555→        {/* Timer bar (separate from main progress) */}
+   556→   556→        {config.timed && !showResult && (
+   557→   557→          <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
+   558→   558→            <div
+   559→   559→              className={`h-full transition-all duration-100 ease-linear ${
+   560→   560→                isTimerCritical ? 'bg-red-500' : timerPercent < 50 ? 'bg-amber-500' : 'bg-violet-500'
+   561→   561→              }`}
+   562→   562→              style={{ width: `${timerPercent}%` }}
+   563→   563→            />
+   564→   564→          </div>
+   565→   565→        )}
+   566→   566→
+   567→   567→        {/* Question card */}
+   568→   568→        <Card className="border-2">
+   569→   569→          <CardHeader className="pb-3">
+   570→   570→            <div className="flex items-center justify-between gap-2 flex-wrap">
+   571→   571→              <div className="flex items-center gap-2">
+   572→   572→                <Badge className={SECTIONS.find((s) => s.id === q.ticket.section)?.color}>
+   573→   573→                  Раздел {q.ticket.section}
+   574→   574→                </Badge>
+   575→   575→                <Badge variant="outline">{SECTIONS.find((s) => s.id === q.ticket.section)?.short}</Badge>
+   576→   576→                <Badge variant="secondary" className="text-[10px]">№{q.ticket.number}</Badge>
+   577→   577→              </div>
+   578→   578→              {showResult && (
+   579→   579→                <Badge variant={q.isCorrect ? 'default' : 'destructive'} className={q.isCorrect ? 'bg-emerald-600' : ''}>
+   580→   580→                  {q.isCorrect ? (
+   581→   581→                    <>
+   582→   582→                      <CheckCircle2 className="w-3 h-3 mr-1" /> Верно
+   583→   583→                    </>
+   584→   584→                  ) : (
+   585→   585→                    <>
+   586→   586→                      <XCircle className="w-3 h-3 mr-1" /> {isTimeout ? 'Время вышло' : 'Неверно'}
+   587→   587→                    </>
+   588→   588→                  )}
+   589→   589→                </Badge>
+   590→   590→              )}
+   591→   591→            </div>
+   592→   592→          </CardHeader>
+   593→   593→          <CardContent className="space-y-4">
+   594→   594→            <div>
+   595→   595→              <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div>
+   596→   596→              <div className="text-lg leading-relaxed">{q.ticket.question}</div>
+   597→   597→            </div>
+   598→   598→            <Separator />
+   599→   599→            <div className="space-y-2">
+   600→   600→              <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Выберите правильный ответ:</div>
+   601→   601→              {q.options.map((option, idx) => {
+   602→   602→                const isSelected = q.selectedAnswer === idx
+   603→   603→                const showCorrect = showResult && option.isCorrect
+   604→   604→                const showWrong = showResult && isSelected && !option.isCorrect
+   605→   605→                let cls = 'border-2 text-left transition-all '
+   606→   606→                if (!showResult) cls += 'hover:border-violet-400 hover:bg-violet-50/50 dark:hover:bg-violet-950/20 cursor-pointer '
+   607→   607→                else if (showCorrect) cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 '
+   608→   608→                else if (showWrong) cls += 'border-red-500 bg-red-50 dark:bg-red-950/30 '
+   609→   609→                else cls += 'border-border opacity-60 '
+   610→   610→                return (
+   611→   611→                  <button
+   612→   612→                    key={idx}
+   613→   613→                    onClick={() => handleAnswer(idx)}
+   614→   614→                    disabled={showResult}
+   615→   615→                    className={`w-full p-3 rounded-lg ${cls} flex items-start gap-3`}
+   616→   616→                  >
+   617→   617→                    <span
+   618→   618→                      className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${
+   619→   619→                        showCorrect
+   620→   620→                          ? 'bg-emerald-500 text-white'
+   621→   621→                          : showWrong
+   622→   622→                          ? 'bg-red-500 text-white'
+   623→   623→                          : 'bg-muted text-muted-foreground'
+   624→   624→                      }`}
+   625→   625→                    >
+   626→   626→                      {showCorrect ? (
+   627→   627→                        <CheckCircle2 className="w-4 h-4" />
+   628→   628→                      ) : showWrong ? (
+   629→   629→                        <XCircle className="w-4 h-4" />
+   630→   630→                      ) : (
+   631→   631→                        String.fromCharCode(65 + idx)
+   632→   632→                      )}
+   633→   633→                    </span>
+   634→   634→                    <span className="text-sm leading-relaxed flex-1 pt-0.5">{option.text}</span>
+   635→   635→                  </button>
+   636→   636→                )
+   637→   637→              })}
+   638→   638→            </div>
+   639→   639→
+   640→   640→            {showResult && (
+   641→   641→              <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+   642→   642→                <Separator />
+   643→   643→                <div
+   644→   644→                  className={`p-3 rounded-lg border-2 ${
+   645→   645→                    q.isCorrect
+   646→   646→                      ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30'
+   647→   647→                      : 'border-red-300 bg-red-50 dark:bg-red-950/30'
+   648→   648→                  }`}
+   649→   649→                >
+   650→   650→                  <div
+   651→   651→                    className={`text-sm font-medium ${
+   652→   652→                      q.isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
+   653→   653→                    }`}
+   654→   654→                  >
+   655→   655→                    {q.isCorrect ? '✅ Верно!' : isTimeout ? '⏰ Время вышло!' : '❌ Неправильно!'}
+   656→   656→                  </div>
+   657→   657→                  <div className="text-xs text-muted-foreground mt-1">
+   658→   658→                    {q.isCorrect
+   659→   659→                      ? `+${xpForRating(4)} XP · Затрачено ${formatTime(q.timeSpentMs)}`
+   660→   660→                      : `+${xpForRating(0)} XP · Правильный ответ отмечен зелёным`}
+   661→   661→                  </div>
+   662→   662→                </div>
+   663→   663→                {q.ticket.logic && (
+   664→   664→                  <div>
+   665→   665→                    <div className="text-xs text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
+   666→   666→                      <Brain className="w-3 h-3" />
+   667→   667→                      Логика
+   668→   668→                    </div>
+   669→   669→                    <div className="text-sm text-muted-foreground leading-relaxed">{q.ticket.logic}</div>
+   670→   670→                  </div>
+   671→   671→                )}
+   672→   672→                {q.ticket.mnemonic && (
+   673→   673→                  <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg">
+   674→   674→                    <div className="text-xs text-amber-700 dark:text-amber-300 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
+   675→   675→                      <Sparkles className="w-3 h-3" />
+   676→   676→                      Мнемоника
+   677→   677→                    </div>
+   678→   678→                    <div className="text-sm text-amber-900 dark:text-amber-100">{q.ticket.mnemonic}</div>
+   679→   679→                  </div>
+   680→   680→                )}
+   681→   681→              </div>
+   682→   682→            )}
+   683→   683→          </CardContent>
+   684→   684→          <CardFooter className="flex justify-between items-center w-full pt-3 border-t">
+   685→   685→            <Button variant="outline" size="sm" onClick={goToPrev} disabled={currentIndex === 0 || !showResult}>
+   686→   686→              <ChevronLeft className="w-4 h-4 mr-1" />
+   687→   687→              Назад
+   688→   688→            </Button>
+   689→   689→            <div className="text-xs text-muted-foreground">
+   690→   690→              {showResult
+   691→   691→                ? currentIndex === questions.length - 1
+   692→   692→                  ? 'Нажми «Завершить»'
+   693→   693→                  : 'Нажми «Далее»'
+   694→   694→                : 'Выбери вариант ответа'}
+   695→   695→            </div>
+   696→   696→            <Button
+   697→   697→              variant={showResult ? 'default' : 'outline'}
+   698→   698→              size="sm"
+   699→   699→              onClick={goToNext}
+   700→   700→              disabled={!showResult}
+   701→   701→              className={showResult ? 'bg-violet-600 hover:bg-violet-700' : ''}
+   702→   702→            >
+   703→   703→              {currentIndex === questions.length - 1 ? (
+   704→   704→                <>
+   705→   705→                  Завершить <Trophy className="w-4 h-4 ml-1" />
+   706→   706→                </>
+   707→   707→              ) : (
+   708→   708→                <>
+   709→   709→                  Далее <ChevronRight className="w-4 h-4 ml-1" />
+   710→   710→                </>
+   711→   711→              )}
+   712→   712→            </Button>
+   713→   713→          </CardFooter>
+   714→   714→        </Card>
+   715→   715→
+   716→   716→        {/* Mini-map of all questions */}
+   717→   717→        <Card>
+   718→   718→          <CardContent className="pt-5 pb-4">
+   719→   719→            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Карта ответов</div>
+   720→   720→            <div className="flex flex-wrap gap-1.5">
+   721→   721→              {questions.map((qq, i) => {
+   722→   722→                let bg = 'bg-muted hover:bg-muted/80'
+   723→   723→                if (qq.isCorrect === true) bg = 'bg-emerald-500 hover:bg-emerald-600'
+   724→   724→                else if (qq.isCorrect === false) bg = 'bg-red-500 hover:bg-red-600'
+   725→   725→                else if (i === currentIndex) bg = 'bg-violet-500 ring-2 ring-violet-300 ring-offset-1'
+   726→   726→                return (
+   727→   727→                  <button
+   728→   728→                    key={i}
+   729→   729→                    onClick={() => {
+   730→   730→                      if (i < currentIndex || (i === currentIndex && showResult)) {
+   731→   731→                        setCurrentIndex(i)
+   732→   732→                        setShowResult(qq.isCorrect !== null)
+   733→   733→                        setQuestionStartedAt(Date.now())
+   734→   734→                      }
+   735→   735→                    }}
+   736→   736→                    disabled={i > currentIndex}
+   737→   737→                    className={`quiz-mini-cell w-7 h-7 rounded text-xs font-bold text-white ${bg} ${
+   738→   738→                      i > currentIndex ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer'
+   739→   739→                    }`}
+   740→   740→                    title={`Вопрос ${i + 1}${qq.isCorrect === true ? ' · верно' : qq.isCorrect === false ? ' · неверно' : ''}`}
+   741→   741→                  >
+   742→   742→                    {i + 1}
+   743→   743→                  </button>
+   744→   744→                )
+   745→   745→              })}
+   746→   746→            </div>
+   747→   747→          </CardContent>
+   748→   748→        </Card>
+   749→   749→      </div>
+   750→   750→    )
+   751→   751→  }
+   752→   752→
+   753→   753→  // =====================================================================
+   754→   754→  // RESULTS PHASE
+   755→   755→  // =====================================================================
+   756→   756→  if (phase === 'results' && result) {
+   757→   757→    const correctCount = result.questions.filter((q) => q.isCorrect).length
+   758→   758→    const wrongCount = result.questions.length - correctCount
+   759→   759→    const accuracy = result.questions.length > 0 ? Math.round((correctCount / result.questions.length) * 100) : 0
+   760→   760→    const avgTimePerQuestion = result.questions.length > 0 ? result.totalTimeMs / result.questions.length : 0
+   761→   761→
+   762→   762→    // Time analysis
+   763→   763→    const sortedByTime = [...result.questions].sort((a, b) => b.timeSpentMs - a.timeSpentMs)
+   764→   764→    const slowestQuestion = sortedByTime[0]
+   765→   765→    const fastestCorrect = [...result.questions].filter((q) => q.isCorrect).sort((a, b) => a.timeSpentMs - b.timeSpentMs)[0]
+   766→   766→
+   767→   767→    // Performance grade
+   768→   768→    let grade: { label: string; color: string; icon: typeof Trophy } = { label: 'Попробуйте ещё', color: 'text-red-500', icon: RotateCcw }
+   769→   769→    if (accuracy >= 90) grade = { label: 'Отлично!', color: 'text-emerald-500', icon: Award }
+   770→   770→    else if (accuracy >= 75) grade = { label: 'Хорошо', color: 'text-violet-500', icon: Trophy }
+   771→   771→    else if (accuracy >= 50) grade = { label: 'Неплохо', color: 'text-amber-500', icon: TrendingUp }
+   772→   772→    else if (accuracy >= 25) grade = { label: 'Есть над чем поработать', color: 'text-orange-500', icon: Target }
+   773→   773→
+   774→   774→    const GradeIcon = grade.icon
+   775→   775→
+   776→   776→    return (
+   777→   777→      <div className="space-y-5">
+   778→   778→        {/* Hero results card */}
+   779→   779→        <Card className={`border-2 overflow-hidden relative ${accuracy >= 90 ? 'sparkle' : ''}`}>
+   780→   780→          <div
+   781→   781→            className="absolute inset-0 opacity-[0.08] pointer-events-none"
+   782→   782→            style={{
+   783→   783→              backgroundImage: `radial-gradient(circle at 30% 30%, ${accuracy >= 75 ? 'rgba(16,185,129,0.5)' : 'rgba(139,92,246,0.5)'} 0%, transparent 50%), radial-gradient(circle at 70% 70%, ${accuracy >= 75 ? 'rgba(16,185,129,0.3)' : 'rgba(217,70,239,0.3)'} 0%, transparent 50%)`,
+   784→   784→            }}
+   785→   785→          />
+   786→   786→          <CardContent className="pt-8 pb-8 relative">
+   787→   787→            <div className="text-center">
+   788→   788→              <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br ${accuracy >= 75 ? 'from-emerald-400 to-emerald-600' : 'from-violet-400 to-fuchsia-600'} text-white shadow-lg mb-4`}>
+   789→   789→                <GradeIcon className="w-8 h-8" />
+   790→   790→              </div>
+   791→   791→              <div className={`text-5xl font-bold tabular-nums ${grade.color} mb-1 number-pop`}>{accuracy}%</div>
+   792→   792→              <div className={`text-lg font-medium ${grade.color} mb-1`}>{grade.label}</div>
+   793→   793→              <div className="text-sm text-muted-foreground">
+   794→   794→                {correctCount} из {result.questions.length} верно · {formatTime(result.totalTimeMs)}
+   795→   795→              </div>
+   796→   796→            </div>
+   797→   797→
+   798→   798→            {/* Stat grid */}
+   799→   799→            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+   800→   800→              <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-center">
+   801→   801→                <CheckCircle2 className="w-5 h-5 text-emerald-500 mx-auto mb-1" />
+   802→   802→                <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{correctCount}</div>
+   803→   803→                <div className="text-[11px] text-muted-foreground">верных</div>
+   804→   804→              </div>
+   805→   805→              <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 text-center">
+   806→   806→                <XCircle className="w-5 h-5 text-red-500 mx-auto mb-1" />
+   807→   807→                <div className="text-2xl font-bold text-red-600 dark:text-red-400 tabular-nums">{wrongCount}</div>
+   808→   808→                <div className="text-[11px] text-muted-foreground">ошибок</div>
+   809→   809→              </div>
+   810→   810→              <div className="p-3 rounded-lg bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-900 text-center">
+   811→   811→                <Clock className="w-5 h-5 text-violet-500 mx-auto mb-1" />
+   812→   812→                <div className="text-2xl font-bold text-violet-600 dark:text-violet-400 tabular-nums">{formatTime(avgTimePerQuestion)}</div>
+   813→   813→                <div className="text-[11px] text-muted-foreground">среднее/вопрос</div>
+   814→   814→              </div>
+   815→   815→              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-center">
+   816→   816→                <Zap className="w-5 h-5 text-amber-500 mx-auto mb-1" />
+   817→   817→                <div className="text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+   818→   818→                  +{result.questions.reduce((acc, q) => acc + xpForRating(q.isCorrect ? 4 : 0), 0)}
+   819→   819→                </div>
+   820→   820→                <div className="text-[11px] text-muted-foreground">XP заработано</div>
+   821→   821→              </div>
+   822→   822→            </div>
+   823→   823→          </CardContent>
+   824→   824→        </Card>
+   825→   825→
+   826→   826→        {/* Actions */}
+   827→   827→        <div className="flex gap-3 flex-wrap">
+   828→   828→          <Button onClick={startQuiz} size="lg" className="flex-1 min-w-[200px] bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-lg shadow-violet-500/30">
+   829→   829→            <RotateCcw className="w-4 h-4 mr-2" />
+   830→   830→            Новый квиз
+   831→   831→          </Button>
+   832→   832→          <Button onClick={restart} size="lg" variant="outline" className="flex-1 min-w-[200px]">
+   833→   833→            <Target className="w-4 h-4 mr-2" />
+   834→   834→            Изменить настройки
+   835→   835→          </Button>
+   836→   836→        </div>
+   837→   837→
+   838→   838→        {/* Export results */}
+   839→   839→        <Card className="bg-muted/30 border-dashed">
+   840→   840→          <CardContent className="py-4">
+   841→   841→            <div className="flex items-center justify-between gap-3 flex-wrap">
+   842→   842→              <div className="flex items-center gap-2 min-w-0">
+   843→   843→                <div className="w-9 h-9 rounded-lg bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center flex-shrink-0">
+   844→   844→                  <Download className="w-4 h-4" />
+   845→   845→                </div>
+   846→   846→                <div className="min-w-0">
+   847→   847→                  <div className="text-sm font-medium">Сохранить результат квиза</div>
+   848→   848→                  <div className="text-xs text-muted-foreground">Все вопросы, ответы, время и итоги — для отслеживания прогресса</div>
+   849→   849→                </div>
+   850→   850→              </div>
+   851→   851→              <div className="flex gap-2 flex-shrink-0">
+   852→   852→                <Button
+   853→   853→                  variant="outline"
+   854→   854→                  size="sm"
+   855→   855→                  onClick={() => {
+   856→   856→                    const csv = buildQuizResultCsv(result)
+   857→   857→                    const ts = new Date(result.endedAt).toISOString().replace(/[:.]/g, '-').slice(0, 19)
+   858→   858→                    downloadTextFile(`1c-pro-quiz-${ts}.csv`, csv, 'text/csv;charset=utf-8;')
+   859→   859→                  }}
+   860→   860→                >
+   861→   861→                  <FileSpreadsheet className="w-4 h-4 mr-1.5" />
+   862→   862→                  CSV
+   863→   863→                </Button>
+   864→   864→                <Button
+   865→   865→                  variant="outline"
+   866→   866→                  size="sm"
+   867→   867→                  onClick={() => {
+   868→   868→                    const json = buildQuizResultJson(result)
+   869→   869→                    const ts = new Date(result.endedAt).toISOString().replace(/[:.]/g, '-').slice(0, 19)
+   870→   870→                    downloadTextFile(`1c-pro-quiz-${ts}.json`, json, 'application/json;charset=utf-8;')
+   871→   871→                  }}
+   872→   872→                >
+   873→   873→                  <FileJson className="w-4 h-4 mr-1.5" />
+   874→   874→                  JSON
+   875→   875→                </Button>
+   876→   876→              </div>
+   877→   877→            </div>
+   878→   878→          </CardContent>
+   879→   879→        </Card>
+   880→   880→
+   881→   881→        {/* Section breakdown */}
+   882→   882→        <Card>
+   883→   883→          <CardHeader className="pb-3">
+   884→   884→            <CardTitle className="flex items-center gap-2 text-base">
+   885→   885→              <Layers className="w-4 h-4 text-violet-500" />
+   886→   886→              Разбор по разделам
+   887→   887→            </CardTitle>
+   888→   888→          </CardHeader>
+   889→   889→          <CardContent className="space-y-3">
+   890→   890→            {sectionStats.map(({ section, total, correct }) => {
+   891→   891→              const percent = Math.round((correct / total) * 100)
+   892→   892→              return (
+   893→   893→                <div key={section.id} className="flex items-center gap-3">
+   894→   894→                  <Badge className={`${section.color} flex-shrink-0 w-8 justify-center`}>{section.id}</Badge>
+   895→   895→                  <div className="flex-1 min-w-0">
+   896→   896→                    <div className="flex items-center justify-between gap-2 mb-1">
+   897→   897→                      <span className="text-sm font-medium truncate">{section.short}</span>
+   898→   898→                      <span className="text-xs text-muted-foreground tabular-nums flex-shrink-0">
+   899→   899→                        {correct}/{total} · {percent}%
+   900→   900→                      </span>
+   901→   901→                    </div>
+   902→   902→                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+   903→   903→                      <div
+   904→   904→                        className={`h-full transition-all duration-500 ${
+   905→   905→                          percent >= 75 ? 'bg-emerald-500' : percent >= 50 ? 'bg-amber-500' : 'bg-red-500'
+   906→   906→                        }`}
+   907→   907→                        style={{ width: `${percent}%` }}
+   908→   908→                      />
+   909→   909→                    </div>
+   910→   910→                  </div>
+   911→   911→                </div>
+   912→   912→              )
+   913→   913→            })}
+   914→   914→          </CardContent>
+   915→   915→        </Card>
+   916→   916→
+   917→   917→        {/* Time analysis */}
+   918→   918→        <Card>
+   919→   919→          <CardHeader className="pb-3">
+   920→   920→            <CardTitle className="flex items-center gap-2 text-base">
+   921→   921→              <Clock className="w-4 h-4 text-violet-500" />
+   922→   922→              Анализ времени
+   923→   923→            </CardTitle>
+   924→   924→          </CardHeader>
+   925→   925→          <CardContent className="space-y-3">
+   926→   926→            {slowestQuestion && (
+   927→   927→              <div className="flex items-start gap-3 p-3 rounded-lg bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900">
+   928→   928→                <Flag className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
+   929→   929→                <div className="flex-1 min-w-0">
+   930→   930→                  <div className="text-xs font-medium text-orange-700 dark:text-orange-300 uppercase tracking-wide">
+   931→   931→                    Самый долгий · {formatTime(slowestQuestion.timeSpentMs)}
+   932→   932→                  </div>
+   933→   933→                  <div className="text-sm mt-1 line-clamp-2">{slowestQuestion.ticket.question}</div>
+   934→   934→                  <div className="text-xs text-muted-foreground mt-1">
+   935→   935→                    Раздел {slowestQuestion.ticket.section} · {slowestQuestion.isCorrect ? '✅ верно' : '❌ неверно'}
+   936→   936→                  </div>
+   937→   937→                </div>
+   938→   938→              </div>
+   939→   939→            )}
+   940→   940→            {fastestCorrect && (
+   941→   941→              <div className="flex items-start gap-3 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900">
+   942→   942→                <Zap className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+   943→   943→                <div className="flex-1 min-w-0">
+   944→   944→                  <div className="text-xs font-medium text-emerald-700 dark:text-emerald-300 uppercase tracking-wide">
+   945→   945→                    Быстрый верный · {formatTime(fastestCorrect.timeSpentMs)}
+   946→   946→                  </div>
+   947→   947→                  <div className="text-sm mt-1 line-clamp-2">{fastestCorrect.ticket.question}</div>
+   948→   948→                  <div className="text-xs text-muted-foreground mt-1">Раздел {fastestCorrect.ticket.section}</div>
+   949→   949→                </div>
+   950→   950→              </div>
+   951→   951→            )}
+   952→   952→          </CardContent>
+   953→   953→        </Card>
+   954→   954→
+   955→   955→        {/* All questions review */}
+   956→   956→        <Card>
+   957→   957→          <CardHeader className="pb-3">
+   958→   958→            <CardTitle className="flex items-center gap-2 text-base">
+   959→   959→              <Brain className="w-4 h-4 text-violet-500" />
+   960→   960→              Все вопросы ({result.questions.length})
+   961→   961→            </CardTitle>
+   962→   962→          </CardHeader>
+   963→   963→          <CardContent>
+   964→   964→            <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+   965→   965→              {result.questions.map((q, i) => (
+   966→   966→                <div
+   967→   967→                  key={i}
+   968→   968→                  className={`p-3 rounded-lg border ${
+   969→   969→                    q.isCorrect
+   970→   970→                      ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50/30 dark:bg-emerald-950/10'
+   971→   971→                      : 'border-red-200 dark:border-red-900 bg-red-50/30 dark:bg-red-950/10'
+   972→   972→                  }`}
+   973→   973→                >
+   974→   974→                  <div className="flex items-start gap-2">
+   975→   975→                    <span
+   976→   976→                      className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white ${
+   977→   977→                        q.isCorrect ? 'bg-emerald-500' : 'bg-red-500'
+   978→   978→                      }`}
+   979→   979→                    >
+   980→   980→                      {i + 1}
+   981→   981→                    </span>
+   982→   982→                    <div className="flex-1 min-w-0">
+   983→   983→                      <div className="text-sm leading-snug line-clamp-2">{q.ticket.question}</div>
+   984→   984→                      <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
+   985→   985→                        <Badge variant="outline" className="text-[10px] py-0">Раздел {q.ticket.section}</Badge>
+   986→   986→                        <span>⏱ {formatTime(q.timeSpentMs)}</span>
+   987→   987→                        <span className={q.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>
+   988→   988→                          {q.isCorrect ? '✓ верно' : '✗ неверно'}
+   989→   989→                        </span>
+   990→   990→                      </div>
+   991→   991→                    </div>
+   992→   992→                  </div>
+   993→   993→                </div>
+   994→   994→              ))}
+   995→   995→            </div>
+   996→   996→          </CardContent>
+   997→   997→        </Card>
+   998→   998→      </div>
+   999→   999→    )
+  1000→  1000→  }
+  1001→  1001→
+  1002→  1002→  return null
+  1003→  1003→}
+  1004→  1004→

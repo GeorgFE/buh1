@@ -864,3 +864,269 @@ button:active:not(:disabled) {
   animation: count-up 350ms ease-out;
 }
 
+
+/* === Round 9 enhancements — visual polish + new component styles === */
+
+/* Brighter secondary text in dark mode (VLM: contrast issue) */
+.dark .text-muted-foreground {
+  opacity: 0.85;
+}
+
+/* Stat tile — depth + interactive press feedback */
+.stat-tile-press {
+  position: relative;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease-out;
+}
+.stat-tile-press::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at center, oklch(0.7 0.2 295 / 0.08), transparent 60%);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.stat-tile-press:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 20px -8px oklch(0.5 0.2 295 / 0.4);
+}
+.stat-tile-press:hover::after {
+  opacity: 1;
+}
+.stat-tile-press:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Hero gradient progress — brighter track + glow */
+.progress-track-bright {
+  background: linear-gradient(90deg, oklch(0.92 0.04 295), oklch(0.92 0.04 330));
+}
+.dark .progress-track-bright {
+  background: linear-gradient(90deg, oklch(0.25 0.06 295 / 0.7), oklch(0.25 0.06 330 / 0.7));
+}
+.progress-fill-glow {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, oklch(0.55 0.25 295), oklch(0.6 0.28 320), oklch(0.55 0.25 295));
+  background-size: 200% 100%;
+  animation: gradient-shift 3s linear infinite;
+  box-shadow: 0 0 12px oklch(0.65 0.25 320 / 0.5);
+}
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* Command palette — custom scrollbar */
+.palette-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.palette-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.palette-scroll::-webkit-scrollbar-thumb {
+  background: oklch(0.7 0.1 295 / 0.3);
+  border-radius: 3px;
+}
+
+/* Achievement gallery card — animated unlock glow */
+.gallery-card-locked {
+  background: linear-gradient(135deg, oklch(0.96 0.005 295), oklch(0.97 0 0));
+  filter: saturate(0.4);
+  transition: filter 250ms ease-out, transform 200ms ease-out;
+}
+.dark .gallery-card-locked {
+  background: linear-gradient(135deg, oklch(0.22 0.01 295), oklch(0.2 0 0));
+}
+.gallery-card-locked:hover {
+  filter: saturate(0.7);
+  transform: translateY(-2px);
+}
+.gallery-card-unlocked {
+  position: relative;
+  background: linear-gradient(135deg, oklch(0.97 0.05 295), oklch(0.97 0.05 330));
+  transition: transform 200ms ease-out;
+}
+.dark .gallery-card-unlocked {
+  background: linear-gradient(135deg, oklch(0.27 0.06 295), oklch(0.27 0.06 330));
+}
+.gallery-card-unlocked::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at top right, oklch(0.7 0.2 295 / 0.15), transparent 60%);
+  pointer-events: none;
+}
+.gallery-card-unlocked:hover {
+  transform: translateY(-3px) scale(1.01);
+}
+
+/* Daily challenge widget — gradient ring */
+@keyframes ring-rotate {
+  to { transform: rotate(360deg); }
+}
+.daily-ring {
+  background: conic-gradient(from 0deg, oklch(0.6 0.25 295), oklch(0.65 0.28 320), oklch(0.55 0.25 295));
+  animation: ring-rotate 8s linear infinite;
+}
+
+/* Floating action chip — pill with hover lift */
+.action-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid oklch(0.9 0.02 295);
+  background: oklch(0.99 0.005 295);
+}
+.dark .action-chip {
+  border-color: oklch(0.3 0.04 295);
+  background: oklch(0.18 0.02 295);
+}
+.action-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -2px oklch(0.5 0.2 295 / 0.3);
+  border-color: oklch(0.7 0.2 295);
+}
+
+/* Section badge — subtle inner highlight */
+.section-badge {
+  position: relative;
+  overflow: hidden;
+}
+.section-badge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.4), transparent);
+  pointer-events: none;
+}
+
+/* Number ticker — count-up animation */
+.ticker-num {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Soft pulse for live indicator */
+@keyframes live-dot {
+  0%, 100% {
+    box-shadow: 0 0 0 0 oklch(0.7 0.2 145 / 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 4px oklch(0.7 0.2 145 / 0.2);
+  }
+}
+.live-dot {
+  animation: live-dot 1.8s ease-in-out infinite;
+}
+
+/* Achievement tier colors — for gallery grid tiers */
+.tier-bronze { background: linear-gradient(135deg, oklch(0.78 0.13 60), oklch(0.7 0.11 50)); }
+.tier-silver { background: linear-gradient(135deg, oklch(0.85 0.02 280), oklch(0.75 0.02 270)); }
+.tier-gold { background: linear-gradient(135deg, oklch(0.85 0.15 85), oklch(0.75 0.15 75)); }
+.tier-platinum { background: linear-gradient(135deg, oklch(0.78 0.18 200), oklch(0.7 0.16 190)); }
+.tier-diamond { background: linear-gradient(135deg, oklch(0.78 0.2 320), oklch(0.7 0.22 310)); }
+
+/* Empty state hero card */
+.empty-hero {
+  position: relative;
+  overflow: hidden;
+}
+.empty-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 30% 30%, oklch(0.7 0.2 295 / 0.08), transparent 60%),
+    radial-gradient(circle at 70% 70%, oklch(0.7 0.2 330 / 0.08), transparent 60%);
+  pointer-events: none;
+}
+
+/* Focus ring — accessible + elegant */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px oklch(0.99 0 0), 0 0 0 4px oklch(0.65 0.25 295);
+}
+
+/* Subtle bottom-shadow for sticky elements */
+.shadow-sticky {
+  box-shadow: 0 4px 20px -8px oklch(0.4 0.15 295 / 0.2);
+}
+
+/* ===== Task 5-b style polish ===== */
+
+/* Flashcard flip animation */
+@keyframes flashcard-flip {
+  0% {
+    transform: perspective(600px) rotateX(0deg);
+    opacity: 0;
+  }
+  50% {
+    transform: perspective(600px) rotateX(-10deg);
+    opacity: 0.5;
+  }
+  100% {
+    transform: perspective(600px) rotateX(0deg);
+    opacity: 1;
+  }
+}
+.flashcard-reveal {
+  animation: flashcard-flip 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Answer option left-border accent */
+.answer-option-a { border-left: 3px solid oklch(0.65 0.2 145); }
+.answer-option-b { border-left: 3px solid oklch(0.65 0.2 230); }
+.answer-option-c { border-left: 3px solid oklch(0.65 0.2 80); }
+.answer-option-d { border-left: 3px solid oklch(0.65 0.2 295); }
+
+/* Question progress mini-bar */
+.question-progress-bar {
+  height: 2px;
+  background: linear-gradient(90deg, oklch(0.6 0.25 295), oklch(0.65 0.28 320));
+  transition: width 300ms ease-out;
+  border-radius: 1px;
+}
+
+/* Answer option hover lift */
+.answer-option-hover {
+  transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.answer-option-hover:hover:not(:disabled) {
+  transform: scale(1.005);
+  box-shadow: 0 2px 8px -2px oklch(0.5 0.15 295 / 0.15);
+}
+
+/* Flashcard answer left-border pulse animation */
+@keyframes border-pulse-glow {
+  0%, 100% {
+    border-color: oklch(0.7 0.2 145 / 0.6);
+  }
+  50% {
+    border-color: oklch(0.7 0.2 145);
+  }
+}
+.flashcard-border-pulse {
+  animation: border-pulse-glow 2s ease-in-out infinite;
+}
+
+/* Mini accuracy ring */
+@keyframes accuracy-ring-fill {
+  from {
+    stroke-dashoffset: 44;
+  }
+}
+.accuracy-ring-animated {
+  animation: accuracy-ring-fill 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
