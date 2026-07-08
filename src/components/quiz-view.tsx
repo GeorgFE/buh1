@@ -32,8 +32,6 @@ import {
   Download,
   FileJson,
   FileSpreadsheet,
-  Volume2,
-  VolumeX,
 } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS, type Ticket } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
@@ -50,7 +48,6 @@ import {
 } from '@/lib/anki-sm2'
 import { addMistake, removeMistake } from '@/lib/mistakes'
 import { buildQuizResultCsv, buildQuizResultJson, downloadTextFile, recordQuizResult } from '@/lib/quiz-export'
-import { playCorrectSound, playWrongSound, playAchievementSound, isSoundsEnabled, setSoundsEnabled } from '@/lib/sound-effects'
 
 type Phase = 'setup' | 'running' | 'results'
 
@@ -110,7 +107,6 @@ export function QuizView() {
   const [timeRemainingMs, setTimeRemainingMs] = useState(0)
   const [questionStartedAt, setQuestionStartedAt] = useState(0)
   const [quizStartedAt, setQuizStartedAt] = useState(0)
-  const [soundsOn, setSoundsOn] = useState(() => isSoundsEnabled())
 
   // Refs for timer interval (avoid stale closures)
   const quizStartedAtRef = useRef(0)
@@ -198,9 +194,6 @@ export function QuizView() {
       } else {
         addMistake(q.ticket.id)
       }
-
-      // Play sound effect
-      if (isCorrect) playCorrectSound(); else playWrongSound()
     },
     [showResult, phase, questions, currentIndex, questionStartedAt],
   )
@@ -221,12 +214,6 @@ export function QuizView() {
       setPhase('results')
       // Сохраняем в историю квизов (для достижения «Идеальный квиз»).
       recordQuizResult(finalResult)
-      // Play achievement sound if >=80% accuracy
-      const correctCount = finalResult.questions.filter((qq) => qq.isCorrect).length
-      const accuracy = finalResult.questions.length > 0 ? (correctCount / finalResult.questions.length) * 100 : 0
-      if (accuracy >= 80) {
-        setTimeout(() => playAchievementSound(), 300)
-      }
       return
     }
     setCurrentIndex(currentIndex + 1)
@@ -486,23 +473,10 @@ export function QuizView() {
             </div>
           </CardContent>
           <CardFooter className="border-t bg-muted/30 py-4">
-            <div className="w-full space-y-3">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium flex items-center gap-2 cursor-pointer" htmlFor="sounds-toggle">
-                  {soundsOn ? <Volume2 className="w-4 h-4 text-violet-500" /> : <VolumeX className="w-4 h-4 text-muted-foreground" />}
-                  Звуковые эффекты
-                </Label>
-                <Checkbox
-                  id="sounds-toggle"
-                  checked={soundsOn}
-                  onCheckedChange={(v) => { const next = v === true; setSoundsOn(next); setSoundsEnabled(next) }}
-                />
-              </div>
-              <Button onClick={startQuiz} size="lg" className="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-lg shadow-violet-500/30">
-                <Play className="w-5 h-5 mr-2" />
-                Начать квиз · {Math.min(config.questionCount, maxQuestions)} вопросов
-              </Button>
-            </div>
+            <Button onClick={startQuiz} size="lg" className="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-lg shadow-violet-500/30">
+              <Play className="w-5 h-5 mr-2" />
+              Начать квиз · {Math.min(config.questionCount, maxQuestions)} вопросов
+            </Button>
           </CardFooter>
         </Card>
 

@@ -1,10 +1,17 @@
 // Генератор дистракторов (неправильных вариантов ответов)
+//
+// Приоритет источников вариантов:
+// 1. ticket.options — исходные варианты из оригинального экзамена (если задано ≥2).
+//    Правильный вариант определяется по ticket.correctOption (или ticket.answer).
+// 2. ticket.correctOption + сгенерированные дистракторы — если задан только
+//    правильный вариант из оригинала, но нет списка вариантов.
+// 3. ticket.answer + сгенерированные дистракторы — fallback для старых билетов.
 import { ALL_TICKETS as TICKETS, type Ticket } from './tickets-data'
 
 const distractorCache = new Map<string, string[]>()
 
 function getSectionPool(section: number): string[] {
-  return TICKETS.filter(t => t.section === section).map(t => t.answer).filter(a => a.length > 10 && a.length < 200)
+  return TICKETS.filter(t => t.section === section).map(t => t.correctOption ?? t.answer).filter(a => a.length > 10 && a.length < 200)
 }
 
 const templateDistractors: Record<string, string[]> = {
@@ -35,9 +42,36 @@ const specificDistractors: { match: RegExp; distractors: string[] }[] = [
   { match: /Всегда/i, distractors: ['Только при определённых условиях', 'Никогда', 'Только в НУ'] },
 ]
 
+/**
+ * Возвращает точный текст правильного варианта ответа.
+ * Приоритет: ticket.correctOption → ticket.answer.
+ */
+export function getCorrectText(ticket: Ticket): string {
+  return ticket.correctOption ?? ticket.answer
+}
+
+/**
+ * Нормализация строки для сравнения (без пунктуации, без регистра).
+ */
+function normalize(s: string): string {
+  return s.toLowerCase().replace(/[«»"'/\\.,!?;:]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
 function generateDistractors(ticket: Ticket): string[] {
   const result: string[] = []
-  const correct = ticket.answer
+  const correct = getCorrectText(ticket)
+
+  // Если в билете задан исходный список вариантов — дистракторы берём из него.
+  if (ticket.options && ticket.options.length >= 2) {
+    const correctNorm = normalize(correct)
+    for (const opt of ticket.options) {
+      if (normalize(opt) !== correctNorm && !result.includes(opt)) result.push(opt)
+    }
+    // Если после отбора правильного осталось <3 — добиваем генератором ниже.
+    if (result.length >= 3) return result.slice(0, 3)
+  }
+
+  // Иначе — генерируем дистракторы по шаблонам.
   for (const { match, distractors } of specificDistractors) {
     if (match.test(correct) || match.test(ticket.question)) {
       for (const d of distractors) { if (d !== correct && !result.includes(d)) result.push(d) }
@@ -66,9 +100,35 @@ export function getDistractors(ticket: Ticket): string[] {
 
 export type QuestionOption = { text: string; isCorrect: boolean }
 
+/**
+ * Возвращает перемешанный список вариантов ответа.
+ * Приоритет:
+ * 1. ticket.options (исходные варианты из оригинала) — если задано ≥2.
+ * 2. correctOption/answer + сгенерированные дистракторы.
+ */
 export function getShuffledOptions(ticket: Ticket): QuestionOption[] {
+  // Кеш перемешанных вариантов не используем — нам нужна случайность каждый раз.
+  const correct = getCorrectText(ticket)
+  const correctNorm = normalize(correct)
+
+  if (ticket.options && ticket.options.length >= 2) {
+    // Используем исходные варианты из оригинала.
+    const options: QuestionOption[] = ticket.options.map(text => ({
+      text,
+      isCorrect: normalize(text) === correctNorm,
+    }))
+    // Если ни один не совпал (что бывает при рассинхроне) — отмечаем первый как правильный.
+    if (!options.some(o => o.isCorrect)) {
+      options[0] = { text: correct, isCorrect: true }
+    }
+    return options.sort(() => Math.random() - 0.5)
+  }
+
+  // Fallback: правильный + сгенерированные дистракторы.
   const distractors = getDistractors(ticket)
-  const options: QuestionOption[] = [{ text: ticket.answer, isCorrect: true }, ...distractors.map(d => ({ text: d, isCorrect: false }))]
+  const options: QuestionOption[] = [
+    { text: correct, isCorrect: true },
+    ...distractors.map(d => ({ text: d, isCorrect: false })),
+  ]
   return options.sort(() => Math.random() - 0.5)
 }
-

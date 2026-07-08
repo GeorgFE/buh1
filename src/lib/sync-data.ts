@@ -14,17 +14,16 @@ const TOKEN_VERSION = 2  // v2 — добавлено поле freezeData
 export type Settings = {
   autoNext: boolean
   onlyDue: boolean
-  flashcardMode: boolean
 }
 
 export function loadSettings(): Settings {
-  if (typeof window === 'undefined') return { autoNext: true, onlyDue: false, flashcardMode: false }
+  if (typeof window === 'undefined') return { autoNext: true, onlyDue: false }
   try {
     const raw = localStorage.getItem(SETTINGS_KEY)
-    if (!raw) return { autoNext: true, onlyDue: false, flashcardMode: false }
-    return { autoNext: true, onlyDue: false, flashcardMode: false, ...JSON.parse(raw) }
+    if (!raw) return { autoNext: true, onlyDue: false }
+    return { autoNext: true, onlyDue: false, ...JSON.parse(raw) }
   } catch {
-    return { autoNext: true, onlyDue: false, flashcardMode: false }
+    return { autoNext: true, onlyDue: false }
   }
 }
 

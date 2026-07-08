@@ -31,7 +31,7 @@ import { shouldAutoStartTour } from '@/lib/onboarding-tour'
 import { shouldAutoShowDigest } from '@/lib/weekly-digest'
 import {
   Brain,
-  Sparkles as SparklesIcon,
+  Sparkles,
   BookOpen,
   GraduationCap,
   Lightbulb,
@@ -398,7 +398,7 @@ export default function Home() {
             </TabsTrigger>
             <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
-                <SparklesIcon className="w-4 h-4" />
+                <Sparkles className="w-4 h-4" />
                 <span className="font-medium text-xs">Мнемо</span>
               </div>
               <span className="text-[10px] text-muted-foreground">{MNEMONICS.length}</span>
