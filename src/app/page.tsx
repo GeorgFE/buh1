@@ -18,6 +18,7 @@ import { StatsView } from '@/components/stats-view'
 import { ExamView } from '@/components/exam-view'
 import { WeakSpotsView } from '@/components/weak-spots-view'
 import { QuizView } from '@/components/quiz-view'
+import { ExpressGuideView } from '@/components/express-guide-view'
 import { GlobalSearch } from '@/components/global-search'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { KeyboardShortcutsHelp, useKeyboardShortcutsHelp } from '@/components/keyboard-shortcuts-help'
@@ -57,7 +58,7 @@ import {
 } from 'lucide-react'
 
 export default function Home() {
-  const [tab, setTab] = useState('anki')
+  const [tab, setTab] = useState('guide')
   const [searchOpen, setSearchOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [focusTicketId, setFocusTicketId] = useState<string | null>(null)
@@ -346,7 +347,14 @@ export default function Home() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid grid-cols-4 sm:grid-cols-7 lg:grid-cols-[repeat(13,minmax(0,1fr))] mb-6 h-auto gap-1 p-1.5 bg-muted/60 backdrop-blur-sm">
+          <TabsList className="grid grid-cols-4 sm:grid-cols-7 lg:grid-cols-[repeat(14,minmax(0,1fr))] mb-6 h-auto gap-1 p-1.5 bg-muted/60 backdrop-blur-sm">
+            <TabsTrigger value="guide" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-amber-50 data-[state=active]:to-orange-50 data-[state=active]:dark:from-amber-950/40 data-[state=active]:dark:to-orange-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-700 dark:data-[state=active]:text-amber-300 ring-2 ring-amber-300/40">
+              <div className="flex items-center gap-1.5">
+                <Zap className="w-4 h-4" />
+                <span className="font-medium text-xs">Методичка</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">60 мин</span>
+            </TabsTrigger>
             <TabsTrigger value="anki" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
                 <Brain className="w-4 h-4" />
@@ -440,6 +448,9 @@ export default function Home() {
             </TabsTrigger>
           </TabsList>
 
+          <TabsContent value="guide" className="mt-0">
+            <ExpressGuideView />
+          </TabsContent>
           <TabsContent value="anki" className="mt-0">
             <AnkiTrainer focusTicketId={focusTicketId} />
           </TabsContent>
@@ -485,6 +496,19 @@ export default function Home() {
       <footer className="border-t bg-gradient-to-b from-background to-violet-50/40 dark:from-background dark:to-violet-950/15 mt-auto">
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+            <div className="space-y-2">
+              <div className="font-semibold flex items-center gap-2 text-foreground">
+                <span className="bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg p-1.5">
+                  <Zap className="w-4 h-4" />
+                </span>
+                Методичка за 60 минут
+              </div>
+              <p className="text-muted-foreground text-xs leading-relaxed pl-1">
+                <strong>Стартовая вкладка</strong> для 1С-разработчика: 8 глав, таймер чтения,
+                «ты уже знаешь» vs «ловушки программиста», проводки и финальный чек-лист из 20 пунктов.
+                Читайте перед экзаменом — проходной 12 из 14.
+              </p>
+            </div>
             <div className="space-y-2">
               <div className="font-semibold flex items-center gap-2 text-foreground">
                 <span className="bg-violet-100 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 rounded-lg p-1.5">
