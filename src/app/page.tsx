@@ -19,6 +19,7 @@ import { ExamView } from '@/components/exam-view'
 import { WeakSpotsView } from '@/components/weak-spots-view'
 import { QuizView } from '@/components/quiz-view'
 import { ExpressGuideView } from '@/components/express-guide-view'
+import { DetailedGuideView } from '@/components/detailed-guide-view'
 import { GlobalSearch } from '@/components/global-search'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { KeyboardShortcutsHelp, useKeyboardShortcutsHelp } from '@/components/keyboard-shortcuts-help'
@@ -58,7 +59,7 @@ import {
 } from 'lucide-react'
 
 export default function Home() {
-  const [tab, setTab] = useState('guide')
+  const [tab, setTab] = useState('deep')
   const [searchOpen, setSearchOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [focusTicketId, setFocusTicketId] = useState<string | null>(null)
@@ -140,7 +141,7 @@ export default function Home() {
   // или если открыта любая модалка (dialog, command palette).
   useEffect(() => {
     const TAB_IDS = [
-      'anki', 'quiz', 'weak', 'exam', 'stats',
+      'deep', 'guide', 'anki', 'quiz', 'weak', 'exam', 'stats',
       'mistakes', 'favorites', 'mnemonics', 'logic', 'tutorial',
       'diagram', 'bigdiagram', 'sync',
     ]
@@ -148,6 +149,7 @@ export default function Home() {
       '1': 0, '2': 1, '3': 2, '4': 3, '5': 4,
       '6': 5, '7': 6, '8': 7, '9': 8, '0': 9,
       'q': 10, 'w': 11, 'e': 12, 'r': 13,
+      't': 14,
     }
     const handler = (e: KeyboardEvent) => {
       if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
@@ -347,11 +349,18 @@ export default function Home() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid grid-cols-4 sm:grid-cols-7 lg:grid-cols-[repeat(14,minmax(0,1fr))] mb-6 h-auto gap-1 p-1.5 bg-muted/60 backdrop-blur-sm">
+          <TabsList className="grid grid-cols-4 sm:grid-cols-7 lg:grid-cols-[repeat(15,minmax(0,1fr))] mb-6 h-auto gap-1 p-1.5 bg-muted/60 backdrop-blur-sm">
+            <TabsTrigger value="deep" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-emerald-50 data-[state=active]:to-teal-50 data-[state=active]:dark:from-emerald-950/40 data-[state=active]:dark:to-teal-950/40 data-[state=active]:shadow-sm data-[state=active]:text-emerald-700 dark:data-[state=active]:text-emerald-300 ring-2 ring-emerald-400/50">
+              <div className="flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4" />
+                <span className="font-medium text-xs">Подробная</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">12 ч</span>
+            </TabsTrigger>
             <TabsTrigger value="guide" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-amber-50 data-[state=active]:to-orange-50 data-[state=active]:dark:from-amber-950/40 data-[state=active]:dark:to-orange-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-700 dark:data-[state=active]:text-amber-300 ring-2 ring-amber-300/40">
               <div className="flex items-center gap-1.5">
                 <Zap className="w-4 h-4" />
-                <span className="font-medium text-xs">Методичка</span>
+                <span className="font-medium text-xs">Экспресс</span>
               </div>
               <span className="text-[10px] text-muted-foreground">60 мин</span>
             </TabsTrigger>
@@ -448,6 +457,9 @@ export default function Home() {
             </TabsTrigger>
           </TabsList>
 
+          <TabsContent value="deep" className="mt-0">
+            <DetailedGuideView />
+          </TabsContent>
           <TabsContent value="guide" className="mt-0">
             <ExpressGuideView />
           </TabsContent>
