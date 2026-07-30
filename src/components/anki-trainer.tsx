@@ -23,7 +23,8 @@ import { TicketImage } from '@/components/ticket-image'
 export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }) {
   const initialSettings = typeof window === 'undefined' ? { autoNext: true, onlyDue: false } : loadSettings()
   const [progress, setProgress] = useState<Progress | null>(() => { if (typeof window === 'undefined') return null; return loadProgress() })
-  const [sectionFilter, setSectionFilter] = useState<number | 'all'>('all')
+  const [selectedSections, setSelectedSections] = useState<Set<number>>(new Set())
+  const [showSectionPanel, setShowSectionPanel] = useState(false)
   const [typeFilter, setTypeFilter] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [onlyDue, setOnlyDue] = useState(initialSettings.onlyDue)
@@ -33,7 +34,7 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
   useEffect(() => {
     if (focusTicketId) {
       setSearch(focusTicketId)
-      setSectionFilter('all')
+      setSelectedSections(new Set())
       setTypeFilter('all')
       setOnlyDue(false)
     }
@@ -55,12 +56,12 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
   const { confirm, dialogElement } = useConfirm()
 
   const filteredTickets = useMemo(() => TICKETS.filter(t => {
-    if (sectionFilter !== 'all' && t.section !== sectionFilter) return false
+    if (selectedSections.size > 0 && !selectedSections.has(t.section)) return false
     if (typeFilter !== 'all' && t.answerType !== typeFilter) return false
     if (search.trim()) { const q = search.toLowerCase(); if (!t.question.toLowerCase().includes(q) && !t.answer.toLowerCase().includes(q) && !t.id.toLowerCase().includes(q)) return false }
     if (onlyDue && progress) { const card = progress.cards[t.id]; if (card && !isDue(card)) return false }
     return true
-  }), [sectionFilter, typeFilter, search, onlyDue])
+  }), [selectedSections, typeFilter, search, onlyDue])
 
   const currentTicket = filteredTickets[currentIndex]
 
@@ -77,7 +78,36 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
   useMemo(() => {
     loadOptions(filteredTickets[0])
     setCurrentIndex(0)
-  }, [sectionFilter, typeFilter, search, onlyDue])
+  }, [selectedSections, typeFilter, search, onlyDue])
+
+  // Тоггл раздела в множественном выборе.
+  // Семантика: пустое множество = выбраны ВСЕ разделы (по умолчанию).
+  // Если все выбраны (size===0) и кликают по разделу → исключить ТОЛЬКО его
+  //   (в set добавляются все остальные, кроме кликнутого).
+  // Если выбраны некоторые → обычный toggle add/delete.
+  // Если при delete множество стало пустым → возвращаемся к "все выбраны".
+  const toggleSection = (sectionId: number) => {
+    setSelectedSections(prev => {
+      if (prev.size === 0) {
+        // Все выбраны → исключить только sectionId
+        return new Set(SECTIONS.map(s => s.id).filter(id => id !== sectionId))
+      }
+      const next = new Set(prev)
+      if (next.has(sectionId)) {
+        next.delete(sectionId)
+        if (next.size === 0) return new Set() // снова "все"
+      } else {
+        next.add(sectionId)
+        if (next.size === SECTIONS.length) return new Set() // схлопываем
+      }
+      return next
+    })
+    setCurrentIndex(0)
+  }
+  const selectAllSections = () => {
+    setSelectedSections(new Set())
+    setCurrentIndex(0)
+  }
 
   const stats = useMemo(() => {
     if (!progress) return null
@@ -164,13 +194,13 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
         return
       }
       const key = e.key.toLowerCase()
-      // 1-4 или a-d — выбор ответа (только если ответ ещё не показан)
-      const optIdx = ['1', '2', '3', '4', 'a', 'b', 'c', 'd'].indexOf(key)
-      if (optIdx >= 0 && optIdx < 4) {
-        const idx = optIdx % 4
-        if (!showResultRef.current && currentOptionsRef.current[idx]) {
+      // z x c v b — выбор ответа (только если ответ ещё не показан)
+      const answerKeys = ['z', 'x', 'c', 'v', 'b']
+      const optIdx = answerKeys.indexOf(key)
+      if (optIdx >= 0) {
+        if (!showResultRef.current && currentOptionsRef.current[optIdx]) {
           e.preventDefault()
-          handleAnswerRef.current(idx)
+          handleAnswerRef.current(optIdx)
         }
         return
       }
@@ -236,11 +266,22 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
       <Card><CardHeader className="pb-3"><div className="text-lg font-semibold flex items-center gap-2"><Filter className="w-4 h-4" />Фильтры</div></CardHeader>
       <CardContent className="space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div><label className="text-xs text-muted-foreground mb-1 block">Раздел</label>
-            <Select value={String(sectionFilter)} onValueChange={(v) => { setSectionFilter(v === 'all' ? 'all' : Number(v)); setCurrentIndex(0) }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
-              <SelectItem value="all">Все разделы</SelectItem>
-              {SECTIONS.map(s => <SelectItem key={s.id} value={String(s.id)}>{s.id}. {s.short} ({TICKETS.filter(t => t.section === s.id).length})</SelectItem>)}
-            </SelectContent></Select></div>
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs text-muted-foreground">Разделы</label>
+              <button type="button" onClick={() => setShowSectionPanel(v => !v)} className="text-xs text-primary hover:underline flex items-center gap-1">
+                {showSectionPanel ? 'Скрыть' : 'Показать'}
+                <ChevronRight className={`w-3 h-3 transition-transform ${showSectionPanel ? 'rotate-90' : ''}`} />
+              </button>
+            </div>
+            <div className="text-sm font-medium min-h-9 flex items-center px-3 py-2 rounded-md border bg-background">
+              {selectedSections.size === 0
+                ? 'Все разделы'
+                : selectedSections.size === 1
+                  ? `${[...selectedSections][0]}. ${SECTIONS.find(s => s.id === [...selectedSections][0])?.short ?? ''}`
+                  : `Выбрано: ${selectedSections.size} из ${SECTIONS.length}`}
+            </div>
+          </div>
           <div><label className="text-xs text-muted-foreground mb-1 block">Тип ответа</label>
             <Select value={typeFilter} onValueChange={(v) => { setTypeFilter(v); setCurrentIndex(0) }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
               <SelectItem value="all">Все типы</SelectItem>
@@ -255,6 +296,31 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
             <div className="relative"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input value={search} onChange={(e) => { setSearch(e.target.value); setCurrentIndex(0) }} placeholder="Поиск..." className="pl-9" /></div></div>
         </div>
+        {showSectionPanel && (
+          <div className="border rounded-md p-2 bg-muted/30 space-y-1">
+            <div className="flex items-center justify-between mb-1 px-1">
+              <span className="text-xs font-medium text-muted-foreground">Выберите разделы галочками:</span>
+              <button type="button" onClick={selectAllSections} className="text-xs text-primary hover:underline">Показать все</button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 max-h-60 overflow-y-auto">
+              {SECTIONS.map(s => {
+                const checked = selectedSections.size === 0 || selectedSections.has(s.id)
+                const count = TICKETS.filter(t => t.section === s.id).length
+                return (
+                  <label key={s.id} className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-accent cursor-pointer text-sm select-none">
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={() => toggleSection(s.id)}
+                    />
+                    <span className="font-mono text-xs text-muted-foreground w-5">{s.id}</span>
+                    <span className="flex-1 truncate">{s.short}</span>
+                    <Badge variant="secondary" className="text-[10px] ml-auto flex-shrink-0">{count}</Badge>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+        )}
         <div className="flex items-center gap-2 flex-wrap">
           <label className="flex items-center gap-2 text-sm cursor-pointer"><Checkbox checked={onlyDue} onCheckedChange={(v) => { setOnlyDue(v === true); setCurrentIndex(0) }} />Только на повторение (due)</label>
           <Badge variant="secondary" className="ml-auto">Найдено: {filteredTickets.length}</Badge>
@@ -262,10 +328,11 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
         <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground pt-1 border-t mt-2">
           <Keyboard className="w-3.5 h-3.5" />
           <span>Горячие клавиши:</span>
-          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">1</kbd>
-          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">2</kbd>
-          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">3</kbd>
-          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">4</kbd>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">Z</kbd>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">X</kbd>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">C</kbd>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">V</kbd>
+          <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">B</kbd>
           <span>— выбор ответа,</span>
           <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono text-[10px]">Enter</kbd>
           <span>— далее,</span>
@@ -311,7 +378,7 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
                 return (
                   <button key={idx} onClick={() => handleAnswer(idx)} disabled={showResult} className={`w-full p-3 rounded-lg ${cls} flex items-start gap-3`}>
                     <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${showCorrect ? 'bg-emerald-500 text-white' : showWrong ? 'bg-red-500 text-white' : 'bg-muted text-muted-foreground'}`}>
-                      {showCorrect ? <CheckCircle2 className="w-4 h-4" /> : showWrong ? <XCircle className="w-4 h-4" /> : String.fromCharCode(65 + idx)}
+                      {showCorrect ? <CheckCircle2 className="w-4 h-4" /> : showWrong ? <XCircle className="w-4 h-4" /> : ['Z','X','C','V','B'][idx] ?? String.fromCharCode(65 + idx)}
                     </span>
                     <span className="text-sm leading-relaxed flex-1 pt-0.5">{option.text}</span>
                   </button>
