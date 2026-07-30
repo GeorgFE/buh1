@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
+import { TicketImage } from '@/components/ticket-image'
 import {
   createCard, scheduleCard, isDue, xpForRating, levelFromXp,
   loadProgress, saveProgress, updateStreak, recordStudySession,
@@ -274,6 +275,9 @@ function WeakSpotCard({ spot, rank }: { spot: WeakSpot; rank: number }) {
                   <div className="text-xs text-amber-900 dark:text-amber-100">{spot.ticket.mnemonic}</div>
                 </div>
               )}
+              {spot.ticket.images && spot.ticket.images.length > 0 && (
+                <TicketImage images={spot.ticket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" compact />
+              )}
             </div>
           )}
         </div>
@@ -451,6 +455,9 @@ function WeakSpotsTrainer({
             <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div>
             <div className="text-lg leading-relaxed">{currentTicket.question}</div>
           </div>
+          {currentTicket.images && currentTicket.images.length > 0 && (
+            <TicketImage images={currentTicket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
+          )}
           <Separator />
           <div className="space-y-2">
             <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">

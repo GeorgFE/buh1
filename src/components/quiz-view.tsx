@@ -48,6 +48,7 @@ import {
 } from '@/lib/anki-sm2'
 import { addMistake, removeMistake } from '@/lib/mistakes'
 import { buildQuizResultCsv, buildQuizResultJson, downloadTextFile, recordQuizResult } from '@/lib/quiz-export'
+import { TicketImage } from '@/components/ticket-image'
 
 type Phase = 'setup' | 'running' | 'results'
 
@@ -595,6 +596,9 @@ export function QuizView() {
               <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div>
               <div className="text-lg leading-relaxed">{q.ticket.question}</div>
             </div>
+            {q.ticket.images && q.ticket.images.length > 0 && (
+              <TicketImage images={q.ticket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
+            )}
             <Separator />
             <div className="space-y-2">
               <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Выберите правильный ответ:</div>

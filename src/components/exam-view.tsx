@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS, type Ticket } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
+import { TicketImage } from '@/components/ticket-image'
 
 type ExamPhase = 'config' | 'taking' | 'results'
 
@@ -495,6 +496,9 @@ export function ExamView() {
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="text-lg leading-relaxed">{ticket.question}</div>
+            {ticket.images && ticket.images.length > 0 && (
+              <TicketImage images={ticket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
+            )}
             <Separator />
             <RadioGroup
               value={answers[currentIdx] !== null ? String(answers[currentIdx]) : ''}

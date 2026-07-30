@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator'
 import { Input } from '@/components/ui/input'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle, Keyboard, Snowflake } from 'lucide-react'
+import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle, Keyboard, Snowflake, Image as ImageIcon } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
 import { createCard, scheduleCard, isDue, xpForRating, levelFromXp, loadProgress, saveProgress, updateStreak, recordStudySession, awardStreakFreezeIfNeeded, type Rating, type Progress } from '@/lib/anki-sm2'
@@ -18,6 +18,7 @@ import { loadSettings, saveSettings } from '@/lib/sync-data'
 import { useConfirm } from '@/components/confirm-dialog'
 import { toast } from 'sonner'
 import { getStreakFreezeSummary } from '@/lib/streak-freeze'
+import { TicketImage } from '@/components/ticket-image'
 
 export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }) {
   const initialSettings = typeof window === 'undefined' ? { autoNext: true, onlyDue: false } : loadSettings()
@@ -292,6 +293,9 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
           </CardHeader>
           <CardContent className="space-y-4">
             <div><div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div><div className="text-lg leading-relaxed">{currentTicket.question}</div></div>
+            {currentTicket.images && currentTicket.images.length > 0 && (
+              <TicketImage images={currentTicket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
+            )}
             <Separator />
             <div className="space-y-2">
               <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Выберите правильный ответ:</div>

@@ -9,6 +9,7 @@ import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
 import { loadMistakes, removeMistake } from '@/lib/mistakes'
 import { useProgressSync } from '@/hooks/use-progress-sync'
+import { TicketImage } from '@/components/ticket-image'
 
 export function MistakesView() {
   const [mistakeIds, setMistakeIds] = useState<string[]>(() => { if (typeof window === 'undefined') return []; return loadMistakes() })
@@ -94,6 +95,9 @@ export function MistakesView() {
           <span className="text-xs text-muted-foreground">{currentIndex + 1} / {mistakeTickets.length}</span></div></CardHeader>
         <CardContent className="space-y-4">
           <div><div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div><div className="text-lg leading-relaxed">{currentTicket.question}</div></div>
+          {currentTicket.images && currentTicket.images.length > 0 && (
+            <TicketImage images={currentTicket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
+          )}
           <Separator />
           <div className="space-y-2"><div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Выберите правильный ответ:</div>
           {currentOptions.map((option, idx) => {
