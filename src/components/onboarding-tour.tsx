@@ -221,7 +221,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
   const progress = ((stepIdx + 1) / total) * 100
 
   return (
-    <div className="fixed inset-0 z-50" aria-modal role="dialog" aria-label="Тур по интерфейсу">
+    <div className="fixed inset-0 z-50 pointer-events-none" aria-modal role="dialog" aria-label="Тур по интерфейсу">
       {/* Затемнение с вырезом вокруг подсвеченного элемента */}
       {targetRect ? (
         <svg
@@ -275,7 +275,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
           width: 380,
         }}
       >
-        <Card className="border-2 border-violet-200 dark:border-violet-800 shadow-2xl overflow-hidden">
+        <Card className="border-2 border-violet-200 dark:border-violet-800 shadow-2xl overflow-hidden pointer-events-auto">
           {/* Header с прогрессом */}
           <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 p-4 text-white">
             <div className="flex items-center justify-between mb-2">

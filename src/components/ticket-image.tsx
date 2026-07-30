@@ -93,7 +93,7 @@ export function TicketImage({ images, caption, compact = false, className = '' }
         {/* Lightbox */}
         {lightboxIndex !== null && (
           <Dialog open={true} onOpenChange={(o) => !o && closeLightbox()}>
-            <DialogContent className="max-w-5xl w-[95vw] p-0 overflow-hidden bg-black/95 border-border">
+            <DialogContent showCloseButton={false} className="max-w-5xl w-[95vw] p-0 overflow-hidden bg-black/95 border-border">
               <DialogTitle className="sr-only">Просмотр изображения</DialogTitle>
               <DialogDescription className="sr-only">
                 Скриншот из 1С:Бухгалтерия 8 ред. 3.0
@@ -170,7 +170,7 @@ export function TicketImage({ images, caption, compact = false, className = '' }
       {/* Lightbox с навигацией */}
       {lightboxIndex !== null && (
         <Dialog open={true} onOpenChange={(o) => !o && closeLightbox()}>
-          <DialogContent className="max-w-5xl w-[95vw] p-0 overflow-hidden bg-black/95 border-border">
+          <DialogContent showCloseButton={false} className="max-w-5xl w-[95vw] p-0 overflow-hidden bg-black/95 border-border">
             <DialogTitle className="sr-only">Просмотр изображения</DialogTitle>
             <DialogDescription className="sr-only">
               Скриншот {lightboxIndex + 1} из {images.length}
