@@ -20,6 +20,7 @@ import { WeakSpotsView } from '@/components/weak-spots-view'
 import { QuizView } from '@/components/quiz-view'
 import { ExpressGuideView } from '@/components/express-guide-view'
 import { DetailedGuideView } from '@/components/detailed-guide-view'
+import { AudioCourseView } from '@/components/audio-course-view'
 import { GlobalSearch } from '@/components/global-search'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { KeyboardShortcutsHelp, useKeyboardShortcutsHelp } from '@/components/keyboard-shortcuts-help'
@@ -42,6 +43,7 @@ import {
   Map,
   Cloud,
   Network,
+  Headphones,
   BarChart3,
   Trophy,
   Target,
@@ -455,6 +457,13 @@ export default function Home() {
               </div>
               <span className="text-[10px] text-muted-foreground">Токен</span>
             </TabsTrigger>
+            <TabsTrigger value="audio" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-emerald-50 data-[state=active]:to-teal-50 data-[state=active]:dark:from-emerald-950/40 data-[state=active]:dark:to-teal-950/40 data-[state=active]:shadow-sm data-[state=active]:text-emerald-700 dark:data-[state=active]:text-emerald-300 ring-2 ring-emerald-400/50">
+              <div className="flex items-center gap-1.5">
+                <Headphones className="w-4 h-4" />
+                <span className="font-medium text-xs">Аудио</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">6× курс</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="deep" className="mt-0">
@@ -501,6 +510,9 @@ export default function Home() {
           </TabsContent>
           <TabsContent value="sync" className="mt-0">
             <SyncView />
+          </TabsContent>
+          <TabsContent value="audio" className="mt-0">
+            <AudioCourseView />
           </TabsContent>
         </Tabs>
       </main>
