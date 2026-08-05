@@ -16,8 +16,10 @@ import {
   GraduationCap, Code2, FileText, Table2, ListChecks, Sparkles, Award,
   TimerReset, ArrowRight, Trophy, XCircle, Bookmark, BookmarkCheck, Search,
   Layers, BookMarked, FileQuestion, Settings, Building2, ScanLine,
+  Volume2,
 } from 'lucide-react'
 import { DETAILED_GUIDE, type DetailedBlock, type DetailedModule } from '@/lib/detailed-guide-data'
+import { AudioNarration } from '@/components/audio-narration'
 
 const LS_KEY = '1c-pro-detailed-guide-progress-v2'
 const LS_BOOKMARKS = '1c-pro-detailed-guide-bookmarks-v2'
@@ -77,6 +79,81 @@ const DIFFICULTY_COLORS: Record<string, string> = {
   'Сложный': 'bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300',
   'Очень сложный': 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
   'Критичный': 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300 ring-2 ring-red-300/50',
+}
+
+// ============== Narration helper ==============
+// Превращает блоки модуля в связный текст для TTS-озвучивания.
+// Возвращает ОДНУ большую строку — компонент AudioNarration сам разрежет
+// её на чанки по границам предложений.
+
+function blockToSpeech(block: DetailedBlock): string {
+  switch (block.kind) {
+    case 'intro':
+      return `Цель модуля: ${block.goal}. Что освоишь: ${block.willLearn.join('. ')}.`
+    case 'theory':
+      return block.body
+    case 'platform':
+      return `Платформенный механизм 1С. ${block.title}. ${block.body}`
+    case 'document': {
+      const parts = [
+        `Документ: ${block.name}.`,
+        `Назначение: ${block.purpose}.`,
+        `Виды операций: ${block.operations.join('; ')}.`,
+        `Проводки: ${block.entries}.`,
+      ]
+      if (block.noEntries) parts.push(`Важно: ${block.noEntries}.`)
+      parts.push(`Когда используется: ${block.when}.`)
+      return parts.join(' ')
+    }
+    case 'entry':
+      return `Проводка. Дебет ${block.dt}, Кредит ${block.ct}. ${block.comment}.`
+    case 'trap':
+      return `Ловушка экзамена: ${block.title}. ${block.body}`
+    case 'ticket': {
+      const opts = block.options
+        .map((o, i) => `${String.fromCharCode(65 + i)}: ${o}`)
+        .join('; ')
+      const correctLetter = String.fromCharCode(65 + Math.max(0, block.options.indexOf(block.correct)))
+      return [
+        `Разбор билета ${block.id}.`,
+        `Вопрос: ${block.question}`,
+        `Варианты ответа: ${opts}.`,
+        `Правильный ответ: ${correctLetter}, ${block.correct}.`,
+        `Почему верно: ${block.why}.`,
+        block.mnemonic ? `Мнемоника: ${block.mnemonic}.` : '',
+      ].filter(Boolean).join(' ')
+    }
+    case 'table': {
+      const head = `Таблица${block.caption ? `: ${block.caption}.` : '.'}`
+      const cols = `Колонки: ${block.headers.join(', ')}.`
+      const rowsText = block.rows
+        .map((row, i) => `Строка ${i + 1}: ${row.join(' — ')}.`)
+        .join(' ')
+      return `${head} ${cols} ${rowsText}`
+    }
+    case 'remember':
+      return `Запомни жёстко: ${block.body}`
+    case 'practice':
+      return `Вопрос для самопроверки: ${block.question}. Ответ: ${block.answer}.`
+    case 'callout':
+      return `${block.title}. ${block.body}`
+    default:
+      return ''
+  }
+}
+
+function moduleToNarrationText(module: DetailedModule): string {
+  const header = [
+    `Модуль ${module.number}: ${module.title}.`,
+    module.subtitle + '.',
+    `Сложность: ${module.difficulty}, ${module.hours} часа.`,
+    `Цель: ${module.goal}`,
+  ].join(' ')
+  const blocksText = module.blocks
+    .map(blockToSpeech)
+    .filter(Boolean)
+    .join(' ')
+  return `${header} ${blocksText}`
 }
 
 // ============== Block renderers ==============
@@ -860,6 +937,12 @@ export function DetailedGuideView() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Audio narration — озвучка модуля */}
+              <AudioNarration
+                text={moduleToNarrationText(activeModule)}
+                title={`Озвучка модуля M${activeModule.number}: ${activeModule.title}`}
+              />
 
               {/* Blocks */}
               <div className="space-y-3">

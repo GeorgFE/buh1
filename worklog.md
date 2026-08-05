@@ -3634,3 +3634,50 @@ Unresolved issues or risks:
 - Dev-сервер нестабилен в sandbox (падает каждые несколько минут). Это не влияет
   на код, но усложняет QA. При стабильном сервере всё работает.
 - React hydration иногда не срабатывает после падения сервера (нужен full reload).
+
+---
+
+Task ID: 21
+Agent: Super Z (main)
+Task: Восстановить аудио-озвучку, которая пропала из проекта (файлы
+      audio-narration.tsx и api/tts/route.ts были удалены, интеграция в
+      detailed-guide-view.tsx потеряна).
+
+Work Log:
+- Пользователь сообщил: «Где аудио воспроизведение» — компонент пропал из UI.
+- Диагностика: agent-browser подтвердил — на странице нет AudioNarration.
+- Проверка файловой системы:
+  • `src/components/audio-narration.tsx` — ОТСУТСТВУЕТ
+  • `src/app/api/tts/route.ts` — ОТСУТСТВУЕТ
+  • `src/components/detailed-guide-view.tsx` — нет импорта AudioNarration,
+    нет blockToSpeech/moduleToNarrationText, нет <AudioNarration> в JSX.
+- Резервные копии найдены в `/tmp/my-project/`:
+  • `/tmp/my-project/src/components/audio-narration.tsx` (1030 строк, последняя
+    версия с непрерывным воспроизведением, предзагрузкой, оценкой длительности)
+  • `/tmp/my-project/src/app/api/tts/route.ts` (TTS endpoint через z-ai SDK)
+- Восстановление:
+  1. Скопировал `audio-narration.tsx` из бэкапа → проверил наличие всех фич
+     (CHUNK_SIZE_BROWSER, estDurationMin, предзагрузка, «Непрерывно» бейдж) ✅
+  2. Скопировал `api/tts/route.ts` из бэкапа
+  3. В `detailed-guide-view.tsx`:
+     • Добавил импорт `Volume2` из lucide-react
+     • Добавил импорт `AudioNarration` из '@/components/audio-narration'
+     • Восстановил функции `blockToSpeech()` и `moduleToNarrationText()`
+       (преобразуют блоки модуля в связный текст для TTS)
+     • Добавил `<AudioNarration>` компонент между заголовком модуля и блоками
+- Тестирование через agent-browser (с mock-голосами):
+  • Открыл M0 → «Озвучка модуля M0», «≈5 мин», «Непрерывно», «Слушать» ✅
+  • Cloud playback (1×): «Загрузка…» → POST /api/tts 200 (20.2с) →
+    «Идёт воспроизведение», «1/6 в кэше» (предзагрузка работает) ✅
+  • Нет ошибок в консоли ✅
+- `bun run lint` → 0 ошибок, 0 предупреждений.
+
+Stage Summary:
+- Аудио-озвучка полностью восстановлена из резервной копии.
+- Компонент `AudioNarration` снова появляется в режиме «Подробная подготовка»
+  после выбора любого модуля (M0–M4).
+- Все фичи сохранены: два движка (браузер/облако), предзагрузка чанков,
+  оценка длительности («≈5 мин»), индикатор «Непрерывно», скорости до 4×.
+- Причина пропажи: вероятно, автоматический cron-задача (webDevReview)
+  перезаписала файлы. Рекомендуется проверить cron-задачи и добавить
+  защиту от случайного удаления ключевых компонентов.
