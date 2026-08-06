@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator'
 import { Input } from '@/components/ui/input'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle, Keyboard, Snowflake, Image as ImageIcon } from 'lucide-react'
+import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle, Keyboard, Snowflake, Image as ImageIcon, Highlighter, Info } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
 import { createCard, scheduleCard, isDue, xpForRating, levelFromXp, loadProgress, saveProgress, updateStreak, recordStudySession, awardStreakFreezeIfNeeded, type Rating, type Progress } from '@/lib/anki-sm2'
@@ -19,9 +19,10 @@ import { useConfirm } from '@/components/confirm-dialog'
 import { toast } from 'sonner'
 import { getStreakFreezeSummary } from '@/lib/streak-freeze'
 import { TicketImage } from '@/components/ticket-image'
+import { Highlight, HighlightLegend } from '@/lib/highlight'
 
 export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }) {
-  const initialSettings = typeof window === 'undefined' ? { autoNext: true, onlyDue: false } : loadSettings()
+  const initialSettings = typeof window === 'undefined' ? { autoNext: true, onlyDue: false, highlightKeywords: true } : loadSettings()
   const [progress, setProgress] = useState<Progress | null>(() => { if (typeof window === 'undefined') return null; return loadProgress() })
   const [selectedSections, setSelectedSections] = useState<Set<number>>(new Set())
   const [showSectionPanel, setShowSectionPanel] = useState(false)
@@ -29,6 +30,8 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
   const [search, setSearch] = useState('')
   const [onlyDue, setOnlyDue] = useState(initialSettings.onlyDue)
   const [autoNext, setAutoNext] = useState(initialSettings.autoNext)
+  const [highlightKeywords, setHighlightKeywords] = useState(initialSettings.highlightKeywords ?? true)
+  const [showLegend, setShowLegend] = useState(false)
 
   // When focusTicketId changes (from GlobalSearch), filter to that ticket
   useEffect(() => {
@@ -42,8 +45,8 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
 
   // Сохраняем настройки в localStorage при изменении
   useMemo(() => {
-    if (typeof window !== 'undefined') saveSettings({ autoNext, onlyDue })
-  }, [autoNext, onlyDue])
+    if (typeof window !== 'undefined') saveSettings({ autoNext, onlyDue, highlightKeywords })
+  }, [autoNext, onlyDue, highlightKeywords])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [sessionStats, setSessionStats] = useState({ studied: 0, correct: 0, wrong: 0 })
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
@@ -241,11 +244,19 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
         <Progress value={stats.levelPercent} className="h-2" />
         <div className="flex items-center justify-between mt-3">
           {mistakesCount > 0 ? <span className="text-red-600 font-medium flex items-center gap-1 text-sm"><AlertCircle className="w-4 h-4" />{mistakesCount} ошибок для исправления</span> : <span />}
-          <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
-            <Checkbox checked={autoNext} onCheckedChange={(v) => setAutoNext(v === true)} />
-            <span>Авто-переход при верном ответе</span>
-            {autoNext && <Badge variant="secondary" className="text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">вкл</Badge>}
-          </label>
+          <div className="flex items-center gap-4 flex-wrap">
+            <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+              <Checkbox checked={autoNext} onCheckedChange={(v) => setAutoNext(v === true)} />
+              <span>Авто-переход при верном ответе</span>
+              {autoNext && <Badge variant="secondary" className="text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">вкл</Badge>}
+            </label>
+            <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+              <Checkbox checked={highlightKeywords} onCheckedChange={(v) => setHighlightKeywords(v === true)} />
+              <Highlighter className="w-3.5 h-3.5 text-violet-500" />
+              <span>Подсветка ключевых слов</span>
+              {highlightKeywords && <Badge variant="secondary" className="text-[10px] bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">вкл</Badge>}
+            </label>
+          </div>
         </div>
       </CardContent></Card>
 
@@ -359,7 +370,7 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div><div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div><div className="text-lg leading-relaxed">{currentTicket.question}</div></div>
+            <div><div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div><div className="text-lg leading-relaxed"><Highlight text={currentTicket.question} enabled={highlightKeywords} /></div></div>
             {currentTicket.images && currentTicket.images.length > 0 && (
               <TicketImage images={currentTicket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
             )}
@@ -380,7 +391,7 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
                     <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${showCorrect ? 'bg-emerald-500 text-white' : showWrong ? 'bg-red-500 text-white' : 'bg-muted text-muted-foreground'}`}>
                       {showCorrect ? <CheckCircle2 className="w-4 h-4" /> : showWrong ? <XCircle className="w-4 h-4" /> : ['Z','X','C','V','B'][idx] ?? String.fromCharCode(65 + idx)}
                     </span>
-                    <span className="text-sm leading-relaxed flex-1 pt-0.5">{option.text}</span>
+                    <span className="text-sm leading-relaxed flex-1 pt-0.5"><Highlight text={option.text} enabled={highlightKeywords} /></span>
                   </button>
                 )
               })}
@@ -392,8 +403,17 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
                   <div className={`text-sm font-medium ${lastWasCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>{lastWasCorrect ? '✅ Верно!' : '❌ Неправильно!'}</div>
                   <div className="text-xs text-muted-foreground mt-1">{lastWasCorrect ? `+${xpForRating(4)} XP · Следующий показ через ${progress.cards[currentTicket.id]?.interval || 1} дн.` : `+${xpForRating(0)} XP · Вопрос будет показан снова через 10 минут`}</div>
                 </div>
-                {currentTicket.logic && <div><div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed">{currentTicket.logic}</div></div>}
-                {currentTicket.mnemonic && <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg"><div className="text-xs text-amber-700 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Sparkles className="w-3 h-3" />Мнемоника</div><div className="text-sm text-amber-900 dark:text-amber-100">{currentTicket.mnemonic}</div></div>}
+                {currentTicket.logic && <div><div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed"><Highlight text={currentTicket.logic} enabled={highlightKeywords} /></div></div>}
+                {currentTicket.mnemonic && <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg"><div className="text-xs text-amber-700 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Sparkles className="w-3 h-3" />Мнемоника</div><div className="text-sm text-amber-900 dark:text-amber-100"><Highlight text={currentTicket.mnemonic} enabled={highlightKeywords} /></div></div>}
+                {highlightKeywords && (
+                  <div className="pt-1">
+                    <button type="button" onClick={() => setShowLegend(v => !v)} className="text-xs text-violet-600 hover:underline flex items-center gap-1">
+                      <Info className="w-3 h-3" />
+                      {showLegend ? 'Скрыть легенду цветов' : 'Что означают цвета?'}
+                    </button>
+                    {showLegend && <div className="mt-2"><HighlightLegend /></div>}
+                  </div>
+                )}
               </div>
             )}
           </CardContent>

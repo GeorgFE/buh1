@@ -17,6 +17,8 @@ import {
 import { ALL_TICKETS as TICKETS, SECTIONS, type Ticket } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
 import { TicketImage } from '@/components/ticket-image'
+import { Highlight } from '@/lib/highlight'
+import { loadSettings } from '@/lib/sync-data'
 
 type ExamPhase = 'config' | 'taking' | 'results'
 
@@ -83,6 +85,11 @@ function formatTime(sec: number): string {
 }
 
 export function ExamView() {
+  // Подсветка ключевых слов (настройка из Тренажёра, по умолчанию вкл.)
+  const [highlightEnabled, setHighlightEnabled] = useState<boolean>(true)
+  useEffect(() => {
+    setHighlightEnabled(loadSettings().highlightKeywords ?? true)
+  }, [])
   const [phase, setPhase] = useState<ExamPhase>('config')
   const [config, setConfig] = useState<ExamConfig>({ questionCount: 14, sectionFilter: 'all', timeLimit: 15 })
   const [examTickets, setExamTickets] = useState<Ticket[]>([])
@@ -495,7 +502,7 @@ export function ExamView() {
             </div>
           </CardHeader>
           <CardContent className="space-y-5">
-            <div className="text-lg leading-relaxed">{ticket.question}</div>
+            <div className="text-lg leading-relaxed"><Highlight text={ticket.question} enabled={highlightEnabled} /></div>
             {ticket.images && ticket.images.length > 0 && (
               <TicketImage images={ticket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
             )}
@@ -517,7 +524,7 @@ export function ExamView() {
                   <RadioGroupItem value={String(idx)} id={`opt-${idx}`} className="mt-1" />
                   <Label htmlFor={`opt-${idx}`} className="text-sm leading-relaxed cursor-pointer flex-1 font-normal">
                     <span className="font-semibold mr-2 text-amber-600 dark:text-amber-400">{String.fromCharCode(65 + idx)}.</span>
-                    {option.text}
+                    <Highlight text={option.text} enabled={highlightEnabled} />
                   </Label>
                 </div>
               ))}
@@ -635,16 +642,16 @@ export function ExamView() {
                       </div>
                       <div className="text-sm font-medium flex-1">
                         <span className="text-xs text-muted-foreground">Вопрос {i + 1} · Раздел {t.section}</span>
-                        <div className="mt-0.5">{t.question}</div>
+                        <div className="mt-0.5"><Highlight text={t.question} enabled={highlightEnabled} /></div>
                       </div>
                     </div>
                     <div className="ml-8 space-y-1 text-xs">
                       <div className="text-emerald-700 dark:text-emerald-300">
-                        <strong>✓ Правильно:</strong> {examOptions[i][correctIdx]?.text}
+                        <strong>✓ Правильно:</strong> <Highlight text={examOptions[i][correctIdx]?.text ?? ''} enabled={highlightEnabled} />
                       </div>
                       {!isCorrect && ans !== null && (
                         <div className="text-red-700 dark:text-red-300">
-                          <strong>✗ Ваш ответ:</strong> {examOptions[i][ans]?.text}
+                          <strong>✗ Ваш ответ:</strong> <Highlight text={examOptions[i][ans]?.text ?? ''} enabled={highlightEnabled} />
                         </div>
                       )}
                       {ans === null && (

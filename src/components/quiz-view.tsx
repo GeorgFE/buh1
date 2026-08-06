@@ -49,6 +49,8 @@ import {
 import { addMistake, removeMistake } from '@/lib/mistakes'
 import { buildQuizResultCsv, buildQuizResultJson, downloadTextFile, recordQuizResult } from '@/lib/quiz-export'
 import { TicketImage } from '@/components/ticket-image'
+import { Highlight } from '@/lib/highlight'
+import { loadSettings } from '@/lib/sync-data'
 
 type Phase = 'setup' | 'running' | 'results'
 
@@ -99,6 +101,8 @@ function formatTime(ms: number): string {
 }
 
 export function QuizView() {
+  const [highlightEnabled, setHighlightEnabled] = useState<boolean>(true)
+  useEffect(() => { setHighlightEnabled(loadSettings().highlightKeywords ?? true) }, [])
   const [phase, setPhase] = useState<Phase>('setup')
   const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG)
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
@@ -594,7 +598,7 @@ export function QuizView() {
           <CardContent className="space-y-4">
             <div>
               <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div>
-              <div className="text-lg leading-relaxed">{q.ticket.question}</div>
+              <div className="text-lg leading-relaxed"><Highlight text={q.ticket.question} enabled={highlightEnabled} /></div>
             </div>
             {q.ticket.images && q.ticket.images.length > 0 && (
               <TicketImage images={q.ticket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
@@ -635,7 +639,7 @@ export function QuizView() {
                         String.fromCharCode(65 + idx)
                       )}
                     </span>
-                    <span className="text-sm leading-relaxed flex-1 pt-0.5">{option.text}</span>
+                    <span className="text-sm leading-relaxed flex-1 pt-0.5"><Highlight text={option.text} enabled={highlightEnabled} /></span>
                   </button>
                 )
               })}
@@ -984,7 +988,7 @@ export function QuizView() {
                       {i + 1}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm leading-snug line-clamp-2">{q.ticket.question}</div>
+                      <div className="text-sm leading-snug line-clamp-2"><Highlight text={q.ticket.question} enabled={highlightEnabled} /></div>
                       <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
                         <Badge variant="outline" className="text-[10px] py-0">Раздел {q.ticket.section}</Badge>
                         <span>⏱ {formatTime(q.timeSpentMs)}</span>

@@ -14,16 +14,21 @@ const TOKEN_VERSION = 2  // v2 — добавлено поле freezeData
 export type Settings = {
   autoNext: boolean
   onlyDue: boolean
+  // Подсветка ключевых слов в вопросах и ответах (счета БУ, аббревиатуры,
+  // документы 1С, отрицания, лимиты, логические маркеры). По умолчанию вкл.
+  highlightKeywords?: boolean
 }
 
+const DEFAULT_SETTINGS: Settings = { autoNext: true, onlyDue: false, highlightKeywords: true }
+
 export function loadSettings(): Settings {
-  if (typeof window === 'undefined') return { autoNext: true, onlyDue: false }
+  if (typeof window === 'undefined') return { ...DEFAULT_SETTINGS }
   try {
     const raw = localStorage.getItem(SETTINGS_KEY)
-    if (!raw) return { autoNext: true, onlyDue: false }
-    return { autoNext: true, onlyDue: false, ...JSON.parse(raw) }
+    if (!raw) return { ...DEFAULT_SETTINGS }
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) }
   } catch {
-    return { autoNext: true, onlyDue: false }
+    return { ...DEFAULT_SETTINGS }
   }
 }
 

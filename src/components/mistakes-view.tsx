@@ -10,8 +10,12 @@ import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
 import { loadMistakes, removeMistake } from '@/lib/mistakes'
 import { useProgressSync } from '@/hooks/use-progress-sync'
 import { TicketImage } from '@/components/ticket-image'
+import { Highlight } from '@/lib/highlight'
+import { loadSettings } from '@/lib/sync-data'
 
 export function MistakesView() {
+  const [highlightEnabled, setHighlightEnabled] = useState<boolean>(true)
+  useEffect(() => { setHighlightEnabled(loadSettings().highlightKeywords ?? true) }, [])
   const [mistakeIds, setMistakeIds] = useState<string[]>(() => { if (typeof window === 'undefined') return []; return loadMistakes() })
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
@@ -94,7 +98,7 @@ export function MistakesView() {
           <div className="flex items-center gap-2"><Badge className={SECTIONS.find(s => s.id === currentTicket.section)?.color}>Раздел {currentTicket.section}</Badge><Badge variant="outline">{currentTicket.id}</Badge></div>
           <span className="text-xs text-muted-foreground">{currentIndex + 1} / {mistakeTickets.length}</span></div></CardHeader>
         <CardContent className="space-y-4">
-          <div><div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div><div className="text-lg leading-relaxed">{currentTicket.question}</div></div>
+          <div><div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div><div className="text-lg leading-relaxed"><Highlight text={currentTicket.question} enabled={highlightEnabled} /></div></div>
           {currentTicket.images && currentTicket.images.length > 0 && (
             <TicketImage images={currentTicket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
           )}
@@ -106,12 +110,12 @@ export function MistakesView() {
             if (!showResult) cls += 'hover:border-primary hover:bg-primary/5 '; else if (showCorrect) cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 '; else if (showWrong) cls += 'border-red-500 bg-red-50 dark:bg-red-950/30 '; else cls += 'border-border opacity-60 '
             return <button key={idx} onClick={() => handleAnswer(idx)} disabled={showResult} className={`w-full p-3 rounded-lg ${cls} flex items-start gap-3`}>
               <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${showCorrect ? 'bg-emerald-500 text-white' : showWrong ? 'bg-red-500 text-white' : 'bg-muted text-muted-foreground'}`}>{showCorrect ? <CheckCircle2 className="w-4 h-4" /> : showWrong ? <XCircle className="w-4 h-4" /> : String.fromCharCode(65 + idx)}</span>
-              <span className="text-sm leading-relaxed flex-1 pt-0.5">{option.text}</span></button>
+              <span className="text-sm leading-relaxed flex-1 pt-0.5"><Highlight text={option.text} enabled={highlightEnabled} /></span></button>
           })}</div>
           {showResult && <div className="space-y-3"><Separator />
             <div className={`p-3 rounded-lg border-2 ${lastWasCorrect ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30' : 'border-red-300 bg-red-50 dark:bg-red-950/30'}`}><div className={`text-sm font-medium ${lastWasCorrect ? 'text-emerald-700' : 'text-red-700'}`}>{lastWasCorrect ? '✅ Верно! Билет удалён из ошибок.' : '❌ Снова неправильно! Билет останется.'}</div></div>
-            {currentTicket.logic && <div><div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed">{currentTicket.logic}</div></div>}
-            {currentTicket.mnemonic && <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg"><div className="text-xs text-amber-700 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Sparkles className="w-3 h-3" />Мнемоника</div><div className="text-sm text-amber-900 dark:text-amber-100">{currentTicket.mnemonic}</div></div>}
+            {currentTicket.logic && <div><div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed"><Highlight text={currentTicket.logic} enabled={highlightEnabled} /></div></div>}
+            {currentTicket.mnemonic && <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg"><div className="text-xs text-amber-700 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Sparkles className="w-3 h-3" />Мнемоника</div><div className="text-sm text-amber-900 dark:text-amber-100"><Highlight text={currentTicket.mnemonic} enabled={highlightEnabled} /></div></div>}
           </div>}
         </CardContent>
         <CardFooter className="flex justify-between items-center w-full pt-3 border-t">
