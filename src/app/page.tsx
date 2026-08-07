@@ -20,6 +20,7 @@ import { WeakSpotsView } from '@/components/weak-spots-view'
 import { QuizView } from '@/components/quiz-view'
 import { ExpressGuideView } from '@/components/express-guide-view'
 import { DetailedGuideView } from '@/components/detailed-guide-view'
+import { TopQuestionsView } from '@/components/top-questions-view'
 import { AudioCourseView } from '@/components/audio-course-view'
 import { GlobalSearch } from '@/components/global-search'
 import { ThemeToggle } from '@/components/theme-toggle'
@@ -58,6 +59,7 @@ import {
   Zap,
   RotateCcw,
   Download,
+  Flame,
 } from 'lucide-react'
 
 export default function Home() {
@@ -143,7 +145,7 @@ export default function Home() {
   // или если открыта любая модалка (dialog, command palette).
   useEffect(() => {
     const TAB_IDS = [
-      'deep', 'guide', 'anki', 'quiz', 'weak', 'exam', 'stats',
+      'deep', 'guide', 'top', 'anki', 'quiz', 'weak', 'exam', 'stats',
       'mistakes', 'favorites', 'mnemonics', 'logic', 'tutorial',
       'diagram', 'bigdiagram', 'sync',
     ]
@@ -351,7 +353,7 @@ export default function Home() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid grid-cols-4 sm:grid-cols-7 lg:grid-cols-[repeat(15,minmax(0,1fr))] mb-6 h-auto gap-1 p-1.5 bg-muted/60 backdrop-blur-sm">
+          <TabsList className="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-[repeat(16,minmax(0,1fr))] mb-6 h-auto gap-1 p-1.5 bg-muted/60 backdrop-blur-sm">
             <TabsTrigger value="deep" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-emerald-50 data-[state=active]:to-teal-50 data-[state=active]:dark:from-emerald-950/40 data-[state=active]:dark:to-teal-950/40 data-[state=active]:shadow-sm data-[state=active]:text-emerald-700 dark:data-[state=active]:text-emerald-300 ring-2 ring-emerald-400/50">
               <div className="flex items-center gap-1.5">
                 <GraduationCap className="w-4 h-4" />
@@ -365,6 +367,13 @@ export default function Home() {
                 <span className="font-medium text-xs">Экспресс</span>
               </div>
               <span className="text-[10px] text-muted-foreground">60 мин</span>
+            </TabsTrigger>
+            <TabsTrigger value="top" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-orange-50 data-[state=active]:to-red-50 data-[state=active]:dark:from-orange-950/40 data-[state=active]:dark:to-red-950/40 data-[state=active]:shadow-sm data-[state=active]:text-orange-700 dark:data-[state=active]:text-orange-300 ring-2 ring-orange-400/50">
+              <div className="flex items-center gap-1.5">
+                <Flame className="w-4 h-4" />
+                <span className="font-medium text-xs">Топ-30</span>
+              </div>
+              <span className="text-[10px] text-muted-foreground">30 мин</span>
             </TabsTrigger>
             <TabsTrigger value="anki" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
               <div className="flex items-center gap-1.5">
@@ -471,6 +480,9 @@ export default function Home() {
           </TabsContent>
           <TabsContent value="guide" className="mt-0">
             <ExpressGuideView />
+          </TabsContent>
+          <TabsContent value="top" className="mt-0">
+            <TopQuestionsView />
           </TabsContent>
           <TabsContent value="anki" className="mt-0">
             <AnkiTrainer focusTicketId={focusTicketId} />
