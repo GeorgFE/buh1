@@ -70,6 +70,7 @@ export default function Home() {
   const [sectionsExpanded, setSectionsExpanded] = useState(false)
   const [tourOpen, setTourOpen] = useState(false)
   const [digestOpen, setDigestOpen] = useState(false)
+  const [tutorialFocus, setTutorialFocus] = useState<{ section: number; topic: number } | null>(null)
   const shortcuts = useKeyboardShortcutsHelp()
   const totalAnalysisBlocks =
     GENERAL_STRATEGY.length + SECTIONS_ANALYSIS.reduce((acc, s) => acc + s.blocks.length, 0)
@@ -182,6 +183,14 @@ export default function Home() {
     // Clear focus after a tick so the same ticket can be re-selected later
     setTab('anki')
     setTimeout(() => setFocusTicketId(null), 100)
+  }, [])
+
+  // Переход из «Топ-30» в «Учебник»: открыть раздел и прокрутить к теме.
+  const handleOpenTutorial = useCallback((sectionId: number, topicIdx: number) => {
+    setTutorialFocus({ section: sectionId, topic: topicIdx })
+    setTab('tutorial')
+    // Сбрасываем, чтобы повторный клик по той же теме снова сработал.
+    setTimeout(() => setTutorialFocus(null), 500)
   }, [])
 
   // Compute section stats for the collapsed badge
@@ -482,7 +491,7 @@ export default function Home() {
             <ExpressGuideView />
           </TabsContent>
           <TabsContent value="top" className="mt-0">
-            <TopQuestionsView />
+            <TopQuestionsView onOpenTutorial={handleOpenTutorial} />
           </TabsContent>
           <TabsContent value="anki" className="mt-0">
             <AnkiTrainer focusTicketId={focusTicketId} />
@@ -512,7 +521,7 @@ export default function Home() {
             <AnalysisView />
           </TabsContent>
           <TabsContent value="tutorial" className="mt-0">
-            <TutorialView />
+            <TutorialView focusSection={tutorialFocus?.section} focusTopic={tutorialFocus?.topic} />
           </TabsContent>
           <TabsContent value="diagram" className="mt-0">
             <TopicsDiagram />
