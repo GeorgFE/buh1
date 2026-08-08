@@ -19,6 +19,7 @@ import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
 import { TicketImage } from '@/components/ticket-image'
 import { Highlight } from '@/lib/highlight'
 import { loadSettings } from '@/lib/sync-data'
+import { addMistake } from '@/lib/mistakes'
 
 type ExamPhase = 'config' | 'taking' | 'results'
 
@@ -123,6 +124,16 @@ export function ExamView() {
     }).length
     const total = examTickets.length
     const percent = total > 0 ? Math.round((correct / total) * 100) : 0
+
+    // Регистрируем ошибки: каждый неверный ответ → addMistake (активные + история)
+    examTickets.forEach((t, i) => {
+      const ans = answers[i]
+      const isCorrect = ans !== null && examOptions[i][ans]?.isCorrect
+      if (!isCorrect) {
+        addMistake(t.id)
+      }
+    })
+
     const sectionLabel = config.sectionFilter === 'all'
       ? 'Все разделы'
       : SECTIONS.find(s => s.id === config.sectionFilter)?.short || '?'
