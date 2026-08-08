@@ -29,8 +29,9 @@ export type SectionText = {
 /** Превращает билет в текст для озвучки */
 function ticketToText(t: Ticket): string {
   const answer = t.correctOption || t.answer
-  // Формат: «Вопрос N. <текст вопроса>. Ответ: <ответ>.»
-  return `Вопрос ${t.number}. ${t.question}. Ответ: ${answer}.`
+  // Формат: «Вопрос. <текст вопроса>. Ответ. <ответ>.»
+  // Номер вопроса убран — в аудио он только мешает восприятию.
+  return `Вопрос. ${t.question}. Ответ. ${answer}.`
 }
 
 /** Разбивает текст на чанки ≤ maxLength по границам предложений */
