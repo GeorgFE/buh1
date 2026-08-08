@@ -20,6 +20,121 @@ import {
 } from 'lucide-react'
 import { DETAILED_GUIDE, type DetailedBlock, type DetailedModule } from '@/lib/detailed-guide-data'
 import { AudioNarration } from '@/components/audio-narration'
+import { getTicketHint, getSectionTopics, PALETTE, type HintColor } from '@/lib/study-hints'
+
+// ============================================================
+// Цветовые подсказки: каждый билет относится к подтеме учебника.
+// Цвет бейджа = цвет блока теории в учебнике (и в методичке PDF).
+// ============================================================
+
+/** Компактный цветной бейдж-подсказка для билета. */
+function TicketHintBadge({ ticketId }: { ticketId: string }) {
+  const hint = getTicketHint(ticketId)
+  if (!hint) return null
+  const c = hint.color
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${c.twBg} ${c.twBgDark} ${c.twText} ${c.twTextDark} ${c.twBorder} ${c.twBorderDark}`}
+      title={`Цвет подсказки: ${c.name} (#${c.hex}). Тема учебника: «${hint.topicTitle}». Кликни в учебник, найди блок того же цвета.`}
+    >
+      <span className={`h-2 w-2 rounded-full ${c.twDot}`} />
+      <span className="truncate max-w-[160px]">{hint.topicTitle}</span>
+    </span>
+  )
+}
+
+/** Линейка цветных точек для списка билетов (entry / trap / remember). */
+function TicketsColorDots({ ticketIds }: { ticketIds: string[] }) {
+  if (!ticketIds.length) return null
+  const hints = ticketIds
+    .map((id) => getTicketHint(id))
+    .filter((h): h is NonNullable<typeof h> => h !== null)
+  if (!hints.length) return null
+  // Уникальные цвета по id цвета
+  const unique = new Map<string, HintColor>()
+  for (const h of hints) unique.set(h.color.id, h.color)
+  const colors = Array.from(unique.values())
+  return (
+    <span className="inline-flex items-center gap-1 ml-1" title="Цвета тем связанных билетов">
+      {colors.slice(0, 8).map((c) => (
+        <span key={c.id} className={`h-2.5 w-2.5 rounded-full ${c.twDot}`} title={c.name} />
+      ))}
+      {colors.length > 8 && (
+        <span className="text-[10px] text-muted-foreground">+{colors.length - 8}</span>
+      )}
+    </span>
+  )
+}
+
+/** Мини-палитра тем раздела (для шапки модуля). */
+function SectionTopicStrip({ sectionId }: { sectionId: number }) {
+  const topics = getSectionTopics(sectionId)
+  if (!topics.length) return null
+  return (
+    <div className="mt-3 rounded-md border bg-muted/20 p-2">
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <BookOpen className="h-3 w-3 text-muted-foreground" />
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Цвета подсказок тем раздела ({topics.length})
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {topics.map((t) => (
+          <span
+            key={t.idx}
+            className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] ${t.color.twBg} ${t.color.twBgDark} ${t.color.twText} ${t.color.twTextDark} ${t.color.twBorder} ${t.color.twBorderDark}`}
+            title={`${t.color.name} · ${t.title} · ${t.ticketCount} вопр.`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${t.color.twDot}`} />
+            <span className="truncate max-w-[110px]">{t.title}</span>
+            <span className="opacity-60">·{t.ticketCount}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Компактная палитра тем для сайдбара (только точки). */
+function ModulePaletteDots({ sectionId }: { sectionId: number }) {
+  const topics = getSectionTopics(sectionId)
+  if (!topics.length) return null
+  return (
+    <div className="mt-1.5 flex items-center gap-0.5 flex-wrap" title={`Тем в разделе: ${topics.length}`}>
+      {topics.slice(0, 12).map((t) => (
+        <span
+          key={t.idx}
+          className={`h-1.5 w-1.5 rounded-full ${t.color.twDot}`}
+          title={`${t.color.name}: ${t.title}`}
+        />
+      ))}
+      {topics.length > 12 && (
+        <span className="text-[9px] text-muted-foreground ml-0.5">+{topics.length - 12}</span>
+      )}
+    </div>
+  )
+}
+
+/** Мини-палитра всех 16 цветов (для hero-блока). */
+function FullPaletteStrip() {
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-800/80 dark:text-emerald-200/80 mr-1">
+        Цвет билета = блок теории:
+      </span>
+      {PALETTE.map((c) => (
+        <span
+          key={c.id}
+          className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] ${c.twBg} ${c.twBgDark} ${c.twText} ${c.twTextDark} ${c.twBorder} ${c.twBorderDark}`}
+          title={`${c.name} (#${c.hex})`}
+        >
+          <span className={`h-1.5 w-1.5 rounded-full ${c.twDot}`} />
+          {c.name}
+        </span>
+      ))}
+    </div>
+  )
+}
 
 const LS_KEY = '1c-pro-detailed-guide-progress-v2'
 const LS_BOOKMARKS = '1c-pro-detailed-guide-bookmarks-v2'
@@ -276,9 +391,12 @@ function BlockRenderer({
                 <span className="font-semibold text-fuchsia-900 dark:text-fuchsia-100">{block.ct}</span>
               </div>
               {block.tickets && block.tickets.length > 0 && (
-                <Badge variant="outline" className="text-[10px] font-mono">
-                  {block.tickets.join(', ')}
-                </Badge>
+                <div className="flex items-center gap-1">
+                  <TicketsColorDots ticketIds={block.tickets} />
+                  <Badge variant="outline" className="text-[10px] font-mono">
+                    {block.tickets.join(', ')}
+                  </Badge>
+                </div>
               )}
             </div>
           </div>
@@ -297,9 +415,12 @@ function BlockRenderer({
               <p className="font-semibold text-sm text-rose-900 dark:text-rose-100">{block.title}</p>
               <p className="mt-1 text-sm leading-relaxed text-foreground/90 whitespace-pre-line">{block.body}</p>
               {block.tickets && block.tickets.length > 0 && (
-                <Badge variant="outline" className="mt-2 text-[10px] font-mono">
-                  {block.tickets.join(', ')}
-                </Badge>
+                <div className="mt-2 flex items-center gap-1 flex-wrap">
+                  <TicketsColorDots ticketIds={block.tickets} />
+                  <Badge variant="outline" className="text-[10px] font-mono">
+                    {block.tickets.join(', ')}
+                  </Badge>
+                </div>
               )}
             </div>
           </div>
@@ -310,10 +431,11 @@ function BlockRenderer({
       return (
         <Card className="border-sky-300 dark:border-sky-800">
           <CardHeader className="pb-2">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="flex items-center gap-2 text-sm">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <CardTitle className="flex items-center gap-2 text-sm flex-wrap">
                 <ScanLine className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                 <Badge className="bg-sky-600 text-white font-mono">{block.id}</Badge>
+                <TicketHintBadge ticketId={block.id} />
                 <span className="text-muted-foreground font-normal">— разбор билета</span>
               </CardTitle>
               <BookmarkButton
@@ -413,9 +535,12 @@ function BlockRenderer({
               </p>
               <p className="text-sm leading-relaxed text-foreground/90 whitespace-pre-line">{block.body}</p>
               {block.tickets && block.tickets.length > 0 && (
-                <Badge variant="outline" className="mt-2 text-[10px] font-mono">
-                  {block.tickets.join(', ')}
-                </Badge>
+                <div className="mt-2 flex items-center gap-1 flex-wrap">
+                  <TicketsColorDots ticketIds={block.tickets} />
+                  <Badge variant="outline" className="text-[10px] font-mono">
+                    {block.tickets.join(', ')}
+                  </Badge>
+                </div>
               )}
             </div>
           </div>
@@ -788,6 +913,7 @@ export function DetailedGuideView() {
             <StatCard icon={Table2} label="Таблиц" value={stats.tables} color="text-amber-600" />
             <StatCard icon={FileQuestion} label="Практик" value={stats.practices} color="text-purple-600" />
           </div>
+          <FullPaletteStrip />
         </CardContent>
       </Card>
 
@@ -873,6 +999,9 @@ export function DetailedGuideView() {
                             </Badge>
                           )}
                         </div>
+                        {m.sectionIds.length > 0 && (
+                          <ModulePaletteDots sectionId={m.sectionIds[0]} />
+                        )}
                       </div>
                     </div>
                   </button>
@@ -935,6 +1064,9 @@ export function DetailedGuideView() {
                     </p>
                     <p className="text-sm text-foreground/90">{activeModule.goal}</p>
                   </div>
+                  {activeModule.sectionIds.length > 0 && (
+                    <SectionTopicStrip sectionId={activeModule.sectionIds[0]} />
+                  )}
                 </CardContent>
               </Card>
 
