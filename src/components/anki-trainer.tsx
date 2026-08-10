@@ -84,13 +84,21 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
   }, [selectedSections, typeFilter, search, onlyDue])
 
   // Тоггл раздела в множественном выборе.
-  // Семантика: пустое множество = выбраны ВСЕ разделы (по умолчанию).
+  // Семантика:
+  //   - пустое множество (size===0) = выбраны ВСЕ разделы (по умолчанию).
+  //   - множество с сенсором NONE_SENTINEL (0) = НЕ выбран НИ ОДИН раздел.
+  //   - иначе = выбраны конкретные разделы из множества.
   // Если все выбраны (size===0) и кликают по разделу → исключить ТОЛЬКО его
   //   (в set добавляются все остальные, кроме кликнутого).
   // Если выбраны некоторые → обычный toggle add/delete.
   // Если при delete множество стало пустым → возвращаемся к "все выбраны".
+  const NONE_SENTINEL = 0 // 0 не является валидным id раздела (разделы 1-14)
   const toggleSection = (sectionId: number) => {
     setSelectedSections(prev => {
+      // Режим "ничего не выбрано" (сенсор) → выбираем этот раздел
+      if (prev.size === 1 && prev.has(NONE_SENTINEL)) {
+        return new Set([sectionId])
+      }
       if (prev.size === 0) {
         // Все выбраны → исключить только sectionId
         return new Set(SECTIONS.map(s => s.id).filter(id => id !== sectionId))
@@ -111,6 +119,11 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
     setSelectedSections(new Set())
     setCurrentIndex(0)
   }
+  const clearAllSections = () => {
+    setSelectedSections(new Set([NONE_SENTINEL]))
+    setCurrentIndex(0)
+  }
+  const isNoneMode = selectedSections.size === 1 && selectedSections.has(0)
 
   const stats = useMemo(() => {
     if (!progress) return null
@@ -286,11 +299,13 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
               </button>
             </div>
             <div className="text-sm font-medium min-h-9 flex items-center px-3 py-2 rounded-md border bg-background">
-              {selectedSections.size === 0
-                ? 'Все разделы'
-                : selectedSections.size === 1
-                  ? `${[...selectedSections][0]}. ${SECTIONS.find(s => s.id === [...selectedSections][0])?.short ?? ''}`
-                  : `Выбрано: ${selectedSections.size} из ${SECTIONS.length}`}
+              {isNoneMode
+                ? 'Разделы не выбраны (0)'
+                : selectedSections.size === 0
+                  ? 'Все разделы'
+                  : selectedSections.size === 1
+                    ? `${[...selectedSections][0]}. ${SECTIONS.find(s => s.id === [...selectedSections][0])?.short ?? ''}`
+                    : `Выбрано: ${selectedSections.size} из ${SECTIONS.length}`}
             </div>
           </div>
           <div><label className="text-xs text-muted-foreground mb-1 block">Тип ответа</label>
@@ -309,13 +324,16 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
         </div>
         {showSectionPanel && (
           <div className="border rounded-md p-2 bg-muted/30 space-y-1">
-            <div className="flex items-center justify-between mb-1 px-1">
+            <div className="flex items-center justify-between mb-1 px-1 gap-2 flex-wrap">
               <span className="text-xs font-medium text-muted-foreground">Выберите разделы галочками:</span>
-              <button type="button" onClick={selectAllSections} className="text-xs text-primary hover:underline">Показать все</button>
+              <div className="flex items-center gap-3">
+                <button type="button" onClick={selectAllSections} className="text-xs text-primary hover:underline">Показать все</button>
+                <button type="button" onClick={clearAllSections} className="text-xs text-primary hover:underline">Снять все</button>
+              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 max-h-60 overflow-y-auto">
               {SECTIONS.map(s => {
-                const checked = selectedSections.size === 0 || selectedSections.has(s.id)
+                const checked = !isNoneMode && (selectedSections.size === 0 || selectedSections.has(s.id))
                 const count = TICKETS.filter(t => t.section === s.id).length
                 return (
                   <label key={s.id} className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-accent cursor-pointer text-sm select-none">
