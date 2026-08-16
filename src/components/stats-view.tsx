@@ -13,7 +13,7 @@ import { loadMistakes } from '@/lib/mistakes'
 import { loadSettings } from '@/lib/sync-data'
 import { buildProgressCsv, downloadCsv } from '@/lib/csv-export'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar, Download, Sparkles, Crown, Snowflake, LayoutGrid } from 'lucide-react'
+import { Brain, Zap, Flame, CheckCircle2, Clock, Star, AlertCircle, TrendingUp, Target, Award, BookOpen, Trophy, Calendar, Download, Sparkles, Crown, Snowflake, LayoutGrid, BarChart3, Layers, Gauge } from 'lucide-react'
 import { DailyGoalWidget } from '@/components/daily-goal-widget'
 import { useProgressSync } from '@/hooks/use-progress-sync'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -91,6 +91,17 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
         return c && isDue(c)
       }).length
       const reviewed = sectionTickets.filter(t => progress.cards[t.id]).length
+      // Сложность = процент ошибок по разделу (ошибки / всего ответов)
+      let totalAnswers = 0
+      let wrongAnswers = 0
+      sectionTickets.forEach(t => {
+        const c = progress.cards[t.id]
+        if (c) {
+          totalAnswers += c.totalReviews
+          wrongAnswers += c.totalReviews - c.correctReviews
+        }
+      })
+      const errorRate = totalAnswers > 0 ? Math.round((wrongAnswers / totalAnswers) * 100) : 0
       return {
         section: s.short,
         sectionId: s.id,
@@ -99,9 +110,28 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
         due,
         reviewed,
         percent: total > 0 ? Math.round((learned / total) * 100) : 0,
+        errorRate,
+        totalAnswers,
+        wrongAnswers,
+        // ratio = сложность делённая на количество вопросов.
+        // Выше = сложнее И меньше вопросов (приоритет для отработки).
+        difficultyPerQuestion: total > 0 ? Math.round((errorRate / total) * 1000) / 10 : 0,
         fill: SECTION_COLORS[idx % SECTION_COLORS.length],
       }
     })
+
+    // Топ разделов по сложности (процент ошибок, по убыванию)
+    const difficultyRanking = [...sectionStats]
+      .sort((a, b) => b.errorRate - a.errorRate || a.total - b.total)
+
+    // Топ разделов по количеству вопросов (по убыванию)
+    const questionCountRanking = [...sectionStats]
+      .sort((a, b) => b.total - a.total)
+
+    // Топ разделов по соотношению сложность/меньше вопросов
+    // (difficultyPerQuestion: выше = сложнее и меньше вопросов)
+    const efficiencyRanking = [...sectionStats]
+      .sort((a, b) => b.difficultyPerQuestion - a.difficultyPerQuestion)
 
     // Общая статистика
     const totalLearned = sectionStats.reduce((acc, s) => acc + s.learned, 0)
@@ -205,6 +235,9 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
 
     return {
       sectionStats,
+      difficultyRanking,
+      questionCountRanking,
+      efficiencyRanking,
       totalLearned,
       totalReviewed,
       totalDue,
@@ -535,6 +568,165 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
           </div>
         </CardContent>
       </Card>
+
+      {/* 3 рейтинговых диаграммы разделов */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* 1. Топ разделов по сложности (процент ошибок, по убыванию) */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Flame className="w-5 h-5 text-red-500" />
+              Сложность разделов
+            </CardTitle>
+            <CardDescription>Процент ошибок по разделам (по убыванию)</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={{}} className="h-[280px] w-full">
+              <BarChart data={data.difficultyRanking} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                <XAxis type="number" domain={[0, 100]} tickLine={false} axisLine={false} fontSize={10} unit="%" />
+                <YAxis type="category" dataKey="section" tickLine={false} axisLine={false} fontSize={10} width={70} interval={0} />
+                <ChartTooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null
+                    const d = payload[0].payload
+                    return (
+                      <div className="rounded-lg border bg-background p-2 shadow-md text-xs">
+                        <div className="font-medium">{d.section}</div>
+                        <div className="text-red-600">Ошибок: {d.errorRate}% ({d.wrongAnswers}/{d.totalAnswers})</div>
+                        <div className="text-muted-foreground">Вопросов: {d.total}</div>
+                      </div>
+                    )
+                  }}
+                />
+                <Bar dataKey="errorRate" radius={[0, 4, 4, 0]}>
+                  {data.difficultyRanking.map((entry, idx) => (
+                    <Cell key={`d-${idx}`} fill={entry.errorRate >= 50 ? '#ef4444' : entry.errorRate >= 25 ? '#f59e0b' : '#10b981'} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+            <div className="mt-3 space-y-1 max-h-[140px] overflow-y-auto pr-1">
+              {data.difficultyRanking.slice(0, 7).map((s, idx) => (
+                <div key={s.sectionId} className="flex items-center justify-between text-xs gap-2">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${idx < 3 ? 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400' : 'bg-muted text-muted-foreground'}`}>
+                      {idx + 1}
+                    </span>
+                    <span className="truncate">{s.section}</span>
+                  </span>
+                  <span className={`tabular-nums font-medium flex-shrink-0 ${s.errorRate >= 50 ? 'text-red-600' : s.errorRate >= 25 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                    {s.errorRate}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 2. Топ разделов по количеству вопросов (по убыванию) */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <BarChart3 className="w-5 h-5 text-sky-500" />
+              Вопросов в разделе
+            </CardTitle>
+            <CardDescription>Количество билетов в каждом разделе (по убыванию)</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={{}} className="h-[280px] w-full">
+              <BarChart data={data.questionCountRanking} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                <XAxis type="number" tickLine={false} axisLine={false} fontSize={10} />
+                <YAxis type="category" dataKey="section" tickLine={false} axisLine={false} fontSize={10} width={70} interval={0} />
+                <ChartTooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null
+                    const d = payload[0].payload
+                    return (
+                      <div className="rounded-lg border bg-background p-2 shadow-md text-xs">
+                        <div className="font-medium">{d.section}</div>
+                        <div className="text-sky-600">Вопросов: {d.total}</div>
+                        <div className="text-muted-foreground">Изучено: {d.learned} ({d.percent}%)</div>
+                      </div>
+                    )
+                  }}
+                />
+                <Bar dataKey="total" radius={[0, 4, 4, 0]}>
+                  {data.questionCountRanking.map((entry, idx) => (
+                    <Cell key={`q-${idx}`} fill={entry.fill} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+            <div className="mt-3 space-y-1 max-h-[140px] overflow-y-auto pr-1">
+              {data.questionCountRanking.slice(0, 7).map((s, idx) => (
+                <div key={s.sectionId} className="flex items-center justify-between text-xs gap-2">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${idx < 3 ? 'bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400' : 'bg-muted text-muted-foreground'}`}>
+                      {idx + 1}
+                    </span>
+                    <span className="truncate">{s.section}</span>
+                  </span>
+                  <span className="tabular-nums font-medium text-sky-600 flex-shrink-0">{s.total}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 3. Топ разделов по соотношению сложность/меньше вопросов */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Gauge className="w-5 h-5 text-violet-500" />
+              Приоритет отработки
+            </CardTitle>
+            <CardDescription>Сложность ÷ кол-во вопросов (по убыванию)</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={{}} className="h-[280px] w-full">
+              <BarChart data={data.efficiencyRanking} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                <XAxis type="number" tickLine={false} axisLine={false} fontSize={10} />
+                <YAxis type="category" dataKey="section" tickLine={false} axisLine={false} fontSize={10} width={70} interval={0} />
+                <ChartTooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null
+                    const d = payload[0].payload
+                    return (
+                      <div className="rounded-lg border bg-background p-2 shadow-md text-xs">
+                        <div className="font-medium">{d.section}</div>
+                        <div className="text-violet-600">Индекс: {d.difficultyPerQuestion}</div>
+                        <div className="text-muted-foreground">Ошибок: {d.errorRate}% · Вопросов: {d.total}</div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5">Формула: {d.errorRate}% / {d.total}</div>
+                      </div>
+                    )
+                  }}
+                />
+                <Bar dataKey="difficultyPerQuestion" radius={[0, 4, 4, 0]}>
+                  {data.efficiencyRanking.map((entry, idx) => (
+                    <Cell key={`e-${idx}`} fill={idx < 3 ? '#8b5cf6' : '#a78bfa'} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+            <div className="mt-3 space-y-1 max-h-[140px] overflow-y-auto pr-1">
+              {data.efficiencyRanking.slice(0, 7).map((s, idx) => (
+                <div key={s.sectionId} className="flex items-center justify-between text-xs gap-2">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${idx < 3 ? 'bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-400' : 'bg-muted text-muted-foreground'}`}>
+                      {idx + 1}
+                    </span>
+                    <span className="truncate">{s.section}</span>
+                  </span>
+                  <span className="tabular-nums font-medium text-violet-600 flex-shrink-0">{s.difficultyPerQuestion}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Two-column: Ticket types + Achievements */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
