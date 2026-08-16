@@ -1,12 +1,15 @@
 /**
- * Генератор КОМПАКТНЫХ txt-файлов разделов для аудио-тренажёра.
+ * Генератор КОМПАКТНЫХ txt-файлов разделов для аудио-тренажёра (MP3/TTS).
  *
- * Особенности:
+ * Версия 2 — ЧИСТЫЙ ТЕКСТ для TTS-генератора:
  * 1. Группирует билеты с ОДИНАКОВОЙ формулировкой вопроса.
- * 2. Для групп показывает "различающий признак" — какие варианты ответов
- *    уникальны для каждого билета, чтобы на слух различить вопросы.
- * 3. Минимальный текст: только вопрос + правильный ответ + различающий признак.
- * 4. Формат оптимизирован для аудио-воспроизведения (TTS).
+ * 2. Для групп показывает словесное «Внимание: N варианта этого вопроса
+ *    с разными ответами» + различающий признак прописью.
+ * 3. Удаляет ВСЕ спецсимволы (⚠ · ⋯ → «» "" ; () [] {} и т.д.),
+ *    оставляя только буквы (кириллица + латиница), цифры и пробелы.
+ * 4. Дефисы заменяются на пробел (читается как пауза), точки/запятые
+ *    удаляются (TTS всё равно делает паузы по смыслу), номера билетов
+ *    сохраняются цифрами.
  *
  * Запуск: bun run scripts/export-compact-txt.ts
  */
@@ -17,13 +20,40 @@ import * as path from 'path'
 
 const OUTPUT_DIR = path.join(process.cwd(), 'upload', 'compact-txt')
 
-// Нормализация текста для сравнения (lowercase, trim, убираем пунктуацию в конце)
+// ──────────────────────────────────────────────────────────────────────
+//  ФИНАЛЬНАЯ ОЧИСТКА ПОД TTS — только буквы, цифры и пробелы
+// ──────────────────────────────────────────────────────────────────────
+function ttsClean(s: string): string {
+  return s
+    // Словесные замены спецсимволов на понятные TTS фразы
+    .replace(/⚠/g, 'Внимание')
+    .replace(/·|•/g, ' ') // буллеты → пробел
+    .replace(/⋯|\.{2,}|…/g, ' ') // многоточия → пробел
+    .replace(/[«»""„"]/g, ' ') // кавычки → пробел
+    .replace(/[(){}\[\]]/g, ' ') // скобки → пробел
+    .replace(/[;:]/g, ' ') // точка с запятой/двоеточие → пробел
+    .replace(/[!?,.]/g, ' ') // знаки препинания → пробел (TTS паузит сам)
+    .replace(/[-–—−]/g, ' ') // дефис/тире → пробел
+    .replace(/[\/\\|]/g, ' и ') // слэш → «и»
+    .replace(/[№#]/g, ' номер ') // номер → словом
+    .replace(/%/g, ' процентов ')
+    .replace(/[<>≤≥=]/g, ' ')
+    .replace(/[+*]/g, ' плюс ')
+    .replace(/&/g, ' и ')
+    .replace(/@/g, ' собака ')
+    // Оставляем только: кириллица, латиница, цифры, пробел
+    .replace(/[^0-9A-Za-zА-Яа-яЁё\s]/g, ' ')
+    // Схлопываем множественные пробелы в один
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+// Нормализация текста для сравнения формулировок (lowercase + trim)
 function normalize(s: string): string {
   return s.toLowerCase().trim().replace(/[.?:!,;]+$/, '').trim()
 }
 
-// Найти "различающий признак" между двумя билетами с одинаковой формулировкой.
-// Возвращает массив уникальных вариантов только первого билета (не во втором).
+// Найти "различающий признак" между билетами с одинаковой формулировкой
 function findDistinguishingOptions(
   ticketOptions: string[],
   otherOptionsAll: string[]
@@ -32,9 +62,8 @@ function findDistinguishingOptions(
   return ticketOptions.filter(opt => !otherNormalized.has(normalize(opt)))
 }
 
-// Краткий правильный ответ (без скобок-пояснений если они есть)
+// Краткий правильный ответ (без скобок-пояснений)
 function shortAnswer(answer: string): string {
-  // Если есть скобки с пояснением — берём только часть до скобок
   const bracketIdx = answer.indexOf('(')
   if (bracketIdx > 0) {
     return answer.substring(0, bracketIdx).trim()
@@ -50,7 +79,7 @@ function generateSectionTxt(sectionId: number): string {
     .filter(t => t.section === sectionId)
     .sort((a, b) => a.number - b.number)
 
-  // Группируем по нормализованной формулировке вопроса
+  // Группировка по нормализованной формулировке вопроса
   const groups = new Map<string, typeof sectionTickets>()
   for (const t of sectionTickets) {
     const key = normalize(t.question)
@@ -59,8 +88,8 @@ function generateSectionTxt(sectionId: number): string {
   }
 
   const lines: string[] = []
-  lines.push(`РАЗДЕЛ ${sectionId}. ${section.title}`)
-  lines.push(`(компактная версия для аудио · ${sectionTickets.length} вопросов)`)
+  lines.push(ttsClean(`Раздел ${sectionId}. ${section.title}`))
+  lines.push(ttsClean(`Компактная версия для аудио. ${sectionTickets.length} вопросов.`))
   lines.push('')
 
   let lineNum = 0
@@ -69,40 +98,48 @@ function generateSectionTxt(sectionId: number): string {
       // Одиночный вопрос — компактно
       const t = groupTickets[0]
       lineNum++
-      lines.push(`${lineNum}. ${t.question}`)
-      lines.push(`   Ответ: ${shortAnswer(t.answer)}`)
+      lines.push(ttsClean(`${lineNum}. ${t.question}`))
+      lines.push(ttsClean(`Ответ: ${shortAnswer(t.answer)}`))
       lines.push('')
     } else {
-      // Группа одинаковых вопросов — показываем различающий признак
+      // Группа одинаковых вопросов — словесное предупреждение
       lineNum++
-      lines.push(`${lineNum}. ${groupTickets[0].question}`)
-      lines.push(`   ⚠ ВАЖНО: ${groupTickets.length} варианта этого вопроса с РАЗНЫМИ ответами!`)
-
-      // Соберём все варианты всех билетов группы для поиска уникальных
-      const allOptions = groupTickets.flatMap(t => t.options || [])
+      lines.push(ttsClean(`${lineNum}. ${groupTickets[0].question}`))
+      lines.push(
+        ttsClean(
+          `Внимание: ${groupTickets.length} варианта этого вопроса с разными ответами!`
+        )
+      )
 
       for (const t of groupTickets) {
         const ticketOpts = t.options || []
-        // Найти варианты этого билета, которых нет в других билетах группы
         const otherOptions = groupTickets
           .filter(o => o.id !== t.id)
           .flatMap(o => o.options || [])
         const unique = findDistinguishingOptions(ticketOpts, otherOptions)
 
-        lines.push(`   · Билет ${t.number}: ответ "${shortAnswer(t.answer)}"`)
+        lines.push(
+          ttsClean(`Билет ${t.number}: ответ ${shortAnswer(t.answer)}`)
+        )
 
-        // Показать различающий признак (1-3 уникальных варианта)
+        // Различающий признак — варианты, уникальные для этого билета
         if (unique.length > 0) {
-          const hint = unique.slice(0, 3).join('; ')
-          lines.push(`     отличает: ${hint}`)
+          const hint = unique.slice(0, 3).join(' а также ')
+          lines.push(ttsClean(`отличает: ${hint}`))
         }
 
-        // Если правильный ответ = "всё перечисленное" или "ничего" — показать варианты
+        // Если ответ = «всё/ничего/любой» — перечислить варианты прописью
         const ans = t.answer.toLowerCase()
         if (ans.includes('все') || ans.includes('ничего') || ans.includes('любой')) {
-          const variants = ticketOpts.filter(o => !o.toLowerCase().includes('все') && !o.toLowerCase().includes('ничего') && !o.toLowerCase().includes('любой'))
+          const variants = ticketOpts.filter(
+            o =>
+              !o.toLowerCase().includes('все') &&
+              !o.toLowerCase().includes('ничего') &&
+              !o.toLowerCase().includes('любой')
+          )
           if (variants.length > 0) {
-            lines.push(`     варианты: ${variants.slice(0, 4).join('; ')}`)
+            const variantsStr = variants.slice(0, 4).join(' а также ')
+            lines.push(ttsClean(`варианты: ${variantsStr}`))
           }
         }
       }
@@ -114,7 +151,6 @@ function generateSectionTxt(sectionId: number): string {
 }
 
 function main() {
-  // Создаём директорию
   if (!fs.existsSync(OUTPUT_DIR)) {
     fs.mkdirSync(OUTPUT_DIR, { recursive: true })
   }
@@ -122,6 +158,7 @@ function main() {
   let totalQuestions = 0
   let totalGroups = 0
   let totalMultiGroups = 0
+  let totalChars = 0
 
   for (const section of SECTIONS) {
     const txt = generateSectionTxt(section.id)
@@ -135,15 +172,19 @@ function main() {
     totalQuestions += sectionTickets.length
     totalGroups += groups.size
     totalMultiGroups += multiGroups
+    totalChars += txt.length
 
-    console.log(`✓ ${filename}: ${sectionTickets.length} вопросов, ${groups.size} уникальных формулировок, ${multiGroups} дубликатов`)
+    console.log(
+      `✓ ${filename}: ${sectionTickets.length} вопросов, ${groups.size} уникальных, ${multiGroups} дубликатов, ${txt.length} символов`
+    )
   }
 
   console.log('\n=== ИТОГО ===')
   console.log(`Разделов: ${SECTIONS.length}`)
   console.log(`Вопросов: ${totalQuestions}`)
   console.log(`Уникальных формулировок: ${totalGroups}`)
-  console.log(`Групп с одинаковыми формулировками: ${totalMultiGroups} вопросов нуждаются в различении`)
+  console.log(`Вопросов в группах дубликатов: ${totalMultiGroups}`)
+  console.log(`Всего символов: ${totalChars}`)
   console.log(`\nФайлы сохранены в: ${OUTPUT_DIR}`)
 }
 
