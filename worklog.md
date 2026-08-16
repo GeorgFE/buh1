@@ -5091,3 +5091,43 @@ Stage Summary:
 - КЛЮЧЕВОЕ ОТКРЫТИЕ: ZAI TTS не поддерживает русский — все 7 голосов читают кириллицу как китайский. Решение: системный espeak-ng с голосом `ru`.
 - Для остальных 13 разделов: `bash scripts/generate-mp3.sh 2 3 4 5 6 7 8 9 10 11 12 13 14` или `bash scripts/generate-mp3.sh all`.
 
+
+---
+
+Task ID: 18
+Agent: Super Z (main)
+Task: Перезаписать MP3 1 раздела натуральным женским русским голосом (espeak-ng звучал роботизированно). Пользователь раньше делал на zamzar.com с настройками "russian female + extra fast".
+
+Work Log:
+- Проверил системные TTS-движки: gTTS 2.5.4, pyttsx3, espeak-ng (есть), RHVoice/festival/mbrola (нет).
+- Установил `edge-tts` (Microsoft Edge TTS, 7.2.8) через pip --break-system-packages → попал в `/home/z/.local/lib/python3.13/site-packages`.
+- edge-tts даёт 2 натуральных русских голоса:
+  - ru-RU-SvetlanaNeural (женский, Friendly/Positive) — идеально под "russian female"
+  - ru-RU-DmitryNeural (мужской, Friendly/Positive)
+- Тест на 161 символе:
+  - Svetlana +0%: 16.8 сек (норма)
+  - Svetlana +50%: 11.2 сек (extra fast — то что нужно!)
+- Создал `scripts/generate-mp3-edge.py`:
+  - Разбивает текст на чанки по ~2500 символов (edge-tts лимит)
+  - Генерирует MP3 для каждого чанка через `edge_tts.Communicate`
+  - Склеивает через ffmpeg concat
+  - Параметры: --voice svetlana|dmitry, --rate +50% (extra fast по умолч.)
+- Запуск через `python3.13` (не python3.12, т.к. edge-tts в site-packages 3.13).
+- Сгенерирован 1 раздел: 3 чанка → склейка → финальный MP3.
+- Результат: 2.45 MB, 3:34 (214 сек), 24000 Гц моно, 96 kbps.
+- Удалил старые тесты espeak-ng (upload/tts-test, upload/mp3-test, test-ru.*, razdel-01.wav, razdel-01-preview).
+- Создал превью 30 сек `upload/mp3/razdel-01-preview.mp3` (360 KB).
+- Обновил MEMORY_BANK.md — Правка №6 переписана: edge-tts вместо espeak-ng, с таблицей сравнения.
+
+Stage Summary:
+- `upload/mp3/razdel-01.mp3` — 2.45 MB, 3:34, женский голос Svetlana, extra fast (+50%).
+- `upload/mp3/razdel-01-preview.mp3` — превью 30 сек для быстрой проверки.
+- `scripts/generate-mp3-edge.py` — универсальный скрипт:
+  - `python3.13 scripts/generate-mp3-edge.py 1` — один раздел
+  - `python3.13 scripts/generate-mp3-edge.py all` — все 14 разделов
+  - `--voice dmitry` — мужской голос
+  - `--rate +30%` — своя скорость
+- Сравнение: espeak-ng (6:42, робот) → edge-tts (3:34, натуральный женский).
+- Старый `scripts/generate-mp3.sh` (espeak-ng) оставлен как fallback.
+- Для генерации остальных 13 разделов: `python3.13 scripts/generate-mp3-edge.py 2 3 4 5 6 7 8 9 10 11 12 13 14` или `python3.13 scripts/generate-mp3-edge.py all`.
+
