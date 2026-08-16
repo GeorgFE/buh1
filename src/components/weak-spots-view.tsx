@@ -309,26 +309,46 @@ function WeakSpotsTrainer({
   const currentSpot = weakSpots[currentIndex]
   const currentTicket = currentSpot?.ticket
 
-  // Загружаем варианты при смене индекса
-  useEffect(() => {
-    if (!currentTicket) return
-    setCurrentOptions(getShuffledOptions(currentTicket))
-    setSelectedAnswer(null)
-    setShowResult(false)
-    setLastWasCorrect(null)
-  }, [currentIndex, currentTicket])
+  // Таймер авто-перехода (запускается при верном ответе, 1 сек)
+  const autoNextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Шаг 1: выбор варианта (z/x/c/v/b или клик) — только подсветка, без отправки.
-  // Позволяет передумать и сменить вариант до подтверждения.
-  const handleSelect = (optionIndex: number) => {
-    if (showResult || !currentOptions[optionIndex]) return
-    setSelectedAnswer(optionIndex)
+  const goNext = () => {
+    if (currentIndex < weakSpots.length - 1) {
+      setCurrentIndex(currentIndex + 1)
+    } else {
+      // Достигли конца списка — выходим в dashboard
+      exitRef.current()
+    }
+  }
+  const goPrev = () => {
+    if (currentIndex > 0) setCurrentIndex(currentIndex - 1)
   }
 
-  // Шаг 2: подтверждение выбранного ответа (Enter или кнопка «Подтвердить»).
-  const handleConfirm = () => {
-    if (showResult || selectedAnswer === null || !currentOptions[selectedAnswer] || !currentTicket || !progress) return
-    const optionIndex = selectedAnswer
+  // Очистка таймера при ручном переходе (Enter / клик «Далее»)
+  const goNextAndClearTimer = () => {
+    if (autoNextTimerRef.current) {
+      clearTimeout(autoNextTimerRef.current)
+      autoNextTimerRef.current = null
+    }
+    goNext()
+  }
+
+  // Refs для keyboard handler (до handleAnswer, т.к. он использует goNextRef)
+  const showResultRef = useRef(showResult)
+  showResultRef.current = showResult
+  const currentOptionsRef = useRef<QuestionOption[]>(currentOptions)
+  currentOptionsRef.current = currentOptions
+  const goNextRef = useRef(goNextAndClearTimer)
+  goNextRef.current = goNextAndClearTimer
+  const goPrevRef = useRef(goPrev)
+  goPrevRef.current = goPrev
+
+  // ОДНОШАГОВЫЙ поток: выбор буквой = сразу проверка ответа.
+  //   - Верный  → зелёная подсветка + авто-переход через 1 сек
+  //   - Неверный → красная подсветка + ждёт Enter
+  const handleAnswer = (optionIndex: number) => {
+    if (showResult || !currentOptions[optionIndex] || !currentTicket || !progress) return
+    setSelectedAnswer(optionIndex)
     setShowResult(true)
     const isCorrect = currentOptions[optionIndex].isCorrect
     setLastWasCorrect(isCorrect)
@@ -352,40 +372,44 @@ function WeakSpotsTrainer({
     if (isCorrect) {
       const u = removeMistake(currentTicket.id)
       setMistakesCount(u.length)
+      // ✅ Верный ответ → авто-переход через 1 секунду
+      if (autoNextTimerRef.current) clearTimeout(autoNextTimerRef.current)
+      autoNextTimerRef.current = setTimeout(() => {
+        autoNextTimerRef.current = null
+        goNextRef.current()
+      }, 1000)
     } else {
       const u = addMistake(currentTicket.id)
       setMistakesCount(u.length)
+      // ❌ Неверный ответ → ждём Enter, таймер не запускаем
     }
   }
 
-  const goNext = () => {
-    if (currentIndex < weakSpots.length - 1) {
-      setCurrentIndex(currentIndex + 1)
-    } else {
-      // Достигли конца списка — выходим в dashboard
-      exitRef.current()
-    }
-  }
-  const goPrev = () => {
-    if (currentIndex > 0) setCurrentIndex(currentIndex - 1)
-  }
+  const handleAnswerRef = useRef(handleAnswer)
+  handleAnswerRef.current = handleAnswer
 
-  // --- Горячие клавиши (z x c v b — выбор, Enter — подтверждение/далее) ---
-  // Refs хранят актуальные значения, чтобы обработчик не пере-подписывался.
-  const showResultRef = useRef(showResult)
-  showResultRef.current = showResult
-  const selectedAnswerRef = useRef(selectedAnswer)
-  selectedAnswerRef.current = selectedAnswer
-  const currentOptionsRef = useRef<QuestionOption[]>(currentOptions)
-  currentOptionsRef.current = currentOptions
-  const handleSelectRef = useRef(handleSelect)
-  handleSelectRef.current = handleSelect
-  const handleConfirmRef = useRef(handleConfirm)
-  handleConfirmRef.current = handleConfirm
-  const goNextRef = useRef(goNext)
-  goNextRef.current = goNext
-  const goPrevRef = useRef(goPrev)
-  goPrevRef.current = goPrev
+  // Загружаем варианты при смене индекса + очищаем таймер авто-перехода
+  useEffect(() => {
+    if (!currentTicket) return
+    if (autoNextTimerRef.current) {
+      clearTimeout(autoNextTimerRef.current)
+      autoNextTimerRef.current = null
+    }
+    setCurrentOptions(getShuffledOptions(currentTicket))
+    setSelectedAnswer(null)
+    setShowResult(false)
+    setLastWasCorrect(null)
+  }, [currentIndex, currentTicket])
+
+  // Очистка таймера при размонтировании компонента
+  useEffect(() => {
+    return () => {
+      if (autoNextTimerRef.current) {
+        clearTimeout(autoNextTimerRef.current)
+        autoNextTimerRef.current = null
+      }
+    }
+  }, [])
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -395,23 +419,21 @@ function WeakSpotsTrainer({
         return
       }
       const key = e.key.toLowerCase()
-      // z x c v b — выбор варианта (только если ответ ещё не показан)
+      // z x c v b — выбор варианта + сразу проверка (одношаговый поток)
       const answerKeys = ['z', 'x', 'c', 'v', 'b']
       const optIdx = answerKeys.indexOf(key)
       if (optIdx >= 0) {
         if (!showResultRef.current && currentOptionsRef.current[optIdx]) {
           e.preventDefault()
-          handleSelectRef.current(optIdx)
+          handleAnswerRef.current(optIdx)
         }
         return
       }
-      // Enter / Space — подтверждение ответа или переход к следующему
+      // Enter / Space — переход к следующему (когда показан результат)
       if (key === 'enter' || key === ' ') {
         e.preventDefault()
         if (showResultRef.current) {
           goNextRef.current()
-        } else if (selectedAnswerRef.current !== null) {
-          handleConfirmRef.current()
         }
         return
       }
@@ -546,7 +568,7 @@ function WeakSpotsTrainer({
               return (
                 <button
                   key={idx}
-                  onClick={() => handleSelect(idx)}
+                  onClick={() => handleAnswer(idx)}
                   disabled={showResult}
                   className={`w-full p-3 rounded-lg ${cls} flex items-start gap-3`}
                   aria-pressed={isSelected}
@@ -598,6 +620,17 @@ function WeakSpotsTrainer({
                     ? `+${xpForRating(4)} XP · Вопрос укреплён`
                     : `+${xpForRating(0)} XP · Вопрос будет показан снова`}
                 </div>
+                {lastWasCorrect ? (
+                  <div className="mt-2 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300">
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                    Авто-переход через 1 сек… <kbd className="px-1 py-0.5 text-[10px] font-mono rounded border border-emerald-400 bg-emerald-100 dark:bg-emerald-900/50">Enter</kbd> = сразу
+                  </div>
+                ) : (
+                  <div className="mt-2 flex items-center gap-2 text-xs text-red-700 dark:text-red-300">
+                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono rounded border border-red-400 bg-red-100 dark:bg-red-900/50">Enter</kbd>
+                    — нажми, чтобы продолжить
+                  </div>
+                )}
               </div>
               {currentTicket.logic && (
                 <div>
@@ -628,42 +661,36 @@ function WeakSpotsTrainer({
           </Button>
           <div className="text-xs text-muted-foreground text-center flex items-center gap-1.5 flex-wrap justify-center">
             {showResult
-              ? (<>
-                  {currentIndex === weakSpots.length - 1 ? 'Финиш!' : 'Далее'}
-                  <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">Enter</kbd>
-                </>)
-              : selectedAnswer !== null
-                ? (<>
-                    Подтвердить
-                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-primary bg-primary/10 text-primary">Enter</kbd>
-                  </>)
-                : (<>
-                    Выбери вариант
-                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">z</kbd>
-                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">x</kbd>
-                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">c</kbd>
-                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">v</kbd>
-                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">b</kbd>
-                  </>)
+              ? lastWasCorrect
+                ? (<span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                    Авто-переход…
+                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-emerald-400 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">Enter</kbd>
+                    = сразу
+                  </span>)
+                : (<span className="text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                    Нажми
+                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-red-400 bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300">Enter</kbd>
+                    для продолжения
+                  </span>)
+              : (<span className="flex items-center gap-1.5">
+                  Выбери вариант
+                  <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">z</kbd>
+                  <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">x</kbd>
+                  <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">c</kbd>
+                  <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">v</kbd>
+                  <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">b</kbd>
+                </span>)
             }
           </div>
-          {showResult ? (
-            <Button variant="default" size="sm" onClick={goNext}>
-              {currentIndex === weakSpots.length - 1 ? 'Завершить' : 'Далее'}
-              <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          ) : (
-            <Button
-              variant="default"
-              size="sm"
-              onClick={handleConfirm}
-              disabled={selectedAnswer === null}
-              className={!showResult && selectedAnswer !== null ? 'shadow-md' : ''}
-            >
-              Подтвердить
-              <kbd className="ml-1.5 px-1 py-0.5 text-[10px] font-mono font-semibold rounded bg-primary-foreground/20">↵</kbd>
-            </Button>
-          )}
+          <Button
+            variant="default"
+            size="sm"
+            onClick={goNextAndClearTimer}
+            disabled={!showResult}
+          >
+            {currentIndex === weakSpots.length - 1 ? 'Завершить' : 'Далее'}
+            <ChevronRight className="w-4 h-4 ml-1" />
+          </Button>
         </CardFooter>
       </Card>
     </div>
