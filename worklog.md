@@ -4757,3 +4757,88 @@ Stage Summary:
 - Раздел 4 — 117/118 (1 лишний дубликат 4-71b).
 - Все .txt файлы разделов перегенерированы и содержат оригинальные полные формулировки.
 - Тренажёр корректно отображает обновлённые вопросы в UI.
+
+---
+Task ID: weak-spots-keyboard-zxcvb-enter
+Agent: Super Z (main)
+Task: Добавить горячие клавиши в режим «Слабые отработка» (weak-spots-view):
+      z/x/c/v/b — выбор варианта (подсветка), Enter — подтверждение ответа.
+      Двухшаговый поток (выбор → подтверждение) вместо немедленной отправки.
+
+Work Log:
+- Прочитал worklog.md — понял контекст проекта (1С тренажёр, 780 билетов).
+- Изучил существующий паттерн в `anki-trainer.tsx` (строки 192-242): там
+  z/x/c/v/b отправляют ответ сразу. Но пользователь явно запросил двухшаговый
+  поток для weak-spots: «кнопки для выбора через zxcvb, а через ентер
+  подтверждение».
+- Изучил `weak-spots-view.tsx` (564 строки): компонент `WeakSpotsTrainer`
+  имел `handleAnswer(idx)` который сразу и выбирал, и отправлял ответ.
+- РЕФАКТОРИНГ: разделил `handleAnswer` на две функции:
+  · `handleSelect(optionIndex)` — только `setSelectedAnswer(idx)`, с guard
+    `!showResult && currentOptions[idx]`. Позволяет менять выбор до подтверждения.
+  · `handleConfirm()` — полная логика отправки: setShowResult(true), расчёт
+    isCorrect, SM-2 scheduleCard, updateStreak, saveProgress, recordStudySession,
+    sessionStats, mistakes. Читает из `selectedAnswer` (state).
+- КЛАВИАТУРНЫЙ ОБРАБОТЧИК: добавил useEffect с refs-паттерном (как в
+  anki-trainer) — empty deps, refs хранят актуальные значения:
+  · z/x/c/v/b → handleSelect (если !showResult)
+  · Enter/Space → если showResult → goNext; иначе если selectedAnswer !== null
+    → handleConfirm
+  · ArrowLeft → goPrev; ArrowRight (при showResult) → goNext
+  · Игнорирует ввод в INPUT/TEXTAREA/SELECT/contentEditable
+- РЕНДЕР КНОПОК ВАРИАНТОВ: обновил `currentOptions.map`:
+  · onClick → handleSelect (вместо handleAnswer)
+  · Добавил `group/option` для group-hover
+  · Подсветка выбора: `border-primary bg-primary/10 ring-2 ring-primary/30
+    shadow-sm` когда isSelected и !showResult
+  · Буква в круге: `bg-primary text-primary-foreground` когда selected
+  · Добавил `aria-pressed={isSelected}` для доступности
+  · Добавил `<kbd>` бейдж с клавишей (z/x/c/v/b) справа — виден только когда
+    !showResult. Подсвечивается (bg-primary) когда option выбран.
+- ФУТЕР: полностью переработал CardFooter:
+  · 3 состояния подсказки (динамически):
+    - showResult → "Далее [Enter]" (или "Финиш! [Enter]" на последнем)
+    - selectedAnswer !== null → "Подтвердить [Enter]" (с подсветкой)
+    - ничего не выбрано → "Выбери вариант [z] [x] [c] [v] [b]"
+  · Кнопка справа: showResult → "Далее/Завершить" с ChevronRight;
+    иначе → "Подтвердить [↵]" (disabled пока ничего не выбрано, с shadow-md
+    когда активно)
+- `bun run lint` → 0 ошибок, 0 предупреждений.
+- ПРОВЕРКА ЧЕРЕЗ AGENT-BROWSER:
+  1. Засеял тестовый прогресс: 3 слабых билета (1-1, 5-1, 9-1) с ошибками.
+  2. Закрыл onboarding-тур и подсказку о горячих клавишах.
+  3. Открыл вкладку «Слабые» → дашборд показал 3 слабых билета.
+  4. Кликнул «Тренировать слабые места (3)» → тренажёр запустился.
+  5. Билет 1-1: 5 вариантов с бейджами z/x/c/v/b, кнопка «Подтвердить ↵»
+     disabled, футер: «Выбери вариант [z] [x] [c] [v] [b]».
+  6. Нажал 'x' → вариант B подсветился (aria-pressed=true, ring-2
+     ring-primary/30, bg-primary/10, border-primary).
+  7. Нажал Enter → «❌ Неправильно! +1 XP · Вопрос будет показан снова».
+  8. Нажал Enter → перешёл к билету 5-1 (вопрос 2/3). Только 4 варианта
+     (A-D) → бейджи z/x/c/v (без b) — корректно!
+  9. Очистил тестовые данные из localStorage.
+- dev.log: без ошибок, только GET / 200 и успешные компиляции.
+
+Stage Summary:
+- **Изменён файл**: `src/components/weak-spots-view.tsx`
+  · Разделён `handleAnswer` → `handleSelect` + `handleConfirm`
+  · Добавлен keyboard handler (useEffect + refs): z/x/c/v/b, Enter/Space,
+    ArrowLeft/ArrowRight
+  · Обновлён рендер option buttons: подсветка выбора (ring-2, bg-primary/10),
+    aria-pressed, `<kbd>` бейджи с клавишами
+  · Переработан CardFooter: 3 динамических состояния подсказки + кнопка
+    «Подтвердить [↵]» (disabled до выбора)
+- **UX**: двухшаговый поток (выбор → подтверждение) защищает от случайных
+  ошибок при отработке слабых мест. Можно менять выбор до подтверждения.
+- **Доступность**: aria-pressed на option buttons, kbd-бейджи видимы.
+- **Lint**: 0 ошибок.
+- **Браузер**: все сценарии проверены — выбор, подтверждение, переход,
+  4/5-вариантные вопросы.
+
+Unresolved issues or risks:
+- Нет. Поток полностью работает и проверен.
+
+Рекомендации для следующего этапа:
+1. Можно добавить такой же двухшаговый поток (z/x/c/v/b + Enter) в режим
+   «Ошибки Отработка» (mistakes-view.tsx) для единообразия.
+2. Можно добавить визуальную анимацию при подтверждении (pulse на кнопке).

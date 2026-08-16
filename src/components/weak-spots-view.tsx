@@ -318,9 +318,17 @@ function WeakSpotsTrainer({
     setLastWasCorrect(null)
   }, [currentIndex, currentTicket])
 
-  const handleAnswer = (optionIndex: number) => {
-    if (showResult || !currentOptions[optionIndex] || !currentTicket || !progress) return
+  // Шаг 1: выбор варианта (z/x/c/v/b или клик) — только подсветка, без отправки.
+  // Позволяет передумать и сменить вариант до подтверждения.
+  const handleSelect = (optionIndex: number) => {
+    if (showResult || !currentOptions[optionIndex]) return
     setSelectedAnswer(optionIndex)
+  }
+
+  // Шаг 2: подтверждение выбранного ответа (Enter или кнопка «Подтвердить»).
+  const handleConfirm = () => {
+    if (showResult || selectedAnswer === null || !currentOptions[selectedAnswer] || !currentTicket || !progress) return
+    const optionIndex = selectedAnswer
     setShowResult(true)
     const isCorrect = currentOptions[optionIndex].isCorrect
     setLastWasCorrect(isCorrect)
@@ -361,6 +369,65 @@ function WeakSpotsTrainer({
   const goPrev = () => {
     if (currentIndex > 0) setCurrentIndex(currentIndex - 1)
   }
+
+  // --- Горячие клавиши (z x c v b — выбор, Enter — подтверждение/далее) ---
+  // Refs хранят актуальные значения, чтобы обработчик не пере-подписывался.
+  const showResultRef = useRef(showResult)
+  showResultRef.current = showResult
+  const selectedAnswerRef = useRef(selectedAnswer)
+  selectedAnswerRef.current = selectedAnswer
+  const currentOptionsRef = useRef<QuestionOption[]>(currentOptions)
+  currentOptionsRef.current = currentOptions
+  const handleSelectRef = useRef(handleSelect)
+  handleSelectRef.current = handleSelect
+  const handleConfirmRef = useRef(handleConfirm)
+  handleConfirmRef.current = handleConfirm
+  const goNextRef = useRef(goNext)
+  goNextRef.current = goNext
+  const goPrevRef = useRef(goPrev)
+  goPrevRef.current = goPrev
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      // Игнорируем ввод в полях ввода/textarea/select
+      const target = e.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+        return
+      }
+      const key = e.key.toLowerCase()
+      // z x c v b — выбор варианта (только если ответ ещё не показан)
+      const answerKeys = ['z', 'x', 'c', 'v', 'b']
+      const optIdx = answerKeys.indexOf(key)
+      if (optIdx >= 0) {
+        if (!showResultRef.current && currentOptionsRef.current[optIdx]) {
+          e.preventDefault()
+          handleSelectRef.current(optIdx)
+        }
+        return
+      }
+      // Enter / Space — подтверждение ответа или переход к следующему
+      if (key === 'enter' || key === ' ') {
+        e.preventDefault()
+        if (showResultRef.current) {
+          goNextRef.current()
+        } else if (selectedAnswerRef.current !== null) {
+          handleConfirmRef.current()
+        }
+        return
+      }
+      if (key === 'arrowleft') {
+        e.preventDefault()
+        goPrevRef.current()
+        return
+      }
+      if (key === 'arrowright' && showResultRef.current) {
+        e.preventDefault()
+        goNextRef.current()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
 
   if (!progress || !currentTicket) {
     return (
@@ -467,23 +534,29 @@ function WeakSpotsTrainer({
               const isSelected = selectedAnswer === idx
               const showCorrect = showResult && option.isCorrect
               const showWrong = showResult && isSelected && !option.isCorrect
-              let cls = 'border-2 text-left transition-all '
-              if (!showResult) cls += 'hover:border-primary hover:bg-primary/5 '
+              let cls = 'border-2 text-left transition-all group/option '
+              if (!showResult) {
+                if (isSelected) cls += 'border-primary bg-primary/10 ring-2 ring-primary/30 shadow-sm '
+                else cls += 'hover:border-primary hover:bg-primary/5 hover:shadow-sm '
+              }
               else if (showCorrect) cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 '
               else if (showWrong) cls += 'border-red-500 bg-red-50 dark:bg-red-950/30 '
               else cls += 'border-border opacity-60 '
+              const keyHint = ['z', 'x', 'c', 'v', 'b'][idx]
               return (
                 <button
                   key={idx}
-                  onClick={() => handleAnswer(idx)}
+                  onClick={() => handleSelect(idx)}
                   disabled={showResult}
                   className={`w-full p-3 rounded-lg ${cls} flex items-start gap-3`}
+                  aria-pressed={isSelected}
                 >
                   <span
-                    className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${
+                    className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
                       showCorrect ? 'bg-emerald-500 text-white'
                       : showWrong ? 'bg-red-500 text-white'
-                      : 'bg-muted text-muted-foreground'
+                      : isSelected ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground group-hover/option:bg-primary/20'
                     }`}
                   >
                     {showCorrect ? <CheckCircle2 className="w-4 h-4" />
@@ -491,6 +564,17 @@ function WeakSpotsTrainer({
                       : String.fromCharCode(65 + idx)}
                   </span>
                   <span className="text-sm leading-relaxed flex-1 pt-0.5">{option.text}</span>
+                  {!showResult && (
+                    <kbd
+                      className={`flex-shrink-0 ml-1 px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border tabular-nums transition-colors ${
+                        isSelected
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      {keyHint}
+                    </kbd>
+                  )}
                 </button>
               )
             })}
@@ -538,24 +622,48 @@ function WeakSpotsTrainer({
             </div>
           )}
         </CardContent>
-        <CardFooter className="flex justify-between items-center w-full pt-3 border-t">
+        <CardFooter className="flex justify-between items-center w-full pt-3 border-t gap-2">
           <Button variant="outline" size="sm" onClick={goPrev} disabled={currentIndex === 0}>
             <ChevronLeft className="w-4 h-4 mr-1" />Назад
           </Button>
-          <div className="text-xs text-muted-foreground">
+          <div className="text-xs text-muted-foreground text-center flex items-center gap-1.5 flex-wrap justify-center">
             {showResult
-              ? (currentIndex === weakSpots.length - 1 ? 'Финиш!' : 'Нажми "Далее"')
-              : 'Выбери вариант ответа'}
+              ? (<>
+                  {currentIndex === weakSpots.length - 1 ? 'Финиш!' : 'Далее'}
+                  <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">Enter</kbd>
+                </>)
+              : selectedAnswer !== null
+                ? (<>
+                    Подтвердить
+                    <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-primary bg-primary/10 text-primary">Enter</kbd>
+                  </>)
+                : (<>
+                    Выбери вариант
+                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">z</kbd>
+                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">x</kbd>
+                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">c</kbd>
+                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">v</kbd>
+                    <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">b</kbd>
+                  </>)
+            }
           </div>
-          <Button
-            variant={showResult ? 'default' : 'outline'}
-            size="sm"
-            onClick={goNext}
-            disabled={!showResult}
-          >
-            {currentIndex === weakSpots.length - 1 ? 'Завершить' : 'Далее'}
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
+          {showResult ? (
+            <Button variant="default" size="sm" onClick={goNext}>
+              {currentIndex === weakSpots.length - 1 ? 'Завершить' : 'Далее'}
+              <ChevronRight className="w-4 h-4 ml-1" />
+            </Button>
+          ) : (
+            <Button
+              variant="default"
+              size="sm"
+              onClick={handleConfirm}
+              disabled={selectedAnswer === null}
+              className={!showResult && selectedAnswer !== null ? 'shadow-md' : ''}
+            >
+              Подтвердить
+              <kbd className="ml-1.5 px-1 py-0.5 text-[10px] font-mono font-semibold rounded bg-primary-foreground/20">↵</kbd>
+            </Button>
+          )}
         </CardFooter>
       </Card>
     </div>
