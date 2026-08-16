@@ -76,13 +76,36 @@ def split_text(text: str, max_len: int = MAX_CHUNK) -> list[str]:
     return chunks
 
 
-async def synthesize_chunk(text: str, voice: str, rate: str, out_path: Path) -> None:
-    """Синтезирует один чанк через edge-tts."""
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-    await communicate.save(str(out_path))
+async def synthesize_chunk(
+    text: str, voice: str, rate: str, out_path: Path,
+    max_retries: int = 3, timeout_sec: float = 90.0,
+) -> bool:
+    """Синтезирует один чанк через edge-tts с таймаутом и retry.
+
+    Возвращает True при успехе, False при неудаче после всех попыток.
+    """
+    import asyncio as _aio
+
+    for attempt in range(1, max_retries + 1):
+        try:
+            communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+            await _aio.wait_for(communicate.save(str(out_path)), timeout=timeout_sec)
+            # Проверим, что файл создан и не пустой
+            if out_path.exists() and out_path.stat().st_size > 100:
+                return True
+            # Файл пустой/мелкий — попробуем ещё раз
+            out_path.unlink(missing_ok=True)
+            print(f" (пустой файл, retry {attempt}/{max_retries})", end="", flush=True)
+        except _aio.TimeoutError:
+            print(f" (timeout {timeout_sec:.0f}s, retry {attempt}/{max_retries})", end="", flush=True)
+        except Exception as e:
+            print(f" (err: {str(e)[:50]}, retry {attempt}/{max_retries})", end="", flush=True)
+        # Небольшая пауза перед retry
+        await _aio.sleep(2 * attempt)
+    return False
 
 
-async def generate_section(section_num: int, voice_id: str, rate: str) -> Path | None:
+async def generate_section(section_num: int, voice_id: str, rate: str, skip_existing: bool = True) -> Path | None:
     """Генерирует MP3 для указанного раздела."""
     padded = f"{section_num:02d}"
     # Находим txt-файл раздела
@@ -92,6 +115,24 @@ async def generate_section(section_num: int, voice_id: str, rate: str) -> Path |
         return None
     txt_file = txt_files[0]
     out_mp3 = OUT_DIR / f"razdel-{padded}.mp3"
+
+    # Пропускаем уже готовые валидные файлы
+    if skip_existing and out_mp3.exists() and out_mp3.stat().st_size > 5000:
+        # Проверим длительность — должна быть > 30 сек
+        dur_proc = subprocess.run(
+            ["ffprobe", "-v", "quiet", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(out_mp3)],
+            capture_output=True, text=True,
+        )
+        try:
+            dur = float(dur_proc.stdout.strip()) if dur_proc.stdout.strip() else 0
+        except ValueError:
+            dur = 0
+        if dur > 30:
+            print(f"── Раздел {section_num} ── ✓ УЖЕ ГОТОВ ({out_mp3.stat().st_size//1024} KB, {dur:.0f} сек) — пропускаем")
+            return out_mp3
+        else:
+            print(f"── Раздел {section_num} ── ⚠ файл существует но битый ({dur:.0f} сек) — перегенерирую")
 
     text = txt_file.read_text(encoding="utf-8")
     print(f"── Раздел {section_num} ──")
@@ -108,9 +149,18 @@ async def generate_section(section_num: int, voice_id: str, rate: str) -> Path |
         for i, chunk in enumerate(chunks, 1):
             chunk_path = tmp_dir / f"chunk-{i:03d}.mp3"
             print(f"   [{i}/{len(chunks)}] синтез ({len(chunk)} символов)...", end="", flush=True)
-            await synthesize_chunk(chunk, voice_id, rate, chunk_path)
-            chunk_files.append(chunk_path)
-            print(f" ✓")
+            ok = await synthesize_chunk(chunk, voice_id, rate, chunk_path)
+            if ok:
+                chunk_files.append(chunk_path)
+                print(f" ✓")
+            else:
+                print(f" ✗ FAILED (пропускаем чанк после 3 retry)")
+                # Запишем в лог, но продолжим — лучше частичный MP3, чем никакого
+
+        # Если все чанки упали — нечего склеивать
+        if not chunk_files:
+            print(f"   ✗ ВСЕ чанки упали — раздел {section_num} пропущен")
+            return None
 
         # Склеиваем все чанки через ffmpeg concat
         concat_list = tmp_dir / "concat.txt"
