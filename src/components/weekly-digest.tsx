@@ -58,7 +58,7 @@ export function WeeklyDigest({ open, onOpenChange }: WeeklyDigestProps) {
 
   // Прогноз на следующую неделю
   const forecastItems = [
-    { label: 'На повторение', value: data.nextWeekForecast.due, icon: Clock, color: 'text-sky-500' },
+    { label: 'На повторение', value: data.nextWeekForecast.due, icon: Clock, color: 'text-amber-500' },
     { label: 'Слабые места', value: data.nextWeekForecast.weakSpots, icon: AlertCircle, color: 'text-rose-500' },
   ]
 
@@ -67,7 +67,7 @@ export function WeeklyDigest({ open, onOpenChange }: WeeklyDigestProps) {
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white rounded-2xl p-2.5 shadow-lg big-bounce-in">
+            <div className="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-2.5 shadow-lg big-bounce-in">
               <Trophy className="w-6 h-6" />
             </div>
             <div>
@@ -81,13 +81,13 @@ export function WeeklyDigest({ open, onOpenChange }: WeeklyDigestProps) {
 
         {/* Hero block */}
         <div
-          className="digest-stat-card rounded-xl p-5 text-center border border-violet-200 dark:border-violet-800 digest-fade-up"
+          className="digest-stat-card rounded-xl p-5 text-center border border-amber-200 dark:border-amber-800 digest-fade-up"
           style={{ animationDelay: '50ms' }}
         >
           <div className="text-sm text-muted-foreground uppercase tracking-wider font-semibold mb-2">
             Вопросов отвечено
           </div>
-          <div className="text-5xl font-bold tabular-nums count-up bg-gradient-to-r from-violet-600 to-fuchsia-600 bg-clip-text text-transparent">
+          <div className="text-5xl font-bold tabular-nums count-up bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
             {data.questionsAnswered}
           </div>
           <div className="mt-3 inline-flex items-center gap-2 flex-wrap justify-center">
@@ -95,7 +95,7 @@ export function WeeklyDigest({ open, onOpenChange }: WeeklyDigestProps) {
               <CheckCircle2 className="w-3 h-3 mr-1" />
               {data.correctAnswers} верных
             </Badge>
-            <Badge className="bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300 hover:bg-violet-200">
+            <Badge className="bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 hover:bg-amber-200">
               <Target className="w-3 h-3 mr-1" />
               {data.accuracy}% точность
             </Badge>
@@ -113,8 +113,8 @@ export function WeeklyDigest({ open, onOpenChange }: WeeklyDigestProps) {
         >
           <StatTile
             icon={<TrendingUp className="w-4 h-4" />}
-            color="text-violet-500"
-            bg="bg-violet-100 dark:bg-violet-950/40"
+            color="text-amber-500"
+            bg="bg-amber-100 dark:bg-amber-950/40"
             label="XP за неделю"
             value={`+${data.totalXpEarned}`}
           />
@@ -196,7 +196,7 @@ export function WeeklyDigest({ open, onOpenChange }: WeeklyDigestProps) {
                     met
                       ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
                       : studied
-                        ? 'bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300'
+                        ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300'
                         : 'bg-muted/40 text-muted-foreground'
                   }`}
                 >
@@ -240,12 +240,12 @@ export function WeeklyDigest({ open, onOpenChange }: WeeklyDigestProps) {
 
         {/* Forecast for next week */}
         <Card
-          className="border-sky-200 dark:border-sky-800 bg-sky-50/40 dark:bg-sky-950/20 digest-fade-up"
+          className="border-amber-200 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20 digest-fade-up"
           style={{ animationDelay: '420ms' }}
         >
           <CardContent className="pt-5">
             <div className="flex items-center gap-2 mb-3">
-              <Calendar className="w-5 h-5 text-sky-500" />
+              <Calendar className="w-5 h-5 text-amber-500" />
               <span className="font-semibold">Прогноз на следующую неделю</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -296,7 +296,7 @@ export function WeeklyDigest({ open, onOpenChange }: WeeklyDigestProps) {
                   : '«Начинать всегда стоит с первого шага.» — Народная мудрость'}
           </p>
           <Button
-            className="mt-3 gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white"
+            className="mt-3 gap-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white"
             onClick={() => onOpenChange(false)}
           >
             Продолжить обучение

@@ -70,7 +70,7 @@ export function KeyboardShortcutsHelp({ open, onOpenChange }: KeyboardShortcutsH
         className="flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-muted/50 transition-colors stagger-item"
         style={{ animationDelay: `${idx * 30}ms` }}
       >
-        <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+        <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
           <Icon className="w-4 h-4" />
         </div>
         <div className="flex-1 min-w-0">
@@ -98,7 +98,7 @@ export function KeyboardShortcutsHelp({ open, onOpenChange }: KeyboardShortcutsH
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center">
               <Keyboard className="w-4 h-4" />
             </div>
             Горячие клавиши

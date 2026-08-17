@@ -2127,7 +2127,7 @@ export const MNEMONIC_CATEGORIES = [
   { id: 'icon', title: 'Иконки', color: 'bg-rose-100 text-rose-700 border-rose-200' },
   { id: 'layout', title: 'Расположение', color: 'bg-amber-100 text-amber-700 border-amber-200' },
   { id: 'rule', title: 'Правила ответов', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
-  { id: 'concept', title: 'Концепции', color: 'bg-sky-100 text-sky-700 border-sky-200' },
-  { id: 'formula', title: 'Формулы', color: 'bg-violet-100 text-violet-700 border-violet-200' },
+  { id: 'concept', title: 'Концепции', color: 'bg-amber-100 text-amber-700 border-amber-200' },
+  { id: 'formula', title: 'Формулы', color: 'bg-orange-100 text-orange-700 border-orange-200' },
 ] as const
 

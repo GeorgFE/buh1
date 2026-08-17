@@ -77,7 +77,7 @@ export function DailyGoalWidget({ stats }: DailyGoalWidgetProps) {
   const remaining = Math.max(0, goal.target - answeredToday)
 
   return (
-    <Card className={`relative overflow-hidden border-2 transition-colors ${isComplete ? 'border-emerald-300 dark:border-emerald-800' : 'border-violet-200 dark:border-violet-900'}`}>
+    <Card className={`relative overflow-hidden border-2 transition-colors ${isComplete ? 'border-emerald-300 dark:border-emerald-800' : 'border-amber-200 dark:border-amber-900'}`}>
       {/* Decorative gradient background */}
       <div
         className="absolute inset-0 opacity-[0.07] pointer-events-none"
@@ -95,7 +95,7 @@ export function DailyGoalWidget({ stats }: DailyGoalWidgetProps) {
                 className={`w-7 h-7 rounded-lg flex items-center justify-center ${
                   isComplete
                     ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
-                    : 'bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400'
+                    : 'bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400'
                 }`}
               >
                 {isComplete ? <CheckCircle2 className="w-4 h-4" /> : <Target className="w-4 h-4" />}
@@ -163,9 +163,9 @@ export function DailyGoalWidget({ stats }: DailyGoalWidgetProps) {
                             day.met
                               ? 'bg-emerald-500'
                               : day.answered > 0
-                              ? 'bg-violet-400 dark:bg-violet-600'
+                              ? 'bg-amber-400 dark:bg-amber-600'
                               : 'bg-muted-foreground/20'
-                          } ${isToday ? 'ring-2 ring-offset-1 ring-violet-300 dark:ring-violet-700' : ''}`}
+                          } ${isToday ? 'ring-2 ring-offset-1 ring-amber-300 dark:ring-amber-700' : ''}`}
                           style={{ height: `${Math.max(8, heightPercent)}%` }}
                         />
                       </div>
@@ -250,7 +250,7 @@ function ProgressRing({
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <div
           className={`text-2xl font-bold tabular-nums number-pop ${
-            isComplete ? 'text-emerald-600 dark:text-emerald-400' : 'text-violet-600 dark:text-violet-400'
+            isComplete ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
           }`}
           key={`${answered}-${target}`}
         >
@@ -309,7 +309,7 @@ function DailyGoalSettingsDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Target className="w-4 h-4 text-violet-500" />
+            <Target className="w-4 h-4 text-amber-500" />
             Настройка цели дня
           </DialogTitle>
           <DialogDescription>
@@ -324,7 +324,7 @@ function DailyGoalSettingsDialog({
               preset <= 10
                 ? { label: 'Лёгкая', color: 'text-emerald-600 dark:text-emerald-400' }
                 : preset <= 20
-                ? { label: 'Средняя', color: 'text-violet-600 dark:text-violet-400' }
+                ? { label: 'Средняя', color: 'text-amber-600 dark:text-amber-400' }
                 : preset <= 30
                 ? { label: 'Амбициозная', color: 'text-amber-600 dark:text-amber-400' }
                 : { label: 'Хардкор', color: 'text-rose-600 dark:text-rose-400' }
@@ -337,8 +337,8 @@ function DailyGoalSettingsDialog({
                 }}
                 className={`p-4 rounded-lg border-2 text-left transition-all ${
                   isActive
-                    ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 shadow-md shadow-violet-500/10'
-                    : 'border-border hover:border-violet-300 hover:bg-muted/50'
+                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30 shadow-md shadow-amber-500/10'
+                    : 'border-border hover:border-amber-300 hover:bg-muted/50'
                 }`}
               >
                 <div className="text-2xl font-bold tabular-nums">{preset}</div>
@@ -358,15 +358,15 @@ function DailyGoalSettingsDialog({
             }}
             className={`p-4 rounded-lg border-2 text-left transition-all col-span-2 ${
               customMode
-                ? 'border-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/30 shadow-md shadow-fuchsia-500/10'
-                : 'border-border hover:border-fuchsia-300 hover:bg-muted/50 border-dashed'
+                ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/30 shadow-md shadow-fuchsia-500/10'
+                : 'border-border hover:border-orange-300 hover:bg-muted/50 border-dashed'
             }`}
           >
             <div className="flex items-center gap-2 mb-1">
-              <Settings2 className="w-4 h-4 text-fuchsia-500" />
+              <Settings2 className="w-4 h-4 text-orange-500" />
               <span className="font-semibold text-sm">Своя цель</span>
               {customMode && (
-                <Badge variant="outline" className="ml-auto text-[10px] border-fuchsia-300 text-fuchsia-700 dark:text-fuchsia-300">
+                <Badge variant="outline" className="ml-auto text-[10px] border-orange-300 text-orange-700 dark:text-orange-300">
                   выбрано
                 </Badge>
               )}
@@ -414,7 +414,7 @@ function DailyGoalSettingsDialog({
           </Button>
           <Button
             onClick={handleApply}
-            className="bg-violet-600 hover:bg-violet-700"
+            className="bg-amber-600 hover:bg-amber-700"
             disabled={isUnchanged || (customMode && !isCustomValid)}
           >
             Сохранить

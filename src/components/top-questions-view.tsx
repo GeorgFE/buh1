@@ -684,14 +684,14 @@ function FlashMode({
       {/* Карточка */}
       <div className="grid gap-4">
         {/* Вопрос */}
-        <Card className="border-sky-200 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-950/20 overflow-hidden">
+        <Card className="border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 overflow-hidden">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold text-sky-700 dark:text-sky-300">
-              <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-sky-500 text-white flex items-center justify-center">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold text-amber-700 dark:text-amber-300">
+              <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center">
                 <HelpCircle className="w-4 h-4" />
               </span>
               Вопрос
-              <Badge variant="outline" className="ml-auto text-[10px] font-mono border-sky-300 text-sky-600 dark:border-sky-800 dark:text-sky-400">
+              <Badge variant="outline" className="ml-auto text-[10px] font-mono border-amber-300 text-amber-600 dark:border-amber-800 dark:text-amber-400">
                 № {q.number}
               </Badge>
             </CardTitle>
@@ -748,11 +748,11 @@ function FlashMode({
                   </div>
                 )}
                 {q.mnemonic && (
-                  <div className="flex gap-2 p-3 rounded-lg bg-violet-50 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-900/50">
-                    <Lightbulb className="w-4 h-4 text-violet-600 dark:text-violet-400 flex-shrink-0 mt-0.5" />
+                  <div className="flex gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50">
+                    <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                     <div className="text-xs leading-relaxed">
-                      <span className="font-semibold text-violet-700 dark:text-violet-300">Мнемоника: </span>
-                      <span className="text-violet-900/80 dark:text-violet-200/80">{q.mnemonic}</span>
+                      <span className="font-semibold text-amber-700 dark:text-amber-300">Мнемоника: </span>
+                      <span className="text-amber-900/80 dark:text-amber-200/80">{q.mnemonic}</span>
                     </div>
                   </div>
                 )}
@@ -879,7 +879,7 @@ function ListMode({
                     className={`flex-shrink-0 w-7 h-7 rounded-md flex items-center justify-center text-xs font-bold ${
                       isKnown
                         ? 'bg-emerald-500 text-white'
-                        : 'bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300'
+                        : 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
                     }`}
                   >
                     {isKnown ? <Check className="w-4 h-4" /> : i + 1}
@@ -921,10 +921,10 @@ function ListMode({
                 )}
                 {/* Мнемоника */}
                 {q.mnemonic && (
-                  <div className="flex gap-2 rounded-lg border border-violet-200 dark:border-violet-900/50 bg-violet-50/50 dark:bg-violet-950/20 p-3">
-                    <Lightbulb className="w-4 h-4 text-violet-600 dark:text-violet-400 flex-shrink-0 mt-0.5" />
+                  <div className="flex gap-2 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 p-3">
+                    <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                     <div className="text-xs leading-relaxed">
-                      <span className="font-semibold text-violet-700 dark:text-violet-300">Мнемоника: </span>
+                      <span className="font-semibold text-amber-700 dark:text-amber-300">Мнемоника: </span>
                       {q.mnemonic}
                     </div>
                   </div>

@@ -75,17 +75,17 @@ export function BigDiagram() {
   return (
     <div className="space-y-6">
       {/* Intro */}
-      <Card className="bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-900">
+      <Card className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border-amber-200 dark:border-amber-900">
         <CardContent className="pt-6">
           <div className="flex items-start gap-3">
-            <div className="bg-violet-500 text-white rounded-full p-2 flex-shrink-0">
+            <div className="bg-amber-500 text-white rounded-full p-2 flex-shrink-0">
               <Network className="w-5 h-5" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-violet-900 dark:text-violet-100 mb-1">
+              <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-1">
                 Большая диаграмма всех разделов и тем
               </h3>
-              <p className="text-sm text-violet-800 dark:text-violet-200 leading-relaxed">
+              <p className="text-sm text-amber-800 dark:text-amber-200 leading-relaxed">
                 Единое дерево всего экзамена. Кликни на раздел — развернутся его темы.
                 Кликни на тему — увидишь ключевые тезисы и частые ошибки. Состояние тоглов
                 <strong> запоминается</strong> в браузере: сверни то, что уже выучил,

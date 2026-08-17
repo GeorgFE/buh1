@@ -178,8 +178,8 @@ export function ExpressGuideView() {
   return (
     <div className="space-y-5">
       {/* HERO */}
-      <Card className="overflow-hidden border-violet-200 dark:border-violet-900">
-        <div className="bg-gradient-to-br from-violet-600 via-fuchsia-600 to-rose-500 text-white">
+      <Card className="overflow-hidden border-amber-200 dark:border-amber-900">
+        <div className="bg-gradient-to-br from-amber-600 via-orange-600 to-rose-500 text-white">
           <CardContent className="pt-6 pb-5 space-y-4">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div className="space-y-1.5">
@@ -288,10 +288,10 @@ export function ExpressGuideView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-violet-200 dark:border-violet-900">
+        <Card className="border-amber-200 dark:border-amber-900">
           <CardContent className="pt-4 pb-4 px-4 flex items-center gap-3">
-            <div className="bg-violet-100 dark:bg-violet-950/50 rounded-lg p-2">
-              <FileText className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+            <div className="bg-amber-100 dark:bg-amber-950/50 rounded-lg p-2">
+              <FileText className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
               <div className="text-xs text-muted-foreground">Проводок разобрано</div>
@@ -331,7 +331,7 @@ export function ExpressGuideView() {
                   onClick={() => goToChapter(ch.id)}
                   className={`w-full text-left rounded-lg border px-3 py-2 transition-all ${
                     isActive
-                      ? 'border-violet-300 bg-violet-50 dark:bg-violet-950/30 dark:border-violet-800'
+                      ? 'border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800'
                       : 'border-transparent hover:bg-muted/60'
                   }`}
                 >
@@ -341,14 +341,14 @@ export function ExpressGuideView() {
                         isDone
                           ? 'bg-emerald-500 text-white'
                           : isActive
-                            ? 'bg-violet-500 text-white'
+                            ? 'bg-amber-500 text-white'
                             : 'bg-muted text-muted-foreground'
                       }`}
                     >
                       {isDone ? <CheckCircle2 className="w-3 h-3" /> : ch.number}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className={`text-xs font-medium leading-tight ${isActive ? 'text-violet-700 dark:text-violet-300' : ''}`}>
+                      <div className={`text-xs font-medium leading-tight ${isActive ? 'text-amber-700 dark:text-amber-300' : ''}`}>
                         {ch.title}
                       </div>
                       <div className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1">
@@ -376,7 +376,7 @@ export function ExpressGuideView() {
               <CardHeader>
                 <div className="flex items-center gap-2 flex-wrap mb-1">
                   <Badge variant="outline" className="font-mono">Глава {activeChapter.number} из {totalChapters}</Badge>
-                  <Badge variant="outline" className="bg-violet-50 dark:bg-violet-950/30">
+                  <Badge variant="outline" className="bg-amber-50 dark:bg-amber-950/30">
                     <Clock className="w-3 h-3 mr-1" /> {activeChapter.readMinutes} мин
                   </Badge>
                   {progress.completedChapters.includes(activeChapter.id) && (
@@ -519,24 +519,24 @@ function BlockRenderer({ block }: { block: GuideBlock }) {
 
     case 'entry': {
       return (
-        <div className="rounded-lg border border-violet-200 dark:border-violet-900 bg-violet-50/40 dark:bg-violet-950/20 p-3">
+        <div className="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50/40 dark:bg-amber-950/20 p-3">
           <div className="flex items-center gap-1.5 mb-2">
-            <FileText className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-            <span className="text-xs font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">
+            <FileText className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            <span className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
               Проводка
             </span>
           </div>
           <div className="flex items-stretch gap-2 mb-2">
-            <div className="flex-1 rounded-md bg-background dark:bg-background/80 border border-violet-200 dark:border-violet-900 p-2.5">
+            <div className="flex-1 rounded-md bg-background dark:bg-background/80 border border-amber-200 dark:border-amber-900 p-2.5">
               <div className="text-[10px] uppercase tracking-wide text-muted-foreground mb-0.5">Дебет</div>
-              <div className="font-mono text-sm font-semibold text-violet-700 dark:text-violet-300">{block.dt}</div>
+              <div className="font-mono text-sm font-semibold text-amber-700 dark:text-amber-300">{block.dt}</div>
             </div>
-            <div className="flex items-center text-violet-400">
+            <div className="flex items-center text-amber-400">
               <ArrowRight className="w-4 h-4" />
             </div>
-            <div className="flex-1 rounded-md bg-background dark:bg-background/80 border border-violet-200 dark:border-violet-900 p-2.5">
+            <div className="flex-1 rounded-md bg-background dark:bg-background/80 border border-amber-200 dark:border-amber-900 p-2.5">
               <div className="text-[10px] uppercase tracking-wide text-muted-foreground mb-0.5">Кредит</div>
-              <div className="font-mono text-sm font-semibold text-violet-700 dark:text-violet-300">{block.ct}</div>
+              <div className="font-mono text-sm font-semibold text-amber-700 dark:text-amber-300">{block.ct}</div>
             </div>
           </div>
           <p className="text-xs text-muted-foreground italic leading-relaxed">{block.comment}</p>
@@ -594,7 +594,7 @@ function BlockRenderer({ block }: { block: GuideBlock }) {
         <ul className="space-y-1.5">
           {block.items.map((item, i) => (
             <li key={i} className="text-sm flex items-start gap-2">
-              <span className="text-violet-500 mt-0.5 flex-shrink-0">▸</span>
+              <span className="text-amber-500 mt-0.5 flex-shrink-0">▸</span>
               <span className="leading-relaxed">{item}</span>
             </li>
           ))}
@@ -604,12 +604,12 @@ function BlockRenderer({ block }: { block: GuideBlock }) {
     case 'callout': {
       const toneStyles = {
         info: {
-          border: 'border-sky-200 dark:border-sky-900',
-          bg: 'bg-sky-50/60 dark:bg-sky-950/20',
+          border: 'border-amber-200 dark:border-amber-900',
+          bg: 'bg-amber-50/60 dark:bg-amber-950/20',
           icon: 'Lightbulb',
-          iconColor: 'text-sky-600 dark:text-sky-400',
-          titleColor: 'text-sky-700 dark:text-sky-300',
-          bodyColor: 'text-sky-900/90 dark:text-sky-100/90',
+          iconColor: 'text-amber-600 dark:text-amber-400',
+          titleColor: 'text-amber-700 dark:text-amber-300',
+          bodyColor: 'text-amber-900/90 dark:text-amber-100/90',
         },
         warn: {
           border: 'border-orange-200 dark:border-orange-900',

@@ -142,7 +142,7 @@ export function AchievementDetailDialog({
                   className={`h-full rounded-full transition-all duration-700 ${
                     isUnlocked
                       ? 'bg-gradient-to-r from-amber-400 to-yellow-500'
-                      : 'bg-gradient-to-r from-violet-400 to-fuchsia-500'
+                      : 'bg-gradient-to-r from-amber-400 to-orange-500'
                   }`}
                   style={{ width: `${percent}%` }}
                 />
@@ -156,7 +156,7 @@ export function AchievementDetailDialog({
           {/* Next achievement suggestion */}
           {!isUnlocked && progress && (
             <div className="rounded-lg border border-dashed bg-muted/30 p-3 text-xs text-muted-foreground">
-              <Sparkles className="w-3.5 h-3.5 inline mr-1 text-violet-500" />
+              <Sparkles className="w-3.5 h-3.5 inline mr-1 text-amber-500" />
               Осталось {Math.max(0, progress.target - progress.current)}{' '}
               {pluralizeProgress(progress.target - progress.current, progress.label)} до открытия.
             </div>

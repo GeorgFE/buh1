@@ -121,8 +121,8 @@ export function GlobalSearch({ open, onOpenChange, onSelectTicket }: GlobalSearc
               onClick={() => setSectionFilter('all')}
               className={`text-xs px-2 py-1 rounded-full whitespace-nowrap transition-colors ${
                 sectionFilter === 'all'
-                  ? 'bg-violet-600 text-white'
-                  : 'bg-background hover:bg-violet-100 dark:hover:bg-violet-950/40'
+                  ? 'bg-amber-600 text-white'
+                  : 'bg-background hover:bg-amber-100 dark:hover:bg-amber-950/40'
               }`}
             >
               Все ({TICKETS.length})
@@ -135,8 +135,8 @@ export function GlobalSearch({ open, onOpenChange, onSelectTicket }: GlobalSearc
                   onClick={() => setSectionFilter(s.id)}
                   className={`text-xs px-2 py-1 rounded-full whitespace-nowrap transition-colors ${
                     sectionFilter === s.id
-                      ? 'bg-violet-600 text-white'
-                      : 'bg-background hover:bg-violet-100 dark:hover:bg-violet-950/40'
+                      ? 'bg-amber-600 text-white'
+                      : 'bg-background hover:bg-amber-100 dark:hover:bg-amber-950/40'
                   }`}
                 >
                   {s.id}·{s.short} ({count})

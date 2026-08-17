@@ -624,7 +624,7 @@ export function AudioNarration({
           variant="outline"
           onClick={handlePlayPause}
           disabled={isLoading}
-          className="h-8 border-violet-300 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950/30"
+          className="h-8 border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/30"
         >
           {isLoading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -665,11 +665,11 @@ export function AudioNarration({
   // ===== Full mode =====
   return (
     <div
-      className={`rounded-xl border-2 border-violet-200 dark:border-violet-900 bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/20 p-4 ${className || ''}`}
+      className={`rounded-xl border-2 border-amber-200 dark:border-amber-900 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/20 p-4 ${className || ''}`}
     >
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 mt-0.5">
-          <div className="h-9 w-9 rounded-full bg-violet-500 text-white flex items-center justify-center shadow-md">
+          <div className="h-9 w-9 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-md">
             <Volume2 className="h-4 w-4" />
           </div>
         </div>
@@ -677,7 +677,7 @@ export function AudioNarration({
           {/* Заголовок + счётчики */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-semibold text-violet-900 dark:text-violet-100">
+              <span className="text-sm font-semibold text-amber-900 dark:text-amber-100">
                 {title}
               </span>
               {/* Оценка длительности вместо «N частей» — воспринимается как одна запись */}
@@ -686,7 +686,7 @@ export function AudioNarration({
                 ≈{estDurationMin} мин
               </Badge>
               {/* Индикатор бесшовного воспроизведения */}
-              <Badge variant="outline" className="text-[10px] h-5 bg-violet-50/80 text-violet-700 border-violet-300 dark:bg-violet-950/30 dark:text-violet-300">
+              <Badge variant="outline" className="text-[10px] h-5 bg-amber-50/80 text-amber-700 border-amber-300 dark:bg-amber-950/30 dark:text-amber-300">
                 Непрерывно
               </Badge>
               {engine === 'cloud' && cacheStats.cached > 0 && (
@@ -698,7 +698,7 @@ export function AudioNarration({
                 variant="outline"
                 className={`text-[10px] h-5 ${
                   engine === 'browser'
-                    ? 'bg-sky-50 text-sky-700 border-sky-300 dark:bg-sky-950/30 dark:text-sky-300'
+                    ? 'bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950/30 dark:text-amber-300'
                     : 'bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950/30 dark:text-amber-300'
                 }`}
                 title={
@@ -773,13 +773,13 @@ export function AudioNarration({
 
           {/* Переключатель движка */}
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1 p-0.5 rounded-md bg-violet-100/60 dark:bg-violet-950/40">
+            <div className="flex items-center gap-1 p-0.5 rounded-md bg-amber-100/60 dark:bg-amber-950/40">
               <button
                 onClick={() => browserSupported && setEngine('browser')}
                 disabled={!browserSupported || browserVoices.length === 0}
                 className={`flex items-center gap-1 px-2 h-6 rounded text-[10px] font-medium transition-colors ${
                   engine === 'browser'
-                    ? 'bg-white dark:bg-background text-violet-700 dark:text-violet-300 shadow-sm'
+                    ? 'bg-white dark:bg-background text-amber-700 dark:text-amber-300 shadow-sm'
                     : 'text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed'
                 }`}
                 title={
@@ -799,7 +799,7 @@ export function AudioNarration({
                 onClick={() => setEngine('cloud')}
                 className={`flex items-center gap-1 px-2 h-6 rounded text-[10px] font-medium transition-colors ${
                   engine === 'cloud'
-                    ? 'bg-white dark:bg-background text-violet-700 dark:text-violet-300 shadow-sm'
+                    ? 'bg-white dark:bg-background text-amber-700 dark:text-amber-300 shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="Облачный TTS через z-ai SDK (китайские голоса, работает везде)"
@@ -814,7 +814,7 @@ export function AudioNarration({
               variant="default"
               onClick={handlePlayPause}
               disabled={isLoading}
-              className="h-8 bg-violet-600 hover:bg-violet-700"
+              className="h-8 bg-amber-600 hover:bg-amber-700"
             >
               {isLoading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -881,10 +881,10 @@ export function AudioNarration({
                             disabled={isDisabled}
                             className={`px-1.5 h-6 rounded text-[10px] font-mono transition-colors ${
                               isSelected
-                                ? 'bg-violet-600 text-white'
+                                ? 'bg-amber-600 text-white'
                                 : isDisabled
                                 ? 'bg-muted/40 text-muted-foreground/40 cursor-not-allowed line-through'
-                                : 'bg-background text-muted-foreground hover:bg-violet-100 dark:hover:bg-violet-950/40'
+                                : 'bg-background text-muted-foreground hover:bg-amber-100 dark:hover:bg-amber-950/40'
                             }`}
                           >
                             {sp}×
@@ -919,7 +919,7 @@ export function AudioNarration({
             />
             <Zap className="h-3 w-3 text-muted-foreground flex-shrink-0" />
             <div className="flex items-center gap-1.5 min-w-[70px] justify-end">
-              <span className="text-xs font-mono font-semibold text-violet-700 dark:text-violet-300 tabular-nums">
+              <span className="text-xs font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                 {speed.toFixed(2)}×
               </span>
               {engine === 'cloud' && speed > CLOUD_MAX_SPEED && (
@@ -961,10 +961,10 @@ export function AudioNarration({
               <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                   {isPlaying && (
-                    <span className="flex items-center gap-1 text-violet-600 dark:text-violet-400">
+                    <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                       <span className="relative flex h-1.5 w-1.5">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-75" />
-                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-violet-500" />
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-500" />
                       </span>
                       Идёт воспроизведение
                     </span>
@@ -976,9 +976,9 @@ export function AudioNarration({
                   ≈{Math.round(estDurationMin * (currentIndex / chunks.length))} / {estDurationMin} мин
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-violet-100 dark:bg-violet-950/50 overflow-hidden relative">
+              <div className="h-2 rounded-full bg-amber-100 dark:bg-amber-950/50 overflow-hidden relative">
                 <div
-                  className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-500 ease-out"
+                  className="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500 ease-out"
                   style={{
                     width: `${((currentIndex + (isPlaying ? 1 : 0)) / chunks.length) * 100}%`,
                   }}

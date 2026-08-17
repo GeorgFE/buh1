@@ -1,0 +1,180 @@
+/home/z/my-project/src/lib/highlight.tsx:20:  abbr:     'bg-violet-100 text-violet-800 dark:bg-violet-950/50 dark:text-violet-300 font-semibold px-1 py-0.5 rounded',
+/home/z/my-project/src/lib/achievements.ts:104:    color: 'text-violet-500',
+/home/z/my-project/src/lib/achievements.ts:113:    color: 'text-fuchsia-500',
+/home/z/my-project/src/lib/achievements.ts:131:    color: 'text-fuchsia-500',
+/home/z/my-project/src/lib/achievements.ts:158:    color: 'text-indigo-500',
+/home/z/my-project/src/lib/achievements.ts:176:    color: 'text-violet-500',
+/home/z/my-project/src/lib/tickets-data.ts:81:    color: 'bg-violet-500',
+/home/z/my-project/src/lib/tickets-data.ts:108:  { id: 9, title: 'Учёт основных средств и НМА', short: 'ОС и НМА', total: 87, color: 'bg-indigo-500', description: 'Поступление, амортизация, модернизация, выбытие ОС, НМА, налоги.' },
+/home/z/my-project/src/lib/tickets-data.ts:109:  { id: 10, title: 'Учёт персонала и заработной платы', short: 'ЗП', total: 48, color: 'bg-fuchsia-500', description: 'Сотрудники, начисления, НДФЛ, ведомости, зарплатные проекты, дивиденды.' },
+/home/z/my-project/src/lib/study-hints.ts:44:  { id: 'violet',  name: 'Фиолетовый',  hex: '#7c3aed', twBg: 'bg-violet-100',  twBgDark: 'dark:bg-violet-950/50',  twText: 'text-violet-700',  twTextDark: 'dark:text-violet-300',  twBorder: 'border-violet-300',  twBorderDark: 'dark:border-violet-800',  twBar: 'bg-violet-500',  twDot: 'bg-violet-500' },
+/home/z/my-project/src/lib/study-hints.ts:45:  { id: 'purple',  name: 'Пурпурный',   hex: '#9333ea', twBg: 'bg-purple-100',  twBgDark: 'dark:bg-purple-950/50',  twText: 'text-purple-700',  twTextDark: 'dark:text-purple-300',  twBorder: 'border-purple-300',  twBorderDark: 'dark:border-purple-800',  twBar: 'bg-purple-500',  twDot: 'bg-purple-500' },
+/home/z/my-project/src/lib/study-hints.ts:46:  { id: 'fuchsia', name: 'Фуксия',      hex: '#c026d3', twBg: 'bg-fuchsia-100', twBgDark: 'dark:bg-fuchsia-950/50', twText: 'text-fuchsia-700', twTextDark: 'dark:text-fuchsia-300', twBorder: 'border-fuchsia-300', twBorderDark: 'dark:border-fuchsia-800', twBar: 'bg-fuchsia-500', twDot: 'bg-fuchsia-500' },
+/home/z/my-project/src/components/keyboard-shortcuts-help.tsx:73:        <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+/home/z/my-project/src/components/keyboard-shortcuts-help.tsx:101:            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center">
+/home/z/my-project/src/lib/tickets-data.ts.bak:81:    color: 'bg-violet-500',
+/home/z/my-project/src/lib/tickets-data.ts.bak:108:  { id: 9, title: 'Учёт основных средств и НМА', short: 'ОС и НМА', total: 87, color: 'bg-indigo-500', description: 'Поступление, амортизация, модернизация, выбытие ОС, НМА, налоги.' },
+/home/z/my-project/src/lib/tickets-data.ts.bak:109:  { id: 10, title: 'Учёт персонала и заработной платы', short: 'ЗП', total: 48, color: 'bg-fuchsia-500', description: 'Сотрудники, начисления, НДФЛ, ведомости, зарплатные проекты, дивиденды.' },
+/home/z/my-project/src/lib/onboarding-tour.ts:38:    accent: 'text-violet-500',
+/home/z/my-project/src/lib/onboarding-tour.ts:47:    accent: 'text-violet-500',
+/home/z/my-project/src/lib/onboarding-tour.ts:56:    accent: 'text-fuchsia-500',
+/home/z/my-project/src/lib/mnemonics-data.ts:2131:  { id: 'formula', title: 'Формулы', color: 'bg-violet-100 text-violet-700 border-violet-200' },
+/home/z/my-project/src/components/big-diagram.tsx:26:  5: 'bg-violet-500', 6: 'bg-pink-500', 7: 'bg-teal-500', 8: 'bg-orange-500',
+/home/z/my-project/src/components/big-diagram.tsx:27:  9: 'bg-indigo-500', 10: 'bg-fuchsia-500', 11: 'bg-red-500', 12: 'bg-lime-600',
+/home/z/my-project/src/components/big-diagram.tsx:37:  5: 'text-violet-700 dark:text-violet-300',
+/home/z/my-project/src/components/big-diagram.tsx:41:  9: 'text-indigo-700 dark:text-indigo-300',
+/home/z/my-project/src/components/big-diagram.tsx:42:  10: 'text-fuchsia-700 dark:text-fuchsia-300',
+/home/z/my-project/src/components/big-diagram.tsx:54:  5: 'border-violet-300 dark:border-violet-800',
+/home/z/my-project/src/components/big-diagram.tsx:58:  9: 'border-indigo-300 dark:border-indigo-800',
+/home/z/my-project/src/components/big-diagram.tsx:59:  10: 'border-fuchsia-300 dark:border-fuchsia-800',
+/home/z/my-project/src/components/big-diagram.tsx:78:      <Card className="bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-900">
+/home/z/my-project/src/components/big-diagram.tsx:81:            <div className="bg-violet-500 text-white rounded-full p-2 flex-shrink-0">
+/home/z/my-project/src/components/big-diagram.tsx:85:              <h3 className="font-semibold text-violet-900 dark:text-violet-100 mb-1">
+/home/z/my-project/src/components/big-diagram.tsx:88:              <p className="text-sm text-violet-800 dark:text-violet-200 leading-relaxed">
+/home/z/my-project/src/components/big-diagram.tsx:123:            <div className="bg-indigo-600 text-white rounded-lg p-1.5">
+/home/z/my-project/src/components/big-diagram.tsx:188:                      <div className="flex items-start gap-2 p-2 rounded bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-900/50">
+/home/z/my-project/src/components/big-diagram.tsx:189:                        <Lightbulb className="w-3.5 h-3.5 text-indigo-500 flex-shrink-0 mt-0.5" />
+/home/z/my-project/src/components/big-diagram.tsx:191:                          <div className="text-[10px] font-medium text-indigo-700 dark:text-indigo-300 uppercase tracking-wide">
+/home/z/my-project/src/components/topics-diagram.tsx:10:const sectionColors: Record<number, string> = { 1:'border-rose-300 bg-rose-50 dark:bg-rose-950/20', 2:'border-amber-300 bg-amber-50 dark:bg-amber-950/20', 3:'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/20', 4:'border-sky-300 bg-sky-50 dark:bg-sky-950/20', 5:'border-violet-300 bg-violet-50 dark:bg-violet-950/20', 6:'border-pink-300 bg-pink-50 dark:bg-pink-950/20', 7:'border-teal-300 bg-teal-50 dark:bg-teal-950/20', 8:'border-orange-300 bg-orange-50 dark:bg-orange-950/20', 9:'border-indigo-300 bg-indigo-50 dark:bg-indigo-950/20', 10:'border-fuchsia-300 bg-fuchsia-50 dark:bg-fuchsia-950/20', 11:'border-red-300 bg-red-50 dark:bg-red-950/20', 12:'border-lime-300 bg-lime-50 dark:bg-lime-950/20', 13:'border-cyan-300 bg-cyan-50 dark:bg-cyan-950/20', 14:'border-slate-300 bg-slate-50 dark:bg-slate-950/20' }
+/home/z/my-project/src/components/topics-diagram.tsx:11:const headerColors: Record<number, string> = { 1:'bg-rose-500', 2:'bg-amber-500', 3:'bg-emerald-500', 4:'bg-sky-500', 5:'bg-violet-500', 6:'bg-pink-500', 7:'bg-teal-500', 8:'bg-orange-500', 9:'bg-indigo-500', 10:'bg-fuchsia-500', 11:'bg-red-500', 12:'bg-lime-600', 13:'bg-cyan-600', 14:'bg-slate-600' }
+/home/z/my-project/src/components/topics-diagram.tsx:27:      <Card className="bg-violet-50 dark:bg-violet-950/20 border-violet-200 dark:border-violet-900">
+/home/z/my-project/src/components/topics-diagram.tsx:29:          <h3 className="font-semibold text-violet-900 dark:text-violet-100 mb-2">📊 Карта всех разделов и тем</h3>
+/home/z/my-project/src/components/topics-diagram.tsx:30:          <p className="text-sm text-violet-800 dark:text-violet-200">
+/home/z/my-project/src/components/command-palette.tsx:193:          <div className="flex items-center gap-2 border-b px-3 py-2.5 bg-gradient-to-r from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30">
+/home/z/my-project/src/components/command-palette.tsx:194:            <Zap className="w-4 h-4 text-violet-500 flex-shrink-0" />
+/home/z/my-project/src/components/command-palette.tsx:199:            <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-violet-200 dark:border-violet-800 bg-violet-50 dark:bg-violet-950/40 px-1.5 font-mono text-[10px] text-violet-600 dark:text-violet-400">
+/home/z/my-project/src/components/command-palette.tsx:213:                  <div className="w-7 h-7 rounded-md bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center flex-shrink-0">
+/home/z/my-project/src/components/command-palette.tsx:214:                    <a.icon className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+/home/z/my-project/src/components/top-questions-view.tsx:751:                  <div className="flex gap-2 p-3 rounded-lg bg-violet-50 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-900/50">
+/home/z/my-project/src/components/top-questions-view.tsx:752:                    <Lightbulb className="w-4 h-4 text-violet-600 dark:text-violet-400 flex-shrink-0 mt-0.5" />
+/home/z/my-project/src/components/top-questions-view.tsx:754:                      <span className="font-semibold text-violet-700 dark:text-violet-300">Мнемоника: </span>
+/home/z/my-project/src/components/top-questions-view.tsx:755:                      <span className="text-violet-900/80 dark:text-violet-200/80">{q.mnemonic}</span>
+/home/z/my-project/src/components/top-questions-view.tsx:924:                  <div className="flex gap-2 rounded-lg border border-violet-200 dark:border-violet-900/50 bg-violet-50/50 dark:bg-violet-950/20 p-3">
+/home/z/my-project/src/components/top-questions-view.tsx:925:                    <Lightbulb className="w-4 h-4 text-violet-600 dark:text-violet-400 flex-shrink-0 mt-0.5" />
+/home/z/my-project/src/components/top-questions-view.tsx:927:                      <span className="font-semibold text-violet-700 dark:text-violet-300">Мнемоника: </span>
+/home/z/my-project/src/components/express-guide-view.tsx:181:      <Card className="overflow-hidden border-violet-200 dark:border-violet-900">
+/home/z/my-project/src/components/express-guide-view.tsx:182:        <div className="bg-gradient-to-br from-violet-600 via-fuchsia-600 to-rose-500 text-white">
+/home/z/my-project/src/components/express-guide-view.tsx:291:        <Card className="border-violet-200 dark:border-violet-900">
+/home/z/my-project/src/components/express-guide-view.tsx:293:            <div className="bg-violet-100 dark:bg-violet-950/50 rounded-lg p-2">
+/home/z/my-project/src/components/express-guide-view.tsx:294:              <FileText className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+/home/z/my-project/src/components/express-guide-view.tsx:334:                      ? 'border-violet-300 bg-violet-50 dark:bg-violet-950/30 dark:border-violet-800'
+/home/z/my-project/src/components/express-guide-view.tsx:344:                            ? 'bg-violet-500 text-white'
+/home/z/my-project/src/components/express-guide-view.tsx:351:                      <div className={`text-xs font-medium leading-tight ${isActive ? 'text-violet-700 dark:text-violet-300' : ''}`}>
+/home/z/my-project/src/components/express-guide-view.tsx:379:                  <Badge variant="outline" className="bg-violet-50 dark:bg-violet-950/30">
+/home/z/my-project/src/components/express-guide-view.tsx:522:        <div className="rounded-lg border border-violet-200 dark:border-violet-900 bg-violet-50/40 dark:bg-violet-950/20 p-3">
+/home/z/my-project/src/components/express-guide-view.tsx:524:            <FileText className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+/home/z/my-project/src/components/express-guide-view.tsx:525:            <span className="text-xs font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">
+/home/z/my-project/src/components/express-guide-view.tsx:530:            <div className="flex-1 rounded-md bg-background dark:bg-background/80 border border-violet-200 dark:border-violet-900 p-2.5">
+/home/z/my-project/src/components/express-guide-view.tsx:532:              <div className="font-mono text-sm font-semibold text-violet-700 dark:text-violet-300">{block.dt}</div>
+/home/z/my-project/src/components/express-guide-view.tsx:534:            <div className="flex items-center text-violet-400">
+/home/z/my-project/src/components/express-guide-view.tsx:537:            <div className="flex-1 rounded-md bg-background dark:bg-background/80 border border-violet-200 dark:border-violet-900 p-2.5">
+/home/z/my-project/src/components/express-guide-view.tsx:539:              <div className="font-mono text-sm font-semibold text-violet-700 dark:text-violet-300">{block.ct}</div>
+/home/z/my-project/src/components/express-guide-view.tsx:597:              <span className="text-violet-500 mt-0.5 flex-shrink-0">▸</span>
+/home/z/my-project/src/components/sync-view.tsx:204:      <Card className="bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-900">
+/home/z/my-project/src/components/sync-view.tsx:207:            <div className="bg-violet-500 text-white rounded-full p-2 flex-shrink-0">
+/home/z/my-project/src/components/sync-view.tsx:211:              <h3 className="font-semibold text-violet-900 dark:text-violet-100 mb-1">Зачем нужен токен</h3>
+/home/z/my-project/src/components/sync-view.tsx:212:              <p className="text-sm text-violet-800 dark:text-violet-200 leading-relaxed">
+/home/z/my-project/src/components/sync-view.tsx:235:            <StatBox label="В избранном" value={summary.favorites} color="text-violet-600" />
+/home/z/my-project/src/components/sync-view.tsx:388:      <Card className="border-violet-200 dark:border-violet-900">
+/home/z/my-project/src/components/sync-view.tsx:391:            <Server className="w-5 h-5 text-violet-600" />
+/home/z/my-project/src/components/sync-view.tsx:407:              <div className="p-3 rounded-lg bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800">
+/home/z/my-project/src/components/sync-view.tsx:411:                    <div className="text-2xl font-mono font-bold text-violet-700 dark:text-violet-300 tracking-wider mt-0.5">
+/home/z/my-project/src/components/sync-view.tsx:430:                className="w-full bg-violet-600 hover:bg-violet-700"
+/home/z/my-project/src/components/sync-view.tsx:446:                className="w-full bg-violet-600 hover:bg-violet-700"
+/home/z/my-project/src/components/sync-view.tsx:489:              cloudStatus.type === 'loading' ? 'border-violet-300 bg-violet-50 dark:bg-violet-950/30'
+/home/z/my-project/src/components/sync-view.tsx:494:                cloudStatus.type === 'loading' ? 'text-violet-700 dark:text-violet-300'
+/home/z/my-project/src/components/onboarding-tour.tsx:264:        <div className="absolute inset-0 bg-violet-950/60 backdrop-blur-sm" />
+/home/z/my-project/src/components/onboarding-tour.tsx:278:        <Card className="border-2 border-violet-200 dark:border-violet-800 shadow-2xl overflow-hidden pointer-events-auto">
+/home/z/my-project/src/components/onboarding-tour.tsx:280:          <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 p-4 text-white">
+/home/z/my-project/src/components/onboarding-tour.tsx:321:                        ? 'w-5 bg-violet-500'
+/home/z/my-project/src/components/onboarding-tour.tsx:323:                          ? 'w-1.5 bg-violet-300'
+/home/z/my-project/src/components/onboarding-tour.tsx:355:                  className="gap-1 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white"
+/home/z/my-project/src/components/detailed-guide-view.tsx:315:        <div className="rounded-lg border-l-4 border-violet-400 bg-violet-50/40 dark:bg-violet-950/15 px-4 py-3">
+/home/z/my-project/src/components/detailed-guide-view.tsx:317:            <BookOpen className="mt-0.5 h-4 w-4 flex-shrink-0 text-violet-600 dark:text-violet-400" />
+/home/z/my-project/src/components/detailed-guide-view.tsx:341:        <Card className="border-indigo-200 bg-indigo-50/30 dark:border-indigo-900 dark:bg-indigo-950/15">
+/home/z/my-project/src/components/detailed-guide-view.tsx:343:            <CardTitle className="flex items-center gap-2 text-sm text-indigo-900 dark:text-indigo-100">
+/home/z/my-project/src/components/detailed-guide-view.tsx:344:              <FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+/home/z/my-project/src/components/detailed-guide-view.tsx:351:              <p className="mb-1 font-semibold text-xs uppercase text-indigo-700 dark:text-indigo-300">Виды операций:</p>
+/home/z/my-project/src/components/detailed-guide-view.tsx:355:                    <ArrowRight className="mt-1 h-3 w-3 flex-shrink-0 text-indigo-500" />
+/home/z/my-project/src/components/detailed-guide-view.tsx:361:            <div className="rounded-md bg-indigo-100/50 dark:bg-indigo-950/40 px-3 py-2">
+/home/z/my-project/src/components/detailed-guide-view.tsx:362:              <p className="font-mono text-xs text-indigo-900 dark:text-indigo-100">
+/home/z/my-project/src/components/detailed-guide-view.tsx:383:        <div className="rounded-lg border border-violet-200 dark:border-violet-900 overflow-hidden">
+/home/z/my-project/src/components/detailed-guide-view.tsx:384:          <div className="bg-gradient-to-r from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 px-4 py-2 border-b border-violet-200 dark:border-violet-900">
+/home/z/my-project/src/components/detailed-guide-view.tsx:387:                <span className="rounded bg-violet-600 text-white px-2 py-0.5 text-xs font-semibold">Дт</span>
+/home/z/my-project/src/components/detailed-guide-view.tsx:388:                <span className="font-semibold text-violet-900 dark:text-violet-100">{block.dt}</span>
+/home/z/my-project/src/components/detailed-guide-view.tsx:389:                <ArrowRight className="h-3 w-3 text-violet-500" />
+/home/z/my-project/src/components/detailed-guide-view.tsx:390:                <span className="rounded bg-fuchsia-600 text-white px-2 py-0.5 text-xs font-semibold">Кт</span>
+/home/z/my-project/src/components/detailed-guide-view.tsx:391:                <span className="font-semibold text-fuchsia-900 dark:text-fuchsia-100">{block.ct}</span>
+/home/z/my-project/src/components/detailed-guide-view.tsx:604:    <Card className="border-dashed border-purple-300 dark:border-purple-800">
+/home/z/my-project/src/components/detailed-guide-view.tsx:607:          <FileQuestion className="mt-0.5 h-4 w-4 flex-shrink-0 text-purple-600 dark:text-purple-400" />
+/home/z/my-project/src/components/detailed-guide-view.tsx:609:            <p className="font-semibold text-xs uppercase tracking-wide text-purple-700 dark:text-purple-300 mb-1">
+/home/z/my-project/src/components/detailed-guide-view.tsx:627:            className="w-full border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-700 dark:text-purple-300 dark:hover:bg-purple-950/30"
+/home/z/my-project/src/components/detailed-guide-view.tsx:910:            <StatCard icon={FileText} label="Документов" value={stats.entries} color="text-violet-600" />
+/home/z/my-project/src/components/detailed-guide-view.tsx:914:            <StatCard icon={FileQuestion} label="Практик" value={stats.practices} color="text-purple-600" />
+/home/z/my-project/src/components/global-search.tsx:124:                  ? 'bg-violet-600 text-white'
+/home/z/my-project/src/components/global-search.tsx:125:                  : 'bg-background hover:bg-violet-100 dark:hover:bg-violet-950/40'
+/home/z/my-project/src/components/global-search.tsx:138:                      ? 'bg-violet-600 text-white'
+/home/z/my-project/src/components/global-search.tsx:139:                      : 'bg-background hover:bg-violet-100 dark:hover:bg-violet-950/40'
+/home/z/my-project/src/components/service-worker-registrar.tsx:63:      <div className="rounded-lg border border-violet-300 dark:border-violet-700 bg-violet-50 dark:bg-violet-950/95 backdrop-blur-md shadow-xl shadow-violet-500/20 p-3 pl-4 flex items-start gap-3">
+/home/z/my-project/src/components/service-worker-registrar.tsx:64:        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+/home/z/my-project/src/components/service-worker-registrar.tsx:68:          <div className="text-sm font-semibold text-violet-900 dark:text-violet-100">
+/home/z/my-project/src/components/service-worker-registrar.tsx:71:          <div className="text-xs text-violet-700 dark:text-violet-300 mt-0.5 leading-relaxed">
+/home/z/my-project/src/components/service-worker-registrar.tsx:78:              className="h-7 text-xs bg-violet-600 hover:bg-violet-700 text-white px-3"
+/home/z/my-project/src/components/service-worker-registrar.tsx:87:              className="h-7 text-xs text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-900/50 px-2"
+/home/z/my-project/src/components/service-worker-registrar.tsx:96:          className="text-violet-400 hover:text-violet-700 dark:hover:text-violet-200 p-0.5 transition-colors flex-shrink-0"
+/home/z/my-project/src/components/analysis-view.tsx:104:      <Card className="bg-gradient-to-br from-sky-50 to-violet-50 dark:from-sky-950/30 dark:to-violet-950/30 border-sky-200 dark:border-sky-900">
+/home/z/my-project/src/components/audio-narration.tsx:627:          className="h-8 border-violet-300 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950/30"
+/home/z/my-project/src/components/audio-narration.tsx:668:      className={`rounded-xl border-2 border-violet-200 dark:border-violet-900 bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/20 p-4 ${className || ''}`}
+/home/z/my-project/src/components/audio-narration.tsx:672:          <div className="h-9 w-9 rounded-full bg-violet-500 text-white flex items-center justify-center shadow-md">
+/home/z/my-project/src/components/audio-narration.tsx:680:              <span className="text-sm font-semibold text-violet-900 dark:text-violet-100">
+/home/z/my-project/src/components/audio-narration.tsx:689:              <Badge variant="outline" className="text-[10px] h-5 bg-violet-50/80 text-violet-700 border-violet-300 dark:bg-violet-950/30 dark:text-violet-300">
+/home/z/my-project/src/components/audio-narration.tsx:776:            <div className="flex items-center gap-1 p-0.5 rounded-md bg-violet-100/60 dark:bg-violet-950/40">
+/home/z/my-project/src/components/audio-narration.tsx:782:                    ? 'bg-white dark:bg-background text-violet-700 dark:text-violet-300 shadow-sm'
+/home/z/my-project/src/components/audio-narration.tsx:802:                    ? 'bg-white dark:bg-background text-violet-700 dark:text-violet-300 shadow-sm'
+/home/z/my-project/src/components/audio-narration.tsx:817:              className="h-8 bg-violet-600 hover:bg-violet-700"
+/home/z/my-project/src/components/audio-narration.tsx:884:                                ? 'bg-violet-600 text-white'
+/home/z/my-project/src/components/audio-narration.tsx:887:                                : 'bg-background text-muted-foreground hover:bg-violet-100 dark:hover:bg-violet-950/40'
+/home/z/my-project/src/components/audio-narration.tsx:922:              <span className="text-xs font-mono font-semibold text-violet-700 dark:text-violet-300 tabular-nums">
+/home/z/my-project/src/components/audio-narration.tsx:964:                    <span className="flex items-center gap-1 text-violet-600 dark:text-violet-400">
+/home/z/my-project/src/components/audio-narration.tsx:966:                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-75" />
+/home/z/my-project/src/components/audio-narration.tsx:967:                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-violet-500" />
+/home/z/my-project/src/components/audio-narration.tsx:979:              <div className="h-2 rounded-full bg-violet-100 dark:bg-violet-950/50 overflow-hidden relative">
+/home/z/my-project/src/components/audio-narration.tsx:981:                  className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-500 ease-out"
+/home/z/my-project/src/components/daily-goal-widget.tsx:80:    <Card className={`relative overflow-hidden border-2 transition-colors ${isComplete ? 'border-emerald-300 dark:border-emerald-800' : 'border-violet-200 dark:border-violet-900'}`}>
+/home/z/my-project/src/components/daily-goal-widget.tsx:98:                    : 'bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400'
+/home/z/my-project/src/components/daily-goal-widget.tsx:166:                              ? 'bg-violet-400 dark:bg-violet-600'
+/home/z/my-project/src/components/daily-goal-widget.tsx:168:                          } ${isToday ? 'ring-2 ring-offset-1 ring-violet-300 dark:ring-violet-700' : ''}`}
+/home/z/my-project/src/components/daily-goal-widget.tsx:253:            isComplete ? 'text-emerald-600 dark:text-emerald-400' : 'text-violet-600 dark:text-violet-400'
+/home/z/my-project/src/components/daily-goal-widget.tsx:312:            <Target className="w-4 h-4 text-violet-500" />
+/home/z/my-project/src/components/daily-goal-widget.tsx:327:                ? { label: 'Средняя', color: 'text-violet-600 dark:text-violet-400' }
+/home/z/my-project/src/components/daily-goal-widget.tsx:340:                    ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 shadow-md shadow-violet-500/10'
+/home/z/my-project/src/components/daily-goal-widget.tsx:341:                    : 'border-border hover:border-violet-300 hover:bg-muted/50'
+/home/z/my-project/src/components/daily-goal-widget.tsx:361:                ? 'border-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/30 shadow-md shadow-fuchsia-500/10'
+/home/z/my-project/src/components/daily-goal-widget.tsx:362:                : 'border-border hover:border-fuchsia-300 hover:bg-muted/50 border-dashed'
+/home/z/my-project/src/components/daily-goal-widget.tsx:366:              <Settings2 className="w-4 h-4 text-fuchsia-500" />
+/home/z/my-project/src/components/daily-goal-widget.tsx:369:                <Badge variant="outline" className="ml-auto text-[10px] border-fuchsia-300 text-fuchsia-700 dark:text-fuchsia-300">
+/home/z/my-project/src/components/daily-goal-widget.tsx:417:            className="bg-violet-600 hover:bg-violet-700"
+/home/z/my-project/src/components/daily-challenge.tsx:249:                  : 'bg-gradient-to-r from-violet-500 via-fuchsia-500 to-violet-600'
+/home/z/my-project/src/components/daily-challenge.tsx:283:                    : 'border-dashed border-violet-300 dark:border-violet-700 hover:border-violet-500 bg-violet-50/40 dark:bg-violet-950/20'
+/home/z/my-project/src/components/daily-challenge.tsx:294:                    <span className="text-violet-500 text-xs font-bold tabular-nums">{i + 1}</span>
+/home/z/my-project/src/components/achievement-detail-dialog.tsx:145:                      : 'bg-gradient-to-r from-violet-400 to-fuchsia-500'
+/home/z/my-project/src/components/achievement-detail-dialog.tsx:159:              <Sparkles className="w-3.5 h-3.5 inline mr-1 text-violet-500" />
+/home/z/my-project/src/components/weekly-digest.tsx:70:            <div className="bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white rounded-2xl p-2.5 shadow-lg big-bounce-in">
+/home/z/my-project/src/components/weekly-digest.tsx:84:          className="digest-stat-card rounded-xl p-5 text-center border border-violet-200 dark:border-violet-800 digest-fade-up"
+/home/z/my-project/src/components/weekly-digest.tsx:90:          <div className="text-5xl font-bold tabular-nums count-up bg-gradient-to-r from-violet-600 to-fuchsia-600 bg-clip-text text-transparent">
+/home/z/my-project/src/components/weekly-digest.tsx:98:            <Badge className="bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300 hover:bg-violet-200">
+/home/z/my-project/src/components/weekly-digest.tsx:116:            color="text-violet-500"
+/home/z/my-project/src/components/weekly-digest.tsx:117:            bg="bg-violet-100 dark:bg-violet-950/40"
+/home/z/my-project/src/components/weekly-digest.tsx:199:                        ? 'bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300'
+/home/z/my-project/src/components/weekly-digest.tsx:299:            className="mt-3 gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white"
+/home/z/my-project/src/components/achievement-gallery.tsx:42:  'text-violet-500': 'text-violet-500',
+/home/z/my-project/src/components/achievement-gallery.tsx:43:  'text-fuchsia-500': 'text-fuchsia-500',
+/home/z/my-project/src/components/achievement-gallery.tsx:47:  'text-indigo-500': 'text-indigo-500',
+/home/z/my-project/src/components/achievement-gallery.tsx:132:        color: COLOR_MAP[a.color] || 'text-violet-500',
+/home/z/my-project/src/components/achievement-gallery.tsx:194:          <div className="relative h-3 w-full overflow-hidden rounded-full bg-violet-100 dark:bg-violet-950/40 progress-track-bright flex-shrink-0">
+/home/z/my-project/src/components/achievement-gallery.tsx:233:                      ? 'bg-violet-100 dark:bg-violet-950/40 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300'
+/home/z/my-project/src/components/achievement-gallery.tsx:279:                          ? `gallery-card-unlocked border-violet-200 dark:border-violet-800`
+/home/z/my-project/src/components/achievement-gallery.tsx:326:                                  : 'bg-gradient-to-r from-violet-400 to-fuchsia-500'
+/home/z/my-project/src/components/onboarding-hint.tsx:60:      <div className="relative rounded-xl border border-violet-200 dark:border-violet-800 bg-white/95 dark:bg-violet-950/95 backdrop-blur-md shadow-xl shadow-violet-500/10 p-4 pr-9">
+/home/z/my-project/src/components/onboarding-hint.tsx:69:          <div className="bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white rounded-lg p-2 flex-shrink-0 shadow-md shadow-violet-500/30">
+/home/z/my-project/src/components/onboarding-hint.tsx:90:              className="h-7 mt-2 text-xs text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 px-2"

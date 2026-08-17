@@ -201,15 +201,15 @@ export function SyncView() {
   return (
     <div className="space-y-6">
       {/* Интро */}
-      <Card className="bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-900">
+      <Card className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border-amber-200 dark:border-amber-900">
         <CardContent className="pt-6">
           <div className="flex items-start gap-3">
-            <div className="bg-violet-500 text-white rounded-full p-2 flex-shrink-0">
+            <div className="bg-amber-500 text-white rounded-full p-2 flex-shrink-0">
               <Cloud className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-semibold text-violet-900 dark:text-violet-100 mb-1">Зачем нужен токен</h3>
-              <p className="text-sm text-violet-800 dark:text-violet-200 leading-relaxed">
+              <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-1">Зачем нужен токен</h3>
+              <p className="text-sm text-amber-800 dark:text-amber-200 leading-relaxed">
                 Прогресс хранится только в этом браузере. Если вы очистите кэш, смените устройство или откроете сайт в режиме инкогнито — всё пропадёт.
                 Токен — это «цифровая подпись» вашего прогресса: один короткий код, в котором зашифрованы все ответы, избранное, ошибки и настройки.
                 Сгенерируйте его, сохраните (скопируйте или скачайте файл), а на новом устройстве вставьте — и весь прогресс восстановится.
@@ -232,9 +232,9 @@ export function SyncView() {
             <StatBox label="Изучено карточек" value={summary.cards} color="text-emerald-600" />
             <StatBox label="Накоплено XP" value={summary.xp} color="text-amber-600" />
             <StatBox label="Серия дней" value={summary.streak} color="text-orange-600" />
-            <StatBox label="В избранном" value={summary.favorites} color="text-violet-600" />
+            <StatBox label="В избранном" value={summary.favorites} color="text-amber-600" />
             <StatBox label="Ошибок в работе" value={summary.mistakes} color="text-red-600" />
-            <StatBox label="Дней с занятиями" value={summary.studiedDates} color="text-sky-600" />
+            <StatBox label="Дней с занятиями" value={summary.studiedDates} color="text-amber-600" />
           </div>
         </CardContent>
       </Card>
@@ -305,10 +305,10 @@ export function SyncView() {
       <Separator />
 
       {/* Секция импорта */}
-      <Card className="border-sky-200 dark:border-sky-900">
+      <Card className="border-amber-200 dark:border-amber-900">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CloudDownload className="w-5 h-5 text-sky-600" />
+            <CloudDownload className="w-5 h-5 text-amber-600" />
             Восстановить прогресс по токену
           </CardTitle>
           <CardDescription>
@@ -385,10 +385,10 @@ export function SyncView() {
       </Card>
 
       {/* Cloud sync section (server-side, 8-char code) */}
-      <Card className="border-violet-200 dark:border-violet-900">
+      <Card className="border-amber-200 dark:border-amber-900">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Server className="w-5 h-5 text-violet-600" />
+            <Server className="w-5 h-5 text-amber-600" />
             Облачная синхронизация
             {cloudInfo.hasCode && (
               <Badge variant="secondary" className="ml-auto text-xs">
@@ -404,11 +404,11 @@ export function SyncView() {
         <CardContent className="space-y-4">
           {cloudInfo.hasCode ? (
             <>
-              <div className="p-3 rounded-lg bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800">
+              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div>
                     <div className="text-xs text-muted-foreground uppercase tracking-wide">Ваш облачный код</div>
-                    <div className="text-2xl font-mono font-bold text-violet-700 dark:text-violet-300 tracking-wider mt-0.5">
+                    <div className="text-2xl font-mono font-bold text-amber-700 dark:text-amber-300 tracking-wider mt-0.5">
                       {cloudInfo.syncCode}
                     </div>
                   </div>
@@ -427,7 +427,7 @@ export function SyncView() {
                 onClick={handleCloudUpdate}
                 disabled={cloudAction !== null}
                 size="lg"
-                className="w-full bg-violet-600 hover:bg-violet-700"
+                className="w-full bg-amber-600 hover:bg-amber-700"
               >
                 {cloudAction === 'update' ? (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -443,7 +443,7 @@ export function SyncView() {
                 onClick={handleCloudUpload}
                 disabled={cloudAction !== null}
                 size="lg"
-                className="w-full bg-violet-600 hover:bg-violet-700"
+                className="w-full bg-amber-600 hover:bg-amber-700"
               >
                 {cloudAction === 'upload' ? (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -486,12 +486,12 @@ export function SyncView() {
 
           {cloudStatus.type !== 'idle' && (
             <div className={`p-3 rounded-lg border-2 ${
-              cloudStatus.type === 'loading' ? 'border-violet-300 bg-violet-50 dark:bg-violet-950/30'
+              cloudStatus.type === 'loading' ? 'border-amber-300 bg-amber-50 dark:bg-amber-950/30'
               : cloudStatus.type === 'success' ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30'
               : 'border-red-300 bg-red-50 dark:bg-red-950/30'
             }`}>
               <div className={`flex items-start gap-2 text-sm ${
-                cloudStatus.type === 'loading' ? 'text-violet-700 dark:text-violet-300'
+                cloudStatus.type === 'loading' ? 'text-amber-700 dark:text-amber-300'
                 : cloudStatus.type === 'success' ? 'text-emerald-700 dark:text-emerald-300'
                 : 'text-red-700 dark:text-red-300'
               }`}>

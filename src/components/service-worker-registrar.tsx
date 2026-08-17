@@ -60,22 +60,22 @@ export function ServiceWorkerRegistrar() {
 
   return (
     <div className="fixed bottom-4 right-4 z-50 max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-300">
-      <div className="rounded-lg border border-violet-300 dark:border-violet-700 bg-violet-50 dark:bg-violet-950/95 backdrop-blur-md shadow-xl shadow-violet-500/20 p-3 pl-4 flex items-start gap-3">
-        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+      <div className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/95 backdrop-blur-md shadow-xl shadow-amber-500/20 p-3 pl-4 flex items-start gap-3">
+        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
           <RefreshCw className="w-4 h-4" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold text-violet-900 dark:text-violet-100">
+          <div className="text-sm font-semibold text-amber-900 dark:text-amber-100">
             Доступна новая версия
           </div>
-          <div className="text-xs text-violet-700 dark:text-violet-300 mt-0.5 leading-relaxed">
+          <div className="text-xs text-amber-700 dark:text-amber-300 mt-0.5 leading-relaxed">
             Обновите страницу, чтобы получить последние улучшения и исправления.
           </div>
           <div className="flex items-center gap-2 mt-2">
             <Button
               size="sm"
               onClick={() => window.location.reload()}
-              className="h-7 text-xs bg-violet-600 hover:bg-violet-700 text-white px-3"
+              className="h-7 text-xs bg-amber-600 hover:bg-amber-700 text-white px-3"
             >
               <RefreshCw className="w-3 h-3 mr-1" />
               Обновить
@@ -84,7 +84,7 @@ export function ServiceWorkerRegistrar() {
               size="sm"
               variant="ghost"
               onClick={() => setDismissed(true)}
-              className="h-7 text-xs text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-900/50 px-2"
+              className="h-7 text-xs text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-2"
             >
               Позже
             </Button>
@@ -93,7 +93,7 @@ export function ServiceWorkerRegistrar() {
         <button
           onClick={() => setDismissed(true)}
           aria-label="Закрыть"
-          className="text-violet-400 hover:text-violet-700 dark:hover:text-violet-200 p-0.5 transition-colors flex-shrink-0"
+          className="text-amber-400 hover:text-amber-700 dark:hover:text-amber-200 p-0.5 transition-colors flex-shrink-0"
         >
           <X className="w-3.5 h-3.5" />
         </button>

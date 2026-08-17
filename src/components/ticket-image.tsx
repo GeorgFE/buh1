@@ -54,7 +54,7 @@ export function TicketImage({ images, caption, compact = false, className = '' }
     return (
       <>
         <div className={`ticket-image-single ${className}`}>
-          <div className="relative group rounded-lg overflow-hidden border border-sky-200/60 dark:border-sky-900/50 bg-sky-50/40 dark:bg-sky-950/20">
+          <div className="relative group rounded-lg overflow-hidden border border-amber-200/60 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20">
             <button
               type="button"
               onClick={() => setLightboxIndex(0)}
@@ -77,7 +77,7 @@ export function TicketImage({ images, caption, compact = false, className = '' }
               </div>
             </div>
             <div className="absolute top-2 left-2">
-              <Badge variant="secondary" className="bg-sky-100/90 text-sky-800 dark:bg-sky-950/80 dark:text-sky-200 backdrop-blur-sm text-[10px]">
+              <Badge variant="secondary" className="bg-amber-100/90 text-amber-800 dark:bg-amber-950/80 dark:text-amber-200 backdrop-blur-sm text-[10px]">
                 <ImageIcon className="h-3 w-3 mr-1" />
                 1С:Бухгалтерия 3.0
               </Badge>
@@ -128,7 +128,7 @@ export function TicketImage({ images, caption, compact = false, className = '' }
           {images.map((img, idx) => (
             <div
               key={idx}
-              className="relative group rounded-lg overflow-hidden border border-sky-200/60 dark:border-sky-900/50 bg-sky-50/40 dark:bg-sky-950/20"
+              className="relative group rounded-lg overflow-hidden border border-amber-200/60 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20"
             >
               <button
                 type="button"
@@ -146,7 +146,7 @@ export function TicketImage({ images, caption, compact = false, className = '' }
                 />
               </button>
               <div className="absolute top-2 left-2">
-                <Badge variant="secondary" className="bg-sky-100/90 text-sky-800 dark:bg-sky-950/80 dark:text-sky-200 backdrop-blur-sm text-[10px]">
+                <Badge variant="secondary" className="bg-amber-100/90 text-amber-800 dark:bg-amber-950/80 dark:text-amber-200 backdrop-blur-sm text-[10px]">
                   <ImageIcon className="h-3 w-3 mr-1" />
                   Скриншот {idx + 1}/{images.length}
                 </Badge>

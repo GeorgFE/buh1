@@ -261,7 +261,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
           />
         </svg>
       ) : (
-        <div className="absolute inset-0 bg-violet-950/60 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-amber-950/60 backdrop-blur-sm" />
       )}
 
       {/* Тултип-карточка */}
@@ -275,9 +275,9 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
           width: 380,
         }}
       >
-        <Card className="border-2 border-violet-200 dark:border-violet-800 shadow-2xl overflow-hidden pointer-events-auto">
+        <Card className="border-2 border-amber-200 dark:border-amber-800 shadow-2xl overflow-hidden pointer-events-auto">
           {/* Header с прогрессом */}
-          <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 p-4 text-white">
+          <div className="bg-gradient-to-r from-amber-600 via-amber-600 to-orange-600 p-4 text-white">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <div className="bg-white/20 backdrop-blur-sm rounded-lg p-1.5">
@@ -318,9 +318,9 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
                     key={i}
                     className={`h-1.5 rounded-full transition-all ${
                       i === stepIdx
-                        ? 'w-5 bg-violet-500'
+                        ? 'w-5 bg-amber-500'
                         : i < stepIdx
-                          ? 'w-1.5 bg-violet-300'
+                          ? 'w-1.5 bg-amber-300'
                           : 'w-1.5 bg-muted-foreground/30'
                     }`}
                   />
@@ -352,7 +352,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
                 <Button
                   size="sm"
                   onClick={handleNext}
-                  className="gap-1 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white"
+                  className="gap-1 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white"
                 >
                   {isLast ? (
                     <>

@@ -303,7 +303,7 @@ export function ExamView() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center gap-2"><BookOpen className="w-5 h-5 text-violet-500" />Раздел</CardTitle>
+              <CardTitle className="text-lg flex items-center gap-2"><BookOpen className="w-5 h-5 text-amber-500" />Раздел</CardTitle>
               <CardDescription>Из какого раздела брать вопросы</CardDescription>
             </CardHeader>
             <CardContent>
@@ -325,7 +325,7 @@ export function ExamView() {
 
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center gap-2"><Timer className="w-5 h-5 text-sky-500" />Лимит времени</CardTitle>
+              <CardTitle className="text-lg flex items-center gap-2"><Timer className="w-5 h-5 text-amber-500" />Лимит времени</CardTitle>
               <CardDescription>0 = без ограничения</CardDescription>
             </CardHeader>
             <CardContent>
@@ -336,8 +336,8 @@ export function ExamView() {
                     onClick={() => setConfig(prev => ({ ...prev, timeLimit: t }))}
                     className={`p-3 rounded-lg border-2 text-center transition-all ${
                       config.timeLimit === t
-                        ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/30'
-                        : 'border-border hover:border-sky-300'
+                        ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30'
+                        : 'border-border hover:border-amber-300'
                     }`}
                   >
                     <div className="text-lg font-bold">{t === 0 ? '∞' : t}</div>
@@ -407,7 +407,7 @@ export function ExamView() {
         {/* Подсказка по клавишам */}
         <Card className="bg-muted/30 border-dashed">
           <CardContent className="pt-4 pb-4 flex items-start gap-3 text-xs text-muted-foreground">
-            <Keyboard className="w-4 h-4 mt-0.5 flex-shrink-0 text-violet-500" />
+            <Keyboard className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-500" />
             <div className="space-y-1">
               <div className="font-medium text-foreground">Горячие клавиши во время экзамена:</div>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -521,24 +521,27 @@ export function ExamView() {
             <RadioGroup
               value={answers[currentIdx] !== null ? String(answers[currentIdx]) : ''}
               onValueChange={(v) => selectAnswer(Number(v))}
-              className="space-y-2"
+              className="space-y-2.5"
             >
-              {options.map((option, idx) => (
-                <div
-                  key={idx}
-                  className={`flex items-start gap-3 p-3 rounded-lg border-2 transition-all cursor-pointer ${
-                    answers[currentIdx] === idx
-                      ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30'
-                      : 'border-border hover:border-amber-300 hover:bg-amber-50/30'
-                  }`}
-                >
-                  <RadioGroupItem value={String(idx)} id={`opt-${idx}`} className="mt-1" />
-                  <Label htmlFor={`opt-${idx}`} className="text-sm leading-relaxed cursor-pointer flex-1 font-normal">
-                    <span className="font-semibold mr-2 text-amber-600 dark:text-amber-400">{String.fromCharCode(65 + idx)}.</span>
-                    <Highlight text={option.text} enabled={highlightEnabled} />
+              {options.map((option, idx) => {
+                const isSelected = answers[currentIdx] === idx
+                const letter = String.fromCharCode(65 + idx)
+                const btnCls = isSelected
+                  ? 'bg-amber-500 dark:bg-amber-600 border-2 border-amber-700 dark:border-amber-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full cursor-pointer'
+                  : 'bg-yellow-400 hover:bg-yellow-500 text-black font-bold border-2 border-yellow-600 dark:bg-yellow-500 dark:hover:bg-yellow-400 dark:border-yellow-700 rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full cursor-pointer'
+                const circleCls = isSelected
+                  ? 'bg-amber-700 dark:bg-amber-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+                  : 'bg-yellow-600 dark:bg-yellow-700 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+                return (
+                  <Label key={idx} htmlFor={`opt-${idx}`} className={btnCls}>
+                    <span className={circleCls}>{letter}</span>
+                    <span className="text-sm sm:text-base leading-relaxed flex-1 font-semibold">
+                      <Highlight text={option.text} enabled={highlightEnabled} />
+                    </span>
+                    <RadioGroupItem value={String(idx)} id={`opt-${idx}`} className="sr-only" />
                   </Label>
-                </div>
-              ))}
+                )
+              })}
             </RadioGroup>
           </CardContent>
           <CardFooter className="flex justify-between items-center pt-3 border-t gap-2">
@@ -591,7 +594,7 @@ export function ExamView() {
     const duration = elapsed
 
     const grade = percent >= 95 ? { label: 'Отлично', color: 'text-emerald-600', emoji: '🏆' }
-      : percent >= 80 ? { label: 'Хорошо', color: 'text-sky-600', emoji: '✅' }
+      : percent >= 80 ? { label: 'Хорошо', color: 'text-amber-600', emoji: '✅' }
       : percent >= 60 ? { label: 'Удовлетворительно', color: 'text-amber-600', emoji: '⚠️' }
       : { label: 'Неудовлетворительно', color: 'text-red-600', emoji: '❌' }
 
@@ -630,7 +633,7 @@ export function ExamView() {
         {/* Детальный разбор */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2"><AlertCircle className="w-5 h-5 text-violet-500" />Разбор ответов</CardTitle>
+            <CardTitle className="text-lg flex items-center gap-2"><AlertCircle className="w-5 h-5 text-amber-500" />Разбор ответов</CardTitle>
             <CardDescription>Проверьте правильные ответы на каждый вопрос</CardDescription>
           </CardHeader>
           <CardContent>

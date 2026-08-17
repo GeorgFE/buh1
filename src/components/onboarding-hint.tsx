@@ -57,7 +57,7 @@ export function OnboardingHint() {
       aria-label="Подсказка: горячие клавиши"
       className="fixed bottom-4 right-4 z-40 max-w-xs animate-in fade-in slide-in-from-bottom-4 duration-500"
     >
-      <div className="relative rounded-xl border border-violet-200 dark:border-violet-800 bg-white/95 dark:bg-violet-950/95 backdrop-blur-md shadow-xl shadow-violet-500/10 p-4 pr-9">
+      <div className="relative rounded-xl border border-amber-200 dark:border-amber-800 bg-white/95 dark:bg-amber-950/95 backdrop-blur-md shadow-xl shadow-amber-500/10 p-4 pr-9">
         <button
           onClick={dismiss}
           aria-label="Закрыть подсказку"
@@ -66,7 +66,7 @@ export function OnboardingHint() {
           <X className="w-3.5 h-3.5" />
         </button>
         <div className="flex items-start gap-3">
-          <div className="bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white rounded-lg p-2 flex-shrink-0 shadow-md shadow-violet-500/30">
+          <div className="bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-lg p-2 flex-shrink-0 shadow-md shadow-amber-500/30">
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -87,7 +87,7 @@ export function OnboardingHint() {
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 mt-2 text-xs text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 px-2"
+              className="h-7 mt-2 text-xs text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 px-2"
               onClick={dismiss}
             >
               Понятно, спасибо

@@ -213,17 +213,17 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
     const achievements = [
       { id: 'first-step' as const, title: 'Первый шаг', desc: 'Ответить на 1 вопрос', icon: Star, unlocked: totalReviewed >= 1, color: 'text-amber-500' },
       { id: 'ten-questions' as const, title: 'Десятка', desc: 'Ответить на 10 вопросов', icon: CheckCircle2, unlocked: totalReviewed >= 10, color: 'text-emerald-500' },
-      { id: 'fifty-questions' as const, title: 'Полусотня', desc: 'Ответить на 50 вопросов', icon: Zap, unlocked: totalReviewed >= 50, color: 'text-sky-500' },
+      { id: 'fifty-questions' as const, title: 'Полусотня', desc: 'Ответить на 50 вопросов', icon: Zap, unlocked: totalReviewed >= 50, color: 'text-amber-500' },
       { id: 'hundred-questions' as const, title: 'Сотня', desc: 'Ответить на 100 вопросов', icon: Trophy, unlocked: totalReviewed >= 100, color: 'text-orange-500' },
-      { id: 'level-5' as const, title: '5 уровень', desc: 'Достичь 5 уровня', icon: Award, unlocked: level.level >= 5, color: 'text-violet-500' },
-      { id: 'level-10' as const, title: '10 уровень', desc: 'Достичь 10 уровня', icon: Crown, unlocked: level.level >= 10, color: 'text-fuchsia-500' },
+      { id: 'level-5' as const, title: '5 уровень', desc: 'Достичь 5 уровня', icon: Award, unlocked: level.level >= 5, color: 'text-amber-500' },
+      { id: 'level-10' as const, title: '10 уровень', desc: 'Достичь 10 уровня', icon: Crown, unlocked: level.level >= 10, color: 'text-orange-500' },
       { id: 'streak-3' as const, title: 'Серия 3 дня', desc: 'Заниматься 3 дня подряд', icon: Flame, unlocked: progress.streak >= 3, color: 'text-red-500' },
-      { id: 'streak-7' as const, title: 'Неделя', desc: 'Заниматься 7 дней подряд', icon: Calendar, unlocked: progress.streak >= 7, color: 'text-fuchsia-500' },
+      { id: 'streak-7' as const, title: 'Неделя', desc: 'Заниматься 7 дней подряд', icon: Calendar, unlocked: progress.streak >= 7, color: 'text-orange-500' },
       { id: 'streak-30' as const, title: 'Месяц', desc: 'Заниматься 30 дней подряд', icon: Calendar, unlocked: progress.streak >= 30, color: 'text-rose-500' },
       { id: 'learned-100' as const, title: '100 изучено', desc: 'Изучить 100 билетов', icon: BookOpen, unlocked: totalLearned >= 100, color: 'text-teal-500' },
-      { id: 'learned-half' as const, title: 'Половина', desc: 'Изучить 390 билетов', icon: Target, unlocked: totalLearned >= 390, color: 'text-indigo-500' },
+      { id: 'learned-half' as const, title: 'Половина', desc: 'Изучить 390 билетов', icon: Target, unlocked: totalLearned >= 390, color: 'text-amber-600' },
       { id: 'all-learned' as const, title: 'Мастер 1С', desc: 'Изучить все 780 билетов', icon: Trophy, unlocked: totalLearned >= 780, color: 'text-yellow-500' },
-      { id: 'quiz-perfect' as const, title: 'Идеальный квиз', desc: 'Пройти квиз на 100%', icon: Sparkles, unlocked: perfectQuizzes >= 1, color: 'text-violet-500' },
+      { id: 'quiz-perfect' as const, title: 'Идеальный квиз', desc: 'Пройти квиз на 100%', icon: Sparkles, unlocked: perfectQuizzes >= 1, color: 'text-amber-500' },
       { id: 'daily-goal-7' as const, title: 'Неделя целей', desc: '7 дней подряд выполнять цель дня', icon: Target, unlocked: dgStreak >= 7, color: 'text-emerald-500' },
     ].map((a) => ({
       ...a,
@@ -324,12 +324,12 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
   return (
     <div className="space-y-6">
       {/* Hero overall progress */}
-      <Card className="border-2 bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-800 card-depth gradient-border-animated">
+      <Card className="border-2 bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-950/30 dark:to-amber-950/30 border-yellow-200 dark:border-yellow-800 card-depth gradient-border-animated">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2 text-xl">
-                <TrendingUp className="w-5 h-5 text-violet-500" />
+                <TrendingUp className="w-5 h-5 text-amber-500" />
                 Общий прогресс
               </CardTitle>
               <CardDescription>Динамика подготовки к экзамену 1С:Профессионал</CardDescription>
@@ -340,7 +340,7 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
                   variant="outline"
                   size="sm"
                   onClick={onOpenDigest}
-                  className="flex-shrink-0 bg-gradient-to-r from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-800 text-violet-700 dark:text-violet-300 hover:from-violet-100 hover:to-fuchsia-100 dark:hover:from-violet-900/40 dark:hover:to-fuchsia-900/40"
+                  className="flex-shrink-0 bg-gradient-to-r from-yellow-50 to-amber-50 dark:from-yellow-950/30 dark:to-amber-950/30 border-yellow-200 dark:border-yellow-800 text-amber-700 dark:text-amber-300 hover:from-yellow-100 hover:to-amber-100 dark:hover:from-yellow-900/40 dark:hover:to-amber-900/40"
                   title="Итоги недели"
                 >
                   <Calendar className="w-4 h-4 mr-1.5" />
@@ -367,33 +367,33 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
               <div className="text-sm text-muted-foreground mt-1">билетов изучено ({overallPercent}%)</div>
             </div>
             <div className="text-right">
-              <div className="text-3xl font-bold text-gradient hero-number-pulse" style={{ '--gradient-from': 'oklch(0.55 0.22 295)', '--gradient-to': 'oklch(0.6 0.25 320)' } as React.CSSProperties}>{overallPercent}%</div>
+              <div className="text-3xl font-bold text-gradient hero-number-pulse" style={{ '--gradient-from': 'oklch(0.82 0.18 85)', '--gradient-to': 'oklch(0.75 0.18 60)' } as React.CSSProperties}>{overallPercent}%</div>
               <div className="text-xs text-muted-foreground">до экзамена</div>
             </div>
           </div>
-          <div className="relative h-3 w-full overflow-hidden rounded-full bg-violet-100 dark:bg-violet-950/40 progress-animated">
+          <div className="relative h-3 w-full overflow-hidden rounded-full bg-yellow-100 dark:bg-yellow-950/40 progress-animated">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-violet-600 transition-all duration-700 relative"
+              className="h-full rounded-full bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-600 transition-all duration-700 relative"
               style={{ width: `${overallPercent}%` }}
             >
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent shimmer-move" />
             </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
-            <div className="text-center p-3 rounded-lg bg-background/70 border border-violet-200 dark:border-violet-800/60 hover:border-violet-400 dark:hover:border-violet-600 transition-all stat-tile-press">
-              <div className="text-2xl font-bold tabular-nums text-violet-600 dark:text-violet-300 ticker-num">{data.level.level}</div>
+            <div className="text-center p-3 rounded-lg bg-background/70 border border-yellow-200 dark:border-yellow-800/60 hover:border-yellow-400 dark:hover:border-yellow-600 transition-all stat-tile-press">
+              <div className="text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-300 ticker-num">{data.level.level}</div>
               <div className="text-xs text-foreground/80 dark:text-foreground/70 font-medium">Уровень</div>
             </div>
-            <div className="text-center p-3 rounded-lg bg-background/70 border border-violet-200 dark:border-violet-800/60 hover:border-violet-400 dark:hover:border-violet-600 transition-all stat-tile-press">
-              <div className="text-2xl font-bold tabular-nums text-violet-600 dark:text-violet-300 ticker-num">{progress!.xp}</div>
+            <div className="text-center p-3 rounded-lg bg-background/70 border border-yellow-200 dark:border-yellow-800/60 hover:border-yellow-400 dark:hover:border-yellow-600 transition-all stat-tile-press">
+              <div className="text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-300 ticker-num">{progress!.xp}</div>
               <div className="text-xs text-foreground/80 dark:text-foreground/70 font-medium">XP</div>
             </div>
             <div className="text-center p-3 rounded-lg bg-background/70 border border-orange-200 dark:border-orange-800/60 hover:border-orange-400 dark:hover:border-orange-600 transition-all stat-tile-press">
               <div className="text-2xl font-bold tabular-nums text-orange-500 dark:text-orange-400 ticker-num">{progress!.streak}</div>
               <div className="text-xs text-foreground/80 dark:text-foreground/70 font-medium">Серия дней</div>
             </div>
-            <div className="text-center p-3 rounded-lg bg-background/70 border border-sky-200 dark:border-sky-800/60 hover:border-sky-400 dark:hover:border-sky-600 transition-all stat-tile-press">
-              <div className="text-2xl font-bold tabular-nums text-sky-500 dark:text-sky-400 ticker-num">{data.totalDue}</div>
+            <div className="text-center p-3 rounded-lg bg-background/70 border border-amber-200 dark:border-amber-800/60 hover:border-amber-400 dark:hover:border-amber-600 transition-all stat-tile-press">
+              <div className="text-2xl font-bold tabular-nums text-amber-500 dark:text-amber-400 ticker-num">{data.totalDue}</div>
               <div className="text-xs text-foreground/80 dark:text-foreground/70 font-medium">На повторение</div>
             </div>
           </div>
@@ -541,7 +541,7 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <BookOpen className="w-5 h-5 text-violet-500" />
+            <BookOpen className="w-5 h-5 text-amber-500" />
             Прогресс по разделам
           </CardTitle>
           <CardDescription>Сколько билетов изучено в каждом из 14 разделов</CardDescription>
@@ -628,7 +628,7 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <BarChart3 className="w-5 h-5 text-sky-500" />
+              <BarChart3 className="w-5 h-5 text-amber-500" />
               Вопросов в разделе
             </CardTitle>
             <CardDescription>Количество билетов в каждом разделе (по убыванию)</CardDescription>
@@ -646,7 +646,7 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
                     return (
                       <div className="rounded-lg border bg-background p-2 shadow-md text-xs">
                         <div className="font-medium">{d.section}</div>
-                        <div className="text-sky-600">Вопросов: {d.total}</div>
+                        <div className="text-amber-700">Вопросов: {d.total}</div>
                         <div className="text-muted-foreground">Изучено: {d.learned} ({d.percent}%)</div>
                       </div>
                     )
@@ -663,12 +663,12 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
               {data.questionCountRanking.slice(0, 7).map((s, idx) => (
                 <div key={s.sectionId} className="flex items-center justify-between text-xs gap-2">
                   <span className="flex items-center gap-1.5 min-w-0">
-                    <span className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${idx < 3 ? 'bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400' : 'bg-muted text-muted-foreground'}`}>
+                    <span className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${idx < 3 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400' : 'bg-muted text-muted-foreground'}`}>
                       {idx + 1}
                     </span>
                     <span className="truncate">{s.section}</span>
                   </span>
-                  <span className="tabular-nums font-medium text-sky-600 flex-shrink-0">{s.total}</span>
+                  <span className="tabular-nums font-medium text-amber-700 flex-shrink-0">{s.total}</span>
                 </div>
               ))}
             </div>
@@ -679,7 +679,7 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Gauge className="w-5 h-5 text-violet-500" />
+              <Gauge className="w-5 h-5 text-amber-500" />
               Приоритет отработки
             </CardTitle>
             <CardDescription>Сложность ÷ кол-во вопросов (по убыванию)</CardDescription>
@@ -697,7 +697,7 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
                     return (
                       <div className="rounded-lg border bg-background p-2 shadow-md text-xs">
                         <div className="font-medium">{d.section}</div>
-                        <div className="text-violet-600">Индекс: {d.difficultyPerQuestion}</div>
+                        <div className="text-amber-700">Индекс: {d.difficultyPerQuestion}</div>
                         <div className="text-muted-foreground">Ошибок: {d.errorRate}% · Вопросов: {d.total}</div>
                         <div className="text-[10px] text-muted-foreground mt-0.5">Формула: {d.errorRate}% / {d.total}</div>
                       </div>
@@ -715,12 +715,12 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
               {data.efficiencyRanking.slice(0, 7).map((s, idx) => (
                 <div key={s.sectionId} className="flex items-center justify-between text-xs gap-2">
                   <span className="flex items-center gap-1.5 min-w-0">
-                    <span className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${idx < 3 ? 'bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-400' : 'bg-muted text-muted-foreground'}`}>
+                    <span className={`flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${idx < 3 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400' : 'bg-muted text-muted-foreground'}`}>
                       {idx + 1}
                     </span>
                     <span className="truncate">{s.section}</span>
                   </span>
-                  <span className="tabular-nums font-medium text-violet-600 flex-shrink-0">{s.difficultyPerQuestion}</span>
+                  <span className="tabular-nums font-medium text-amber-700 flex-shrink-0">{s.difficultyPerQuestion}</span>
                 </div>
               ))}
             </div>
@@ -831,12 +831,12 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
                   <button
                     key={a.id}
                     onClick={() => setSelectedAchievement(a.id)}
-                    className={`relative p-3 rounded-lg border text-center transition-all card-hover-lift stagger-item achievement-card-press cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
+                    className={`relative p-3 rounded-lg border text-center transition-all card-hover-lift stagger-item achievement-card-press cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                       a.unlocked
                         ? a.isNew
                           ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-700 achievement-shine'
                           : 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800 achievement-shine'
-                        : 'border-border bg-muted/30 hover:bg-muted/60 hover:border-violet-300'
+                        : 'border-border bg-muted/30 hover:bg-muted/60 hover:border-amber-300'
                     } ${!a.unlocked ? 'opacity-80' : ''}`}
                     style={{ animationDelay: `${i * 30}ms` }}
                     title={a.unlocked ? `${a.title} — нажмите для деталей` : `Заблокировано: ${a.desc} — нажмите для прогресса`}
@@ -854,7 +854,7 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
                       <div className="mt-2">
                         <div className="h-1 w-full overflow-hidden rounded-full bg-muted-foreground/15">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-500 transition-all duration-500"
+                            className="h-full rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 transition-all duration-500"
                             style={{ width: `${progressInfo.percent}%` }}
                           />
                         </div>
@@ -914,9 +914,9 @@ export function StatsView({ onOpenDigest, onStartTicket }: { onOpenDigest?: () =
         </Card>
         <Card className="stat-card-hover overflow-hidden">
           <CardContent className="pt-5 pb-5 text-center relative">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-400 to-cyan-500" />
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-950/40 mb-2">
-              <Clock className="w-5 h-5 text-sky-500" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 to-yellow-500" />
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/40 mb-2">
+              <Clock className="w-5 h-5 text-amber-500" />
             </div>
             <div className="text-2xl font-bold tabular-nums">{stats!.studiedDates.length}</div>
             <div className="text-xs text-muted-foreground">дней с занятиями</div>

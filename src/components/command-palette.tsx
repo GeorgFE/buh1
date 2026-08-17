@@ -190,13 +190,13 @@ export function CommandPalette({
       <DialogContent className="p-0 overflow-hidden max-w-2xl gap-0" aria-describedby={undefined}>
         <DialogTitle className="sr-only">Палитра команд</DialogTitle>
         <Command className="rounded-lg">
-          <div className="flex items-center gap-2 border-b px-3 py-2.5 bg-gradient-to-r from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30">
-            <Zap className="w-4 h-4 text-violet-500 flex-shrink-0" />
+          <div className="flex items-center gap-2 border-b px-3 py-2.5 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30">
+            <Zap className="w-4 h-4 text-amber-500 flex-shrink-0" />
             <CommandInput
               placeholder="Введите команду или поищите действие…"
               className="flex-1 bg-transparent border-0 focus:ring-0 placeholder:text-muted-foreground/70"
             />
-            <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-violet-200 dark:border-violet-800 bg-violet-50 dark:bg-violet-950/40 px-1.5 font-mono text-[10px] text-violet-600 dark:text-violet-400">
+            <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-1.5 font-mono text-[10px] text-amber-600 dark:text-amber-400">
               ESC
             </kbd>
           </div>
@@ -210,8 +210,8 @@ export function CommandPalette({
                   onSelect={() => handleRun(a)}
                   className="gap-2 py-2"
                 >
-                  <div className="w-7 h-7 rounded-md bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center flex-shrink-0">
-                    <a.icon className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                  <div className="w-7 h-7 rounded-md bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center flex-shrink-0">
+                    <a.icon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                   </div>
                   <span className="flex-1 text-sm">{a.label}</span>
                   {a.shortcut && (

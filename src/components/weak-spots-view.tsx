@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import {
   Target, AlertTriangle, TrendingDown, BookOpen, ChevronRight, ChevronLeft,
   CheckCircle2, XCircle, Sparkles, Brain, RotateCcw, Trophy, Lightbulb, Zap,
+  ArrowLeft, ArrowRight, Settings,
 } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
@@ -118,7 +119,7 @@ export function WeakSpotsView() {
                   <div className="text-xs text-muted-foreground">средняя точность</div>
                 </div>
                 <div className="p-3 rounded-lg bg-background/60 text-center">
-                  <div className="text-2xl font-bold tabular-nums text-sky-600 dark:text-sky-400">
+                  <div className="text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
                     {summary.hardestSectionId
                       ? SECTIONS.find(s => s.id === summary.hardestSectionId)?.short ?? '—'
                       : '—'}
@@ -126,7 +127,7 @@ export function WeakSpotsView() {
                   <div className="text-xs text-muted-foreground">сложный раздел</div>
                 </div>
                 <div className="p-3 rounded-lg bg-background/60 text-center">
-                  <div className="text-2xl font-bold tabular-nums text-violet-600 dark:text-violet-400">
+                  <div className="text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-400">
                     {Math.round(summary.weakSpots.reduce((acc, s) => acc + s.wrongCount, 0))}
                   </div>
                   <div className="text-xs text-muted-foreground">всего ошибок</div>
@@ -259,7 +260,7 @@ function WeakSpotCard({ spot, rank }: { spot: WeakSpot; rank: number }) {
               </div>
               {spot.ticket.logic && (
                 <div>
-                  <div className="text-xs text-violet-600 dark:text-violet-400 font-medium mb-1 flex items-center gap-1">
+                  <div className="text-xs text-amber-700 dark:text-amber-400 font-medium mb-1 flex items-center gap-1">
                     <Brain className="w-3 h-3" />
                     Логика:
                   </div>
@@ -509,94 +510,93 @@ function WeakSpotsTrainer({
         </CardContent>
       </Card>
 
-      {/* Карточка с вопросом */}
-      <Card className="border-2">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2">
-              <Badge className={SECTIONS.find(s => s.id === currentTicket.section)?.color}>
-                Раздел {currentTicket.section}
+      {/* Карточка с вопросом (1С yellow mobile style) */}
+      <Card className="border-2 border-yellow-300 dark:border-yellow-500/40 overflow-hidden">
+        {/* ── Жёлтая шапка билета (как в мобильном приложении 1С:Профессионал) ── */}
+        <div className="bg-yellow-400 dark:bg-yellow-500/90 text-black px-4 py-3 flex items-center justify-between gap-3 border-b-2 border-yellow-500 dark:border-yellow-400/50">
+          <div className="flex items-center gap-2 min-w-0">
+            <Settings className="w-4 h-4 text-yellow-800 flex-shrink-0" />
+            <span className="text-xs sm:text-sm font-semibold truncate">
+              Билет {currentTicket.section}-{currentTicket.number} · Раздел {currentTicket.section}: {SECTIONS.find(s => s.id === currentTicket.section)?.short ?? ''}
+            </span>
+          </div>
+          {(() => {
+            const card = progress.cards[currentTicket.id]
+            if (!card) return null
+            const acc = card.totalReviews > 0
+              ? Math.round((card.correctReviews / card.totalReviews) * 100)
+              : 100
+            return (
+              <Badge variant="outline" className={
+                acc < 30 ? 'border-rose-700 text-rose-800 dark:text-rose-200 bg-white/80 dark:bg-rose-950/40'
+                : acc < 60 ? 'border-amber-700 text-amber-800 dark:text-amber-200 bg-white/80 dark:bg-amber-950/40'
+                : 'border-emerald-700 text-emerald-800 dark:text-emerald-200 bg-white/80 dark:bg-emerald-950/40'
+              }>
+                Точность: {acc}%
               </Badge>
-              <Badge variant="outline">Вопрос {currentTicket.number}</Badge>
+            )
+          })()}
+        </div>
+        <CardContent className="space-y-4 p-4 sm:p-5">
+          {/* ── Счётчик «Вопрос N из M» + сам текст вопроса ── */}
+          <div className="space-y-2">
+            <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              Вопрос {currentIndex + 1} из {weakSpots.length}
             </div>
-            <div className="flex items-center gap-2 text-xs">
-              {(() => {
-                const card = progress.cards[currentTicket.id]
-                if (!card) return null
-                const acc = card.totalReviews > 0
-                  ? Math.round((card.correctReviews / card.totalReviews) * 100)
-                  : 100
-                return (
-                  <Badge variant="outline" className={
-                    acc < 30 ? 'border-rose-300 text-rose-700 dark:text-rose-400'
-                    : acc < 60 ? 'border-amber-300 text-amber-700 dark:text-amber-400'
-                    : 'border-emerald-300 text-emerald-700 dark:text-emerald-400'
-                  }>
-                    Точность: {acc}%
-                  </Badge>
-                )
-              })()}
+            <div className="text-base sm:text-lg leading-relaxed text-foreground">
+              {currentTicket.question}
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div>
-            <div className="text-lg leading-relaxed">{currentTicket.question}</div>
-          </div>
+
           {currentTicket.images && currentTicket.images.length > 0 && (
             <TicketImage images={currentTicket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
           )}
           <Separator />
-          <div className="space-y-2">
-            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
-              Выберите правильный ответ:
-            </div>
+          {/* ── БОЛЬШИЕ ЖЁЛТЫЕ кнопки вариантов (1С mobile style) ── */}
+          <div className="space-y-2.5">
+            <div className="text-xs text-muted-foreground uppercase tracking-wide">Выберите правильный ответ:</div>
             {currentOptions.map((option, idx) => {
               const isSelected = selectedAnswer === idx
               const showCorrect = showResult && option.isCorrect
               const showWrong = showResult && isSelected && !option.isCorrect
-              let cls = 'border-2 text-left transition-all group/option '
-              if (!showResult) {
-                if (isSelected) cls += 'border-primary bg-primary/10 ring-2 ring-primary/30 shadow-sm '
-                else cls += 'hover:border-primary hover:bg-primary/5 hover:shadow-sm '
-              }
-              else if (showCorrect) cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 '
-              else if (showWrong) cls += 'border-red-500 bg-red-50 dark:bg-red-950/30 '
-              else cls += 'border-border opacity-60 '
+              const isDimmed = showResult && !showCorrect && !showWrong
               const keyHint = ['z', 'x', 'c', 'v', 'b'][idx]
+              const letter = String.fromCharCode(65 + idx)
+              // Базовый стиль — жёлтая кнопка 1С
+              let btnCls = 'bg-yellow-400 hover:bg-yellow-500 text-black font-bold border-2 border-yellow-600 dark:bg-yellow-500 dark:hover:bg-yellow-400 dark:border-yellow-700 rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full'
+              let circleCls = 'bg-yellow-600 dark:bg-yellow-700 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              if (showCorrect && isSelected) {
+                btnCls = 'bg-emerald-500 dark:bg-emerald-600 border-2 border-emerald-700 dark:border-emerald-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full'
+                circleCls = 'bg-emerald-700 dark:bg-emerald-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              } else if (showWrong) {
+                btnCls = 'bg-red-500 dark:bg-red-600 border-2 border-red-700 dark:border-red-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full'
+                circleCls = 'bg-red-700 dark:bg-red-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              } else if (showResult && showCorrect && !isSelected) {
+                btnCls = 'bg-emerald-500 dark:bg-emerald-600 border-2 border-emerald-700 dark:border-emerald-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full ring-2 ring-emerald-300 dark:ring-emerald-400/50'
+                circleCls = 'bg-emerald-700 dark:bg-emerald-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              } else if (isDimmed) {
+                btnCls = 'bg-yellow-400/50 dark:bg-yellow-500/30 text-black/60 dark:text-white/50 font-bold border-2 border-yellow-600/40 dark:border-yellow-700/40 rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full opacity-60'
+                circleCls = 'bg-yellow-600/60 dark:bg-yellow-700/50 text-white/70 w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              }
               return (
                 <button
                   key={idx}
                   onClick={() => handleAnswer(idx)}
                   disabled={showResult}
-                  className={`w-full p-3 rounded-lg ${cls} flex items-start gap-3`}
                   aria-pressed={isSelected}
+                  className={btnCls}
                 >
-                  <span
-                    className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
-                      showCorrect ? 'bg-emerald-500 text-white'
-                      : showWrong ? 'bg-red-500 text-white'
-                      : isSelected ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted text-muted-foreground group-hover/option:bg-primary/20'
-                    }`}
-                  >
-                    {showCorrect ? <CheckCircle2 className="w-4 h-4" />
-                      : showWrong ? <XCircle className="w-4 h-4" />
-                      : String.fromCharCode(65 + idx)}
+                  <span className={circleCls}>{letter}</span>
+                  <span className="text-sm sm:text-base leading-relaxed flex-1 font-semibold">
+                    {option.text}
                   </span>
-                  <span className="text-sm leading-relaxed flex-1 pt-0.5">{option.text}</span>
                   {!showResult && (
-                    <kbd
-                      className={`flex-shrink-0 ml-1 px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border tabular-nums transition-colors ${
-                        isSelected
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-border bg-muted text-muted-foreground'
-                      }`}
-                    >
+                    <kbd className="bg-white/30 border border-yellow-700 dark:border-yellow-200/40 text-yellow-900 dark:text-yellow-50 px-2 py-0.5 rounded text-xs font-mono flex-shrink-0 uppercase">
                       {keyHint}
                     </kbd>
                   )}
+                  {showCorrect && <CheckCircle2 className="w-5 h-5 text-white flex-shrink-0" />}
+                  {showWrong && <XCircle className="w-5 h-5 text-white flex-shrink-0" />}
                 </button>
               )
             })}
@@ -634,7 +634,7 @@ function WeakSpotsTrainer({
               </div>
               {currentTicket.logic && (
                 <div>
-                  <div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
+                  <div className="text-xs text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
                     <Brain className="w-3 h-3" />Логика
                   </div>
                   <div className="text-sm text-muted-foreground leading-relaxed">
@@ -655,24 +655,31 @@ function WeakSpotsTrainer({
             </div>
           )}
         </CardContent>
-        <CardFooter className="flex justify-between items-center w-full pt-3 border-t gap-2">
-          <Button variant="outline" size="sm" onClick={goPrev} disabled={currentIndex === 0}>
-            <ChevronLeft className="w-4 h-4 mr-1" />Назад
-          </Button>
-          <div className="text-xs text-muted-foreground text-center flex items-center gap-1.5 flex-wrap justify-center">
+        <CardFooter className="flex justify-between items-center w-full pt-3 border-t border-yellow-200 dark:border-yellow-500/30 gap-2">
+          <button
+            type="button"
+            onClick={goPrev}
+            disabled={currentIndex === 0}
+            className="inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-500 dark:bg-yellow-500 dark:hover:bg-yellow-400 text-black font-bold border-2 border-yellow-600 dark:border-yellow-700 rounded-lg py-2 px-3 sm:px-4 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">Предыдущий</span>
+            <span className="sm:hidden">Назад</span>
+          </button>
+          <div className="text-xs sm:text-sm text-center flex-1 min-w-0">
             {showResult
               ? lastWasCorrect
-                ? (<span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                ? (<span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 justify-center">
                     Авто-переход…
                     <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-emerald-400 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">Enter</kbd>
                     = сразу
                   </span>)
-                : (<span className="text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                : (<span className="text-red-600 dark:text-red-400 flex items-center gap-1.5 justify-center">
                     Нажми
                     <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-red-400 bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300">Enter</kbd>
                     для продолжения
                   </span>)
-              : (<span className="flex items-center gap-1.5">
+              : (<span className="flex items-center gap-1.5 justify-center text-muted-foreground">
                   Выбери вариант
                   <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">z</kbd>
                   <kbd className="px-1 py-0.5 text-[10px] font-mono font-semibold rounded border border-border bg-muted">x</kbd>
@@ -682,15 +689,15 @@ function WeakSpotsTrainer({
                 </span>)
             }
           </div>
-          <Button
-            variant="default"
-            size="sm"
+          <button
+            type="button"
             onClick={goNextAndClearTimer}
             disabled={!showResult}
+            className="inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-500 dark:bg-yellow-500 dark:hover:bg-yellow-400 text-black font-bold border-2 border-yellow-600 dark:border-yellow-700 rounded-lg py-2 px-3 sm:px-4 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {currentIndex === weakSpots.length - 1 ? 'Завершить' : 'Далее'}
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
+            {currentIndex === weakSpots.length - 1 ? 'Завершить' : 'Следующий'}
+            {currentIndex === weakSpots.length - 1 ? null : <ArrowRight className="w-4 h-4" />}
+          </button>
         </CardFooter>
       </Card>
     </div>

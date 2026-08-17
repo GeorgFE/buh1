@@ -272,14 +272,14 @@ export function MistakesView() {
       <Card className={
         mode === 'active'
           ? 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900'
-          : 'bg-violet-50 dark:bg-violet-950/20 border-violet-200 dark:border-violet-900'
+          : 'bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900'
       }>
         <CardContent className="pt-6">
           <div className="flex items-start gap-3">
             <div className={
               mode === 'active'
                 ? 'bg-red-500 text-white rounded-full p-2 flex-shrink-0'
-                : 'bg-violet-500 text-white rounded-full p-2 flex-shrink-0'
+                : 'bg-amber-500 text-white rounded-full p-2 flex-shrink-0'
             }>
               {mode === 'active'
                 ? <AlertCircle className="w-5 h-5" />
@@ -307,7 +307,7 @@ export function MistakesView() {
                         onClick={() => setHistoryFilter(f)}
                         className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
                           historyFilter === f
-                            ? 'bg-violet-500 text-white'
+                            ? 'bg-amber-500 text-white'
                             : 'text-muted-foreground hover:bg-muted'
                         }`}
                       >
@@ -390,36 +390,44 @@ export function MistakesView() {
             <TicketImage images={currentTicket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
           )}
           <Separator />
-          <div className="space-y-2">
-            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Выберите правильный ответ:</div>
+          <div className="space-y-2.5">
+            <div className="text-xs text-muted-foreground uppercase tracking-wide">Выберите правильный ответ:</div>
             {currentOptions.map((option, idx) => {
               const isSelected = selectedAnswer === idx
               const showCorrect = showResult && option.isCorrect
               const showWrong = showResult && isSelected && !option.isCorrect
-              let cls = 'border-2 text-left transition-all '
-              if (!showResult) cls += 'hover:border-primary hover:bg-primary/5 '
-              else if (showCorrect) cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 '
-              else if (showWrong) cls += 'border-red-500 bg-red-50 dark:bg-red-950/30 '
-              else cls += 'border-border opacity-60 '
+              const isDimmed = showResult && !showCorrect && !showWrong
+              const letter = String.fromCharCode(65 + idx)
+              // Базовый стиль — жёлтая кнопка 1С
+              let btnCls = 'bg-yellow-400 hover:bg-yellow-500 text-black font-bold border-2 border-yellow-600 dark:bg-yellow-500 dark:hover:bg-yellow-400 dark:border-yellow-700 rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full'
+              let circleCls = 'bg-yellow-600 dark:bg-yellow-700 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              if (showCorrect && isSelected) {
+                btnCls = 'bg-emerald-500 dark:bg-emerald-600 border-2 border-emerald-700 dark:border-emerald-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full'
+                circleCls = 'bg-emerald-700 dark:bg-emerald-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              } else if (showWrong) {
+                btnCls = 'bg-red-500 dark:bg-red-600 border-2 border-red-700 dark:border-red-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full'
+                circleCls = 'bg-red-700 dark:bg-red-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              } else if (showResult && showCorrect && !isSelected) {
+                btnCls = 'bg-emerald-500 dark:bg-emerald-600 border-2 border-emerald-700 dark:border-emerald-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full ring-2 ring-emerald-300 dark:ring-emerald-400/50'
+                circleCls = 'bg-emerald-700 dark:bg-emerald-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              } else if (isDimmed) {
+                btnCls = 'bg-yellow-400/50 dark:bg-yellow-500/30 text-black/60 dark:text-white/50 font-bold border-2 border-yellow-600/40 dark:border-yellow-700/40 rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full opacity-60'
+                circleCls = 'bg-yellow-600/60 dark:bg-yellow-700/50 text-white/70 w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+              }
               return (
                 <button
                   key={idx}
                   onClick={() => handleAnswer(idx)}
                   disabled={showResult}
-                  className={`w-full p-3 rounded-lg ${cls} flex items-start gap-3`}
+                  aria-pressed={isSelected}
+                  className={btnCls}
                 >
-                  <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${
-                    showCorrect ? 'bg-emerald-500 text-white'
-                    : showWrong ? 'bg-red-500 text-white'
-                    : 'bg-muted text-muted-foreground'
-                  }`}>
-                    {showCorrect ? <CheckCircle2 className="w-4 h-4" />
-                      : showWrong ? <XCircle className="w-4 h-4" />
-                      : String.fromCharCode(65 + idx)}
-                  </span>
-                  <span className="text-sm leading-relaxed flex-1 pt-0.5">
+                  <span className={circleCls}>{letter}</span>
+                  <span className="text-sm sm:text-base leading-relaxed flex-1 font-semibold">
                     <Highlight text={option.text} enabled={highlightEnabled} />
                   </span>
+                  {showCorrect && <CheckCircle2 className="w-5 h-5 text-white flex-shrink-0" />}
+                  {showWrong && <XCircle className="w-5 h-5 text-white flex-shrink-0" />}
                 </button>
               )
             })}
@@ -444,7 +452,7 @@ export function MistakesView() {
               </div>
               {currentTicket?.logic && (
                 <div>
-                  <div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
+                  <div className="text-xs text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
                     <Brain className="w-3 h-3" />Логика
                   </div>
                   <div className="text-sm text-muted-foreground leading-relaxed">
@@ -527,7 +535,7 @@ function ModeSwitcher({
               onClick={() => setMode('history')}
               className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${
                 mode === 'history'
-                  ? 'bg-violet-500 text-white shadow-sm'
+                  ? 'bg-amber-500 text-white shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >

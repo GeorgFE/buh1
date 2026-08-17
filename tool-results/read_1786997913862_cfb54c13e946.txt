@@ -1,0 +1,641 @@
+     1→'use client'
+     2→
+     3→import { useState, useEffect, useCallback } from 'react'
+     4→import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+     5→import { Card, CardContent } from '@/components/ui/card'
+     6→import { Badge } from '@/components/ui/badge'
+     7→import { Button } from '@/components/ui/button'
+     8→import { AnkiTrainer } from '@/components/anki-trainer'
+     9→import { MnemonicsView } from '@/components/mnemonics-view'
+    10→import { AnalysisView } from '@/components/analysis-view'
+    11→import { FavoritesView } from '@/components/favorites-view'
+    12→import { MistakesView } from '@/components/mistakes-view'
+    13→import { TutorialView } from '@/components/tutorial-view'
+    14→import { TopicsDiagram } from '@/components/topics-diagram'
+    15→import { BigDiagram } from '@/components/big-diagram'
+    16→import { SyncView } from '@/components/sync-view'
+    17→import { StatsView } from '@/components/stats-view'
+    18→import { ExamView } from '@/components/exam-view'
+    19→import { WeakSpotsView } from '@/components/weak-spots-view'
+    20→import { QuizView } from '@/components/quiz-view'
+    21→import { ExpressGuideView } from '@/components/express-guide-view'
+    22→import { DetailedGuideView } from '@/components/detailed-guide-view'
+    23→import { TopQuestionsView } from '@/components/top-questions-view'
+    24→import { AudioCourseView } from '@/components/audio-course-view'
+    25→import { GlobalSearch } from '@/components/global-search'
+    26→import { ThemeToggle } from '@/components/theme-toggle'
+    27→import { KeyboardShortcutsHelp, useKeyboardShortcutsHelp } from '@/components/keyboard-shortcuts-help'
+    28→import { OnboardingTour } from '@/components/onboarding-tour'
+    29→import { WeeklyDigest } from '@/components/weekly-digest'
+    30→import { CommandPalette } from '@/components/command-palette'
+    31→import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
+    32→import { MNEMONICS } from '@/lib/mnemonics-data'
+    33→import { GENERAL_STRATEGY, SECTIONS_ANALYSIS, PURE_MEMORY_TIPS } from '@/lib/analysis-data'
+    34→import { shouldAutoStartTour } from '@/lib/onboarding-tour'
+    35→import { shouldAutoShowDigest } from '@/lib/weekly-digest'
+    36→import {
+    37→  Brain,
+    38→  Sparkles,
+    39→  BookOpen,
+    40→  GraduationCap,
+    41→  Lightbulb,
+    42→  Star,
+    43→  AlertCircle,
+    44→  Map,
+    45→  Cloud,
+    46→  Network,
+    47→  Headphones,
+    48→  BarChart3,
+    49→  Trophy,
+    50→  Target,
+    51→  Timer,
+    52→  Search,
+    53→  ChevronDown,
+    54→  ChevronUp,
+    55→  Layers,
+    56→  Keyboard,
+    57→  Compass,
+    58→  Calendar,
+    59→  Zap,
+    60→  RotateCcw,
+    61→  Download,
+    62→  Flame,
+    63→} from 'lucide-react'
+    64→
+    65→export default function Home() {
+    66→  const [tab, setTab] = useState('deep')
+    67→  const [searchOpen, setSearchOpen] = useState(false)
+    68→  const [paletteOpen, setPaletteOpen] = useState(false)
+    69→  const [focusTicketId, setFocusTicketId] = useState<string | null>(null)
+    70→  const [sectionsExpanded, setSectionsExpanded] = useState(false)
+    71→  const [tourOpen, setTourOpen] = useState(false)
+    72→  const [digestOpen, setDigestOpen] = useState(false)
+    73→  const [tutorialFocus, setTutorialFocus] = useState<{ section: number; topic: number } | null>(null)
+    74→  const shortcuts = useKeyboardShortcutsHelp()
+    75→  const totalAnalysisBlocks =
+    76→    GENERAL_STRATEGY.length + SECTIONS_ANALYSIS.reduce((acc, s) => acc + s.blocks.length, 0)
+    77→
+    78→  // Простой обработчик сброса прогресса: подтверждение + очистка localStorage.
+    79→  const handleResetProgress = useCallback(() => {
+    80→    if (!confirm('Сбросить весь прогресс? Это удалит все карточки, XP, серию, избранное и ошибки. Действие необратимо!')) return
+    81→    if (!confirm('Точно? Все достижения и статистика будут потеряны.')) return
+    82→    try {
+    83→      const keysToKeep = new Set(['1c-pro-tour-completed-v1', '1c-pro-tour-skipped-v1'])
+    84→      const toRemove: string[] = []
+    85→      for (let i = 0; i < localStorage.length; i++) {
+    86→        const k = localStorage.key(i)
+    87→        if (k && k.startsWith('1c-pro-') && !keysToKeep.has(k)) toRemove.push(k)
+    88→      }
+    89→      toRemove.forEach((k) => localStorage.removeItem(k))
+    90→      window.location.reload()
+    91→    } catch (e) {
+    92→      console.error('Reset failed', e)
+    93→    }
+    94→  }, [])
+    95→
+    96→  // Обработчик экспорта CSV из палитры команд.
+    97→  const handlePaletteExportCsv = useCallback(() => {
+    98→    // Перейти на вкладку статистики и триггерить экспорт.
+    99→    setTab('stats')
+   100→    setTimeout(() => {
+   101→      const btn = document.querySelector('[title="Экспортировать прогресс в CSV"]') as HTMLButtonElement | null
+   102→      btn?.click()
+   103→    }, 300)
+   104→  }, [])
+   105→
+   106→  // Авто-старт onboarding-тура для новых пользователей (1 раз, после 1.5s задержки).
+   107→  useEffect(() => {
+   108→    if (!shouldAutoStartTour()) return
+   109→    const t = setTimeout(() => setTourOpen(true), 1500)
+   110→    return () => clearTimeout(t)
+   111→  }, [])
+   112→
+   113→  // Авто-показ Weekly Digest в начале новой недели (если есть активность).
+   114→  useEffect(() => {
+   115→    if (!shouldAutoShowDigest()) return
+   116→    const t = setTimeout(() => setDigestOpen(true), 2500)
+   117→    return () => clearTimeout(t)
+   118→  }, [])
+   119→
+   120→  // Cmd+K / Ctrl+K to open global search
+   121→  useEffect(() => {
+   122→    const handler = (e: KeyboardEvent) => {
+   123→      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+   124→        e.preventDefault()
+   125→        setSearchOpen((v) => !v)
+   126→      }
+   127→    }
+   128→    window.addEventListener('keydown', handler)
+   129→    return () => window.removeEventListener('keydown', handler)
+   130→  }, [])
+   131→
+   132→  // Cmd+P / Ctrl+P to open command palette
+   133→  useEffect(() => {
+   134→    const handler = (e: KeyboardEvent) => {
+   135→      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+   136→        e.preventDefault()
+   137→        setPaletteOpen((v) => !v)
+   138→      }
+   139→    }
+   140→    window.addEventListener('keydown', handler)
+   141→    return () => window.removeEventListener('keydown', handler)
+   142→  }, [])
+   143→
+   144→  // Alt+1..9, Alt+0 (10th), Alt+Q/W/E/R (11-14) — переключение вкладок.
+   145→  // Игнорируем, если фокус в поле ввода / textarea / contenteditable,
+   146→  // или если открыта любая модалка (dialog, command palette).
+   147→  useEffect(() => {
+   148→    const TAB_IDS = [
+   149→      'deep', 'guide', 'top', 'anki', 'quiz', 'weak', 'exam', 'stats',
+   150→      'mistakes', 'favorites', 'mnemonics', 'logic', 'tutorial',
+   151→      'diagram', 'bigdiagram', 'sync',
+   152→    ]
+   153→    const KEY_MAP: Record<string, number> = {
+   154→      '1': 0, '2': 1, '3': 2, '4': 3, '5': 4,
+   155→      '6': 5, '7': 6, '8': 7, '9': 8, '0': 9,
+   156→      'q': 10, 'w': 11, 'e': 12, 'r': 13,
+   157→      't': 14,
+   158→    }
+   159→    const handler = (e: KeyboardEvent) => {
+   160→      if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+   161→      const target = e.target as HTMLElement | null
+   162→      if (target) {
+   163→        const tag = target.tagName
+   164→        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+   165→          return
+   166→        }
+   167→      }
+   168→      // Если открыта модалка — не переключаем вкладки
+   169→      if (document.querySelector('[role="dialog"][data-state="open"], [cmdk-root]')) return
+   170→      const key = e.key.toLowerCase()
+   171→      if (!(key in KEY_MAP)) return
+   172→      const idx = KEY_MAP[key]
+   173→      if (idx >= TAB_IDS.length) return
+   174→      e.preventDefault()
+   175→      setTab(TAB_IDS[idx])
+   176→    }
+   177→    window.addEventListener('keydown', handler)
+   178→    return () => window.removeEventListener('keydown', handler)
+   179→  }, [])
+   180→
+   181→  const handleSelectTicket = useCallback((ticketId: string) => {
+   182→    setFocusTicketId(ticketId)
+   183→    // Clear focus after a tick so the same ticket can be re-selected later
+   184→    setTab('anki')
+   185→    setTimeout(() => setFocusTicketId(null), 100)
+   186→  }, [])
+   187→
+   188→  // Переход из «Топ-30» в «Учебник»: открыть раздел и прокрутить к теме.
+   189→  const handleOpenTutorial = useCallback((sectionId: number, topicIdx: number) => {
+   190→    setTutorialFocus({ section: sectionId, topic: topicIdx })
+   191→    setTab('tutorial')
+   192→    // Сбрасываем, чтобы повторный клик по той же теме снова сработал.
+   193→    setTimeout(() => setTutorialFocus(null), 500)
+   194→  }, [])
+   195→
+   196→  // Compute section stats for the collapsed badge
+   197→  const totalCompleted = SECTIONS.reduce((acc, s) => {
+   198→    const count = TICKETS.filter((t) => t.section === s.id).length
+   199→    return acc + Math.min(count, s.total)
+   200→  }, 0)
+   201→  const totalAvailable = SECTIONS.reduce((acc, s) => acc + s.total, 0)
+   202→
+   203→  return (
+   204→    <div className="min-h-screen flex flex-col bg-background mesh-bg">
+   205→      <header className="border-b bg-gradient-to-br from-violet-700 via-purple-700 to-fuchsia-700 text-white relative overflow-hidden shadow-lg shadow-violet-900/10">
+   206→        {/* Декоративный фоновый узор — двойной слой радиальных градиентов */}
+   207→        <div
+   208→          className="absolute inset-0 opacity-[0.12] pointer-events-none"
+   209→          style={{
+   210→            backgroundImage:
+   211→              'radial-gradient(circle at 15% 50%, rgba(255,255,255,0.5) 0%, transparent 45%), radial-gradient(circle at 85% 20%, rgba(255,255,255,0.35) 0%, transparent 40%), radial-gradient(circle at 60% 85%, rgba(255,255,255,0.3) 0%, transparent 45%)',
+   212→          }}
+   213→        />
+   214→        {/* Тонкая сетка для текстуры */}
+   215→        <div
+   216→          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+   217→          style={{
+   218→            backgroundImage:
+   219→              'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
+   220→            backgroundSize: '32px 32px',
+   221→          }}
+   222→        />
+   223→        <div className="max-w-6xl mx-auto px-4 py-5 md:py-6 relative">
+   224→          <div className="flex items-start justify-between gap-3 mb-1">
+   225→            <div className="flex items-center gap-3 min-w-0">
+   226→              <div className="bg-white/15 backdrop-blur-md text-white rounded-2xl p-2.5 shadow-lg ring-1 ring-white/25 flex-shrink-0 brand-glow">
+   227→                <GraduationCap className="w-7 h-7" />
+   228→              </div>
+   229→              <div className="min-w-0">
+   230→                <h1 className="text-xl md:text-3xl font-bold tracking-tight leading-tight">
+   231→                  <span className="bg-gradient-to-r from-white via-white to-violet-100 bg-clip-text text-transparent">
+   232→                    1С:Профессионал
+   233→                  </span>{' '}
+   234→                  <span className="text-white/70 font-light">—</span>{' '}
+   235→                  <span className="bg-gradient-to-r from-violet-100 to-white bg-clip-text text-transparent">
+   236→                    Бухгалтерия
+   237→                  </span>
+   238→                </h1>
+   239→                <p className="text-xs md:text-sm text-white/80 leading-snug mt-0.5">
+   240→                  Тренажёр · Тест · Квиз · Экзамен · Статистика · Мнемотехники · Учебник
+   241→                </p>
+   242→              </div>
+   243→            </div>
+   244→            <div className="flex items-center gap-2 flex-shrink-0">
+   245→              <Button
+   246→                variant="ghost"
+   247→                size="sm"
+   248→                onClick={() => setSearchOpen(true)}
+   249→                className="text-white/90 hover:text-white hover:bg-white/15 gap-2 h-9 px-3"
+   250→                aria-label="Поиск (Cmd+K)"
+   251→              >
+   252→                <Search className="w-4 h-4" />
+   253→                <span className="hidden sm:inline text-xs">Поиск</span>
+   254→                <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-white/30 bg-white/10 px-1.5 font-mono text-[10px] text-white/80">
+   255→                  ⌘K
+   256→                </kbd>
+   257→              </Button>
+   258→              <Button
+   259→                variant="ghost"
+   260→                size="sm"
+   261→                onClick={() => setPaletteOpen(true)}
+   262→                className="text-white/90 hover:text-white hover:bg-white/15 gap-2 h-9 px-3"
+   263→                aria-label="Палитра команд (Cmd+P)"
+   264→                title="Палитра команд (Cmd+P)"
+   265→              >
+   266→                <Zap className="w-4 h-4" />
+   267→                <span className="hidden lg:inline text-xs">Команды</span>
+   268→                <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-white/30 bg-white/10 px-1.5 font-mono text-[10px] text-white/80">
+   269→                  ⌘P
+   270→                </kbd>
+   271→              </Button>
+   272→              <Button
+   273→                variant="ghost"
+   274→                size="sm"
+   275→                onClick={() => setDigestOpen(true)}
+   276→                className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
+   277→                aria-label="Итоги недели"
+   278→                title="Итоги недели"
+   279→              >
+   280→                <Calendar className="w-4 h-4" />
+   281→              </Button>
+   282→              <Button
+   283→                variant="ghost"
+   284→                size="sm"
+   285→                onClick={() => shortcuts.setOpen(true)}
+   286→                className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
+   287→                aria-label="Горячие клавиши (?)"
+   288→                title="Горячие клавиши (?)"
+   289→              >
+   290→                <Keyboard className="w-4 h-4" />
+   291→              </Button>
+   292→              <Button
+   293→                variant="ghost"
+   294→                size="sm"
+   295→                onClick={() => setTourOpen(true)}
+   296→                className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
+   297→                aria-label="Тур по интерфейсу"
+   298→                title="Тур по интерфейсу"
+   299→              >
+   300→                <Compass className="w-4 h-4" />
+   301→              </Button>
+   302→              <ThemeToggle />
+   303→            </div>
+   304→          </div>
+   305→
+   306→          {/* Бейджи разделов — сворачиваемые для уменьшения визуального шума */}
+   307→          <div className="mt-3 md:mt-4">
+   308→            <button
+   309→              onClick={() => setSectionsExpanded((v) => !v)}
+   310→              className="flex items-center gap-2 text-xs text-white/80 hover:text-white transition-colors mb-2 group"
+   311→              aria-expanded={sectionsExpanded}
+   312→            >
+   313→              <Layers className="w-3.5 h-3.5" />
+   314→              <span className="font-medium">
+   315→                Разделы: {totalCompleted} / {totalAvailable} вопросов
+   316→              </span>
+   317→              <span className="opacity-60">·</span>
+   318→              <span className="text-white/60">
+   319→                {SECTIONS.filter((s) => {
+   320→                  const c = TICKETS.filter((t) => t.section === s.id).length
+   321→                  return c >= s.total
+   322→                }).length}
+   323→                /{SECTIONS.length} готово
+   324→              </span>
+   325→              {sectionsExpanded ? (
+   326→                <ChevronUp className="w-3.5 h-3.5 ml-1 group-hover:translate-y-[-1px] transition-transform" />
+   327→              ) : (
+   328→                <ChevronDown className="w-3.5 h-3.5 ml-1 group-hover:translate-y-[1px] transition-transform" />
+   329→              )}
+   330→            </button>
+   331→            <div
+   332→              className={`flex flex-wrap gap-1.5 md:gap-2 transition-all duration-300 overflow-hidden ${
+   333→                sectionsExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+   334→              }`}
+   335→            >
+   336→              {SECTIONS.map((s) => {
+   337→                const count = TICKETS.filter((t) => t.section === s.id).length
+   338→                const isComplete = count >= s.total
+   339→                return (
+   340→                  <span
+   341→                    key={s.id}
+   342→                    className={`text-[11px] md:text-xs px-2.5 md:px-3 py-0.5 md:py-1 rounded-full backdrop-blur-sm border transition-all hover:scale-105 hover:bg-white/25 cursor-default ${
+   343→                      isComplete
+   344→                        ? 'bg-emerald-400/20 border-emerald-300/30 hover:bg-emerald-400/30'
+   345→                        : 'bg-white/10 border-white/15 hover:bg-white/20'
+   346→                    }`}
+   347→                    title={`${s.title}: ${count} из ${s.total} билетов`}
+   348→                  >
+   349→                    <span className="font-mono font-semibold opacity-80">{s.id}</span>
+   350→                    <span className="mx-1 opacity-50">·</span>
+   351→                    <span>{s.short}</span>
+   352→                    <span className="ml-1.5 opacity-70 tabular-nums">
+   353→                      {count}/{s.total}
+   354→                    </span>
+   355→                  </span>
+   356→                )
+   357→              })}
+   358→            </div>
+   359→          </div>
+   360→        </div>
+   361→      </header>
+   362→
+   363→      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
+   364→        <Tabs value={tab} onValueChange={setTab} className="w-full">
+   365→          <TabsList className="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-[repeat(16,minmax(0,1fr))] mb-6 h-auto gap-1 p-1.5 bg-muted/60 backdrop-blur-sm">
+   366→            <TabsTrigger value="deep" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-emerald-50 data-[state=active]:to-teal-50 data-[state=active]:dark:from-emerald-950/40 data-[state=active]:dark:to-teal-950/40 data-[state=active]:shadow-sm data-[state=active]:text-emerald-700 dark:data-[state=active]:text-emerald-300 ring-2 ring-emerald-400/50">
+   367→              <div className="flex items-center gap-1.5">
+   368→                <GraduationCap className="w-4 h-4" />
+   369→                <span className="font-medium text-xs">Подробная</span>
+   370→              </div>
+   371→              <span className="text-[10px] text-muted-foreground">12 ч</span>
+   372→            </TabsTrigger>
+   373→            <TabsTrigger value="guide" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-amber-50 data-[state=active]:to-orange-50 data-[state=active]:dark:from-amber-950/40 data-[state=active]:dark:to-orange-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-700 dark:data-[state=active]:text-amber-300 ring-2 ring-amber-300/40">
+   374→              <div className="flex items-center gap-1.5">
+   375→                <Zap className="w-4 h-4" />
+   376→                <span className="font-medium text-xs">Экспресс</span>
+   377→              </div>
+   378→              <span className="text-[10px] text-muted-foreground">60 мин</span>
+   379→            </TabsTrigger>
+   380→            <TabsTrigger value="top" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-orange-50 data-[state=active]:to-red-50 data-[state=active]:dark:from-orange-950/40 data-[state=active]:dark:to-red-950/40 data-[state=active]:shadow-sm data-[state=active]:text-orange-700 dark:data-[state=active]:text-orange-300 ring-2 ring-orange-400/50">
+   381→              <div className="flex items-center gap-1.5">
+   382→                <Flame className="w-4 h-4" />
+   383→                <span className="font-medium text-xs">Топ-30</span>
+   384→              </div>
+   385→              <span className="text-[10px] text-muted-foreground">30 мин</span>
+   386→            </TabsTrigger>
+   387→            <TabsTrigger value="anki" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   388→              <div className="flex items-center gap-1.5">
+   389→                <Brain className="w-4 h-4" />
+   390→                <span className="font-medium text-xs">Тест</span>
+   391→              </div>
+   392→              <span className="text-[10px] text-muted-foreground">{TICKETS.length}</span>
+   393→            </TabsTrigger>
+   394→            <TabsTrigger value="quiz" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   395→              <div className="flex items-center gap-1.5">
+   396→                <Timer className="w-4 h-4" />
+   397→                <span className="font-medium text-xs">Квиз</span>
+   398→              </div>
+   399→              <span className="text-[10px] text-muted-foreground">Таймер</span>
+   400→            </TabsTrigger>
+   401→            <TabsTrigger value="weak" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   402→              <div className="flex items-center gap-1.5">
+   403→                <Target className="w-4 h-4" />
+   404→                <span className="font-medium text-xs">Слабые</span>
+   405→              </div>
+   406→              <span className="text-[10px] text-muted-foreground">Отработка</span>
+   407→            </TabsTrigger>
+   408→            <TabsTrigger value="exam" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   409→              <div className="flex items-center gap-1.5">
+   410→                <Trophy className="w-4 h-4" />
+   411→                <span className="font-medium text-xs">Экзамен</span>
+   412→              </div>
+   413→              <span className="text-[10px] text-muted-foreground">14 вопр.</span>
+   414→            </TabsTrigger>
+   415→            <TabsTrigger value="stats" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   416→              <div className="flex items-center gap-1.5">
+   417→                <BarChart3 className="w-4 h-4" />
+   418→                <span className="font-medium text-xs">Статистика</span>
+   419→              </div>
+   420→              <span className="text-[10px] text-muted-foreground">Прогресс</span>
+   421→            </TabsTrigger>
+   422→            <TabsTrigger value="mistakes" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   423→              <div className="flex items-center gap-1.5">
+   424→                <AlertCircle className="w-4 h-4" />
+   425→                <span className="font-medium text-xs">Ошибки</span>
+   426→              </div>
+   427→              <span className="text-[10px] text-muted-foreground">Отработка</span>
+   428→            </TabsTrigger>
+   429→            <TabsTrigger value="favorites" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   430→              <div className="flex items-center gap-1.5">
+   431→                <Star className="w-4 h-4" />
+   432→                <span className="font-medium text-xs">Избранное</span>
+   433→              </div>
+   434→              <span className="text-[10px] text-muted-foreground">Закладки</span>
+   435→            </TabsTrigger>
+   436→            <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   437→              <div className="flex items-center gap-1.5">
+   438→                <Sparkles className="w-4 h-4" />
+   439→                <span className="font-medium text-xs">Мнемо</span>
+   440→              </div>
+   441→              <span className="text-[10px] text-muted-foreground">{MNEMONICS.length}</span>
+   442→            </TabsTrigger>
+   443→            <TabsTrigger value="logic" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   444→              <div className="flex items-center gap-1.5">
+   445→                <BookOpen className="w-4 h-4" />
+   446→                <span className="font-medium text-xs">Логика</span>
+   447→              </div>
+   448→              <span className="text-[10px] text-muted-foreground">{totalAnalysisBlocks}</span>
+   449→            </TabsTrigger>
+   450→            <TabsTrigger value="tutorial" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   451→              <div className="flex items-center gap-1.5">
+   452→                <GraduationCap className="w-4 h-4" />
+   453→                <span className="font-medium text-xs">Учебник</span>
+   454→              </div>
+   455→              <span className="text-[10px] text-muted-foreground">14 разд.</span>
+   456→            </TabsTrigger>
+   457→            <TabsTrigger value="diagram" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   458→              <div className="flex items-center gap-1.5">
+   459→                <Map className="w-4 h-4" />
+   460→                <span className="font-medium text-xs">Карта</span>
+   461→              </div>
+   462→              <span className="text-[10px] text-muted-foreground">Темы</span>
+   463→            </TabsTrigger>
+   464→            <TabsTrigger value="bigdiagram" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   465→              <div className="flex items-center gap-1.5">
+   466→                <Network className="w-4 h-4" />
+   467→                <span className="font-medium text-xs">Дерево</span>
+   468→              </div>
+   469→              <span className="text-[10px] text-muted-foreground">Все темы</span>
+   470→            </TabsTrigger>
+   471→            <TabsTrigger value="sync" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+   472→              <div className="flex items-center gap-1.5">
+   473→                <Cloud className="w-4 h-4" />
+   474→                <span className="font-medium text-xs">Синхр.</span>
+   475→              </div>
+   476→              <span className="text-[10px] text-muted-foreground">Токен</span>
+   477→            </TabsTrigger>
+   478→            <TabsTrigger value="audio" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-emerald-50 data-[state=active]:to-teal-50 data-[state=active]:dark:from-emerald-950/40 data-[state=active]:dark:to-teal-950/40 data-[state=active]:shadow-sm data-[state=active]:text-emerald-700 dark:data-[state=active]:text-emerald-300 ring-2 ring-emerald-400/50">
+   479→              <div className="flex items-center gap-1.5">
+   480→                <Headphones className="w-4 h-4" />
+   481→                <span className="font-medium text-xs">Аудио</span>
+   482→              </div>
+   483→              <span className="text-[10px] text-muted-foreground">6× курс</span>
+   484→            </TabsTrigger>
+   485→          </TabsList>
+   486→
+   487→          <TabsContent value="deep" className="mt-0">
+   488→            <DetailedGuideView />
+   489→          </TabsContent>
+   490→          <TabsContent value="guide" className="mt-0">
+   491→            <ExpressGuideView />
+   492→          </TabsContent>
+   493→          <TabsContent value="top" className="mt-0">
+   494→            <TopQuestionsView onOpenTutorial={handleOpenTutorial} />
+   495→          </TabsContent>
+   496→          <TabsContent value="anki" className="mt-0">
+   497→            <AnkiTrainer focusTicketId={focusTicketId} />
+   498→          </TabsContent>
+   499→          <TabsContent value="quiz" className="mt-0">
+   500→            <QuizView />
+   501→          </TabsContent>
+   502→          <TabsContent value="weak" className="mt-0">
+   503→            <WeakSpotsView />
+   504→          </TabsContent>
+   505→          <TabsContent value="exam" className="mt-0">
+   506→            <ExamView />
+   507→          </TabsContent>
+   508→          <TabsContent value="stats" className="mt-0">
+   509→            <StatsView onOpenDigest={() => setDigestOpen(true)} onStartTicket={handleSelectTicket} />
+   510→          </TabsContent>
+   511→          <TabsContent value="mistakes" className="mt-0">
+   512→            <MistakesView />
+   513→          </TabsContent>
+   514→          <TabsContent value="favorites" className="mt-0">
+   515→            <FavoritesView />
+   516→          </TabsContent>
+   517→          <TabsContent value="mnemonics" className="mt-0">
+   518→            <MnemonicsView />
+   519→          </TabsContent>
+   520→          <TabsContent value="logic" className="mt-0">
+   521→            <AnalysisView />
+   522→          </TabsContent>
+   523→          <TabsContent value="tutorial" className="mt-0">
+   524→            <TutorialView focusSection={tutorialFocus?.section} focusTopic={tutorialFocus?.topic} />
+   525→          </TabsContent>
+   526→          <TabsContent value="diagram" className="mt-0">
+   527→            <TopicsDiagram />
+   528→          </TabsContent>
+   529→          <TabsContent value="bigdiagram" className="mt-0">
+   530→            <BigDiagram />
+   531→          </TabsContent>
+   532→          <TabsContent value="sync" className="mt-0">
+   533→            <SyncView />
+   534→          </TabsContent>
+   535→          <TabsContent value="audio" className="mt-0">
+   536→            <AudioCourseView />
+   537→          </TabsContent>
+   538→        </Tabs>
+   539→      </main>
+   540→
+   541→      <footer className="border-t bg-gradient-to-b from-background to-violet-50/40 dark:from-background dark:to-violet-950/15 mt-auto">
+   542→        <div className="max-w-6xl mx-auto px-4 py-8">
+   543→          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+   544→            <div className="space-y-2">
+   545→              <div className="font-semibold flex items-center gap-2 text-foreground">
+   546→                <span className="bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg p-1.5">
+   547→                  <Zap className="w-4 h-4" />
+   548→                </span>
+   549→                Методичка за 60 минут
+   550→              </div>
+   551→              <p className="text-muted-foreground text-xs leading-relaxed pl-1">
+   552→                <strong>Стартовая вкладка</strong> для 1С-разработчика: 8 глав, таймер чтения,
+   553→                «ты уже знаешь» vs «ловушки программиста», проводки и финальный чек-лист из 20 пунктов.
+   554→                Читайте перед экзаменом — проходной 12 из 14.
+   555→              </p>
+   556→            </div>
+   557→            <div className="space-y-2">
+   558→              <div className="font-semibold flex items-center gap-2 text-foreground">
+   559→                <span className="bg-violet-100 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 rounded-lg p-1.5">
+   560→                  <Brain className="w-4 h-4" />
+   561→                </span>
+   562→                Тест + Квиз + Ошибки
+   563→              </div>
+   564→              <p className="text-muted-foreground text-xs leading-relaxed pl-1">
+   565→                {TICKETS.length} вопросов с вариантами ответов. SM-2 алгоритм интервального повторения.
+   566→                Квиз-режим с таймером для разогрева перед экзаменом. Неправильные ответы попадают в
+   567→                «Ошибки» для отработки.
+   568→              </p>
+   569→            </div>
+   570→            <div className="space-y-2">
+   571→              <div className="font-semibold flex items-center gap-2 text-foreground">
+   572→                <span className="bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg p-1.5">
+   573→                  <Lightbulb className="w-4 h-4" />
+   574→                </span>
+   575→                Мнемотехники + Логика
+   576→              </div>
+   577→              <p className="text-muted-foreground text-xs leading-relaxed pl-1">
+   578→                {MNEMONICS.length} мнемоник + {totalAnalysisBlocks} блоков анализа.{' '}
+   579→                {PURE_MEMORY_TIPS.length} билетов только для запоминания.
+   580→              </p>
+   581→            </div>
+   582→            <div className="space-y-2">
+   583→              <div className="font-semibold flex items-center gap-2 text-foreground">
+   584→                <span className="bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg p-1.5">
+   585→                  <Star className="w-4 h-4" />
+   586→                </span>
+   587→                Поиск + Избранное + Экзамен
+   588→              </div>
+   589→              <p className="text-muted-foreground text-xs leading-relaxed pl-1">
+   590→                Нажмите <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">⌘K</kbd>{' '}
+   591→                для мгновенного поиска по всем {TICKETS.length} билетам,{' '}
+   592→                <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">⌘P</kbd>{' '}
+   593→                для палитры команд,{' '}
+   594→                <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">?</kbd>{' '}
+   595→                для списка горячих клавиш или{' '}
+   596→                <kbd className="px-1 py-0.5 rounded border bg-muted font-mono text-[10px]">Compass</kbd>{' '}
+   597→                для тура по интерфейсу.
+   598→              </p>
+   599→            </div>
+   600→          </div>
+   601→          <div className="mt-6 pt-4 border-t text-xs text-muted-foreground text-center flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+   602→            <span className="font-medium">1С:Профессионал по Бухгалтерии 8</span>
+   603→            <span className="opacity-40">·</span>
+   604→            <span>
+   605→              <strong className="text-foreground tabular-nums">{TICKETS.length}</strong> вопросов в базе
+   606→            </span>
+   607→            <span className="opacity-40">·</span>
+   608→            <span className="text-violet-600 dark:text-violet-400">
+   609→              <Lightbulb className="w-3 h-3 inline mr-1" />
+   610→              Совет: сохраняйте прогресс через вкладку «Синхр.» перед закрытием браузера
+   611→            </span>
+   612→          </div>
+   613→        </div>
+   614→      </footer>
+   615→
+   616→      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} onSelectTicket={handleSelectTicket} />
+   617→      <KeyboardShortcutsHelp open={shortcuts.open} onOpenChange={shortcuts.setOpen} />
+   618→      <OnboardingTour open={tourOpen} onClose={() => setTourOpen(false)} />
+   619→      <WeeklyDigest open={digestOpen} onOpenChange={setDigestOpen} />
+   620→      <CommandPalette
+   621→        open={paletteOpen}
+   622→        onOpenChange={setPaletteOpen}
+   623→        onNavigate={setTab}
+   624→        onOpenSearch={() => setSearchOpen(true)}
+   625→        onOpenTour={() => setTourOpen(true)}
+   626→        onOpenDigest={() => setDigestOpen(true)}
+   627→        onOpenAchievements={() => {
+   628→          setTab('stats')
+   629→          setTimeout(() => {
+   630→            const btn = document.querySelector('[title="Открыть галерею достижений"]') as HTMLButtonElement | null
+   631→            btn?.click()
+   632→          }, 300)
+   633→        }}
+   634→        onOpenShortcuts={() => shortcuts.setOpen(true)}
+   635→        onExportCsv={handlePaletteExportCsv}
+   636→        onResetProgress={handleResetProgress}
+   637→      />
+   638→    </div>
+   639→  )
+   640→}
+   641→

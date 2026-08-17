@@ -35,7 +35,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Короткий тур (6 шагов) познакомит вас с основными возможностями. Нажимайте «Далее» или клавишу Enter для продолжения. Тур можно пропустить — повторить позже можно из меню «?» в шапке.',
     placement: 'center',
     icon: 'GraduationCap',
-    accent: 'text-violet-500',
+    accent: 'text-amber-500',
   },
   {
     id: 'header-search',
@@ -44,7 +44,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Нажмите эту кнопку или сочетание ⌘K / Ctrl+K для мгновенного поиска по всем 780 билетам — по вопросу, ответу, мнемонике или логике. Результаты можно отфильтровать по разделам и перейти прямо к нужному билету.',
     placement: 'bottom',
     icon: 'Search',
-    accent: 'text-violet-500',
+    accent: 'text-amber-500',
   },
   {
     id: 'tabs',
@@ -53,7 +53,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Тест (780 билетов, SM-2 интервальное повторение) · Квиз (с таймером) · Слабые места (отработка ошибок) · Экзамен (имитация финального теста) · Статистика · Ошибки · Избранное · Мнемо (137 приёмов) · Логика (101 блок) · Учебник (14 разделов) · Карта · Дерево · Синхр. Переключайте мышью или Alt+1..0, Alt+Q/W/E/R.',
     placement: 'bottom',
     icon: 'Layers',
-    accent: 'text-fuchsia-500',
+    accent: 'text-orange-500',
   },
   {
     id: 'sections-toggle',
@@ -71,7 +71,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Кнопка клавиатуры (?) открывает список всех горячих клавиш: 1-4 для выбора ответа, Enter для «Далее», Alt+цифра для переключения вкладок. Рядом — переключатель темы (Светлая / Тёмная / Системная).',
     placement: 'bottom',
     icon: 'Keyboard',
-    accent: 'text-sky-500',
+    accent: 'text-amber-500',
   },
   {
     id: 'sync-cta',

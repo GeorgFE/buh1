@@ -101,15 +101,15 @@ export function AnalysisView() {
   return (
     <div className="space-y-6">
       {/* Intro */}
-      <Card className="bg-gradient-to-br from-sky-50 to-violet-50 dark:from-sky-950/30 dark:to-violet-950/30 border-sky-200 dark:border-sky-900">
+      <Card className="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30 border-amber-200 dark:border-amber-900">
         <CardContent className="pt-6">
           <div className="flex items-start gap-3">
-            <div className="bg-sky-500 text-white rounded-full p-2 flex-shrink-0">
+            <div className="bg-amber-500 text-white rounded-full p-2 flex-shrink-0">
               <TrendingUp className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-semibold text-sky-900 dark:text-sky-100 mb-1">Зачем нужен этот раздел</h3>
-              <p className="text-sm text-sky-800 dark:text-sky-200 leading-relaxed">
+              <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-1">Зачем нужен этот раздел</h3>
+              <p className="text-sm text-amber-800 dark:text-amber-200 leading-relaxed">
                 Понимание логики билетов важнее зубрёжки. Здесь разобраны шаблоны вопросов,
                 паттерны ответов и стратегии для самых сложных/нелогичных билетов. Если логически объяснить нельзя —
                 помечено значком <Badge variant="outline" className="text-orange-600 border-orange-300 bg-orange-50 mx-1">Запоминание</Badge>

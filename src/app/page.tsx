@@ -202,7 +202,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background mesh-bg">
-      <header className="border-b bg-gradient-to-br from-violet-700 via-purple-700 to-fuchsia-700 text-white relative overflow-hidden shadow-lg shadow-violet-900/10">
+      <header className="border-b bg-gradient-to-br from-yellow-400 via-yellow-500 to-amber-500 text-black relative overflow-hidden shadow-lg shadow-yellow-700/15">
         {/* Декоративный фоновый узор — двойной слой радиальных градиентов */}
         <div
           className="absolute inset-0 opacity-[0.12] pointer-events-none"
@@ -223,20 +223,20 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-4 py-5 md:py-6 relative">
           <div className="flex items-start justify-between gap-3 mb-1">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="bg-white/15 backdrop-blur-md text-white rounded-2xl p-2.5 shadow-lg ring-1 ring-white/25 flex-shrink-0 brand-glow">
+              <div className="bg-white/25 backdrop-blur-md text-black rounded-2xl p-2.5 shadow-lg ring-1 ring-black/15 flex-shrink-0 brand-glow">
                 <GraduationCap className="w-7 h-7" />
               </div>
               <div className="min-w-0">
                 <h1 className="text-xl md:text-3xl font-bold tracking-tight leading-tight">
-                  <span className="bg-gradient-to-r from-white via-white to-violet-100 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-black via-zinc-800 to-yellow-900 bg-clip-text text-transparent">
                     1С:Профессионал
                   </span>{' '}
-                  <span className="text-white/70 font-light">—</span>{' '}
-                  <span className="bg-gradient-to-r from-violet-100 to-white bg-clip-text text-transparent">
+                  <span className="text-black/70 font-light">—</span>{' '}
+                  <span className="bg-gradient-to-r from-yellow-900 to-black bg-clip-text text-transparent">
                     Бухгалтерия
                   </span>
                 </h1>
-                <p className="text-xs md:text-sm text-white/80 leading-snug mt-0.5">
+                <p className="text-xs md:text-sm text-black/80 leading-snug mt-0.5">
                   Тренажёр · Тест · Квиз · Экзамен · Статистика · Мнемотехники · Учебник
                 </p>
               </div>
@@ -246,12 +246,12 @@ export default function Home() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setSearchOpen(true)}
-                className="text-white/90 hover:text-white hover:bg-white/15 gap-2 h-9 px-3"
+                className="text-black/90 hover:text-black hover:bg-black/10 gap-2 h-9 px-3"
                 aria-label="Поиск (Cmd+K)"
               >
                 <Search className="w-4 h-4" />
                 <span className="hidden sm:inline text-xs">Поиск</span>
-                <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-white/30 bg-white/10 px-1.5 font-mono text-[10px] text-white/80">
+                <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-black/30 bg-black/10 px-1.5 font-mono text-[10px] text-black/80">
                   ⌘K
                 </kbd>
               </Button>
@@ -259,13 +259,13 @@ export default function Home() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setPaletteOpen(true)}
-                className="text-white/90 hover:text-white hover:bg-white/15 gap-2 h-9 px-3"
+                className="text-black/90 hover:text-black hover:bg-black/10 gap-2 h-9 px-3"
                 aria-label="Палитра команд (Cmd+P)"
                 title="Палитра команд (Cmd+P)"
               >
                 <Zap className="w-4 h-4" />
                 <span className="hidden lg:inline text-xs">Команды</span>
-                <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-white/30 bg-white/10 px-1.5 font-mono text-[10px] text-white/80">
+                <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-black/30 bg-black/10 px-1.5 font-mono text-[10px] text-black/80">
                   ⌘P
                 </kbd>
               </Button>
@@ -273,7 +273,7 @@ export default function Home() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setDigestOpen(true)}
-                className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
+                className="text-black/90 hover:text-black hover:bg-black/10 h-9 w-9 p-0"
                 aria-label="Итоги недели"
                 title="Итоги недели"
               >
@@ -283,7 +283,7 @@ export default function Home() {
                 variant="ghost"
                 size="sm"
                 onClick={() => shortcuts.setOpen(true)}
-                className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
+                className="text-black/90 hover:text-black hover:bg-black/10 h-9 w-9 p-0"
                 aria-label="Горячие клавиши (?)"
                 title="Горячие клавиши (?)"
               >
@@ -293,7 +293,7 @@ export default function Home() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setTourOpen(true)}
-                className="text-white/90 hover:text-white hover:bg-white/15 h-9 w-9 p-0"
+                className="text-black/90 hover:text-black hover:bg-black/10 h-9 w-9 p-0"
                 aria-label="Тур по интерфейсу"
                 title="Тур по интерфейсу"
               >
@@ -307,7 +307,7 @@ export default function Home() {
           <div className="mt-3 md:mt-4">
             <button
               onClick={() => setSectionsExpanded((v) => !v)}
-              className="flex items-center gap-2 text-xs text-white/80 hover:text-white transition-colors mb-2 group"
+              className="flex items-center gap-2 text-xs text-black/80 hover:text-black transition-colors mb-2 group"
               aria-expanded={sectionsExpanded}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -315,7 +315,7 @@ export default function Home() {
                 Разделы: {totalCompleted} / {totalAvailable} вопросов
               </span>
               <span className="opacity-60">·</span>
-              <span className="text-white/60">
+              <span className="text-black/60">
                 {SECTIONS.filter((s) => {
                   const c = TICKETS.filter((t) => t.section === s.id).length
                   return c >= s.total
@@ -339,10 +339,10 @@ export default function Home() {
                 return (
                   <span
                     key={s.id}
-                    className={`text-[11px] md:text-xs px-2.5 md:px-3 py-0.5 md:py-1 rounded-full backdrop-blur-sm border transition-all hover:scale-105 hover:bg-white/25 cursor-default ${
+                    className={`text-[11px] md:text-xs px-2.5 md:px-3 py-0.5 md:py-1 rounded-full backdrop-blur-sm border transition-all hover:scale-105 hover:bg-white/40 cursor-default ${
                       isComplete
-                        ? 'bg-emerald-400/20 border-emerald-300/30 hover:bg-emerald-400/30'
-                        : 'bg-white/10 border-white/15 hover:bg-white/20'
+                        ? 'bg-emerald-400/30 border-emerald-700/30 hover:bg-emerald-400/40'
+                        : 'bg-white/25 border-black/15 hover:bg-white/40'
                     }`}
                     title={`${s.title}: ${count} из ${s.total} билетов`}
                   >
@@ -384,91 +384,91 @@ export default function Home() {
               </div>
               <span className="text-[10px] text-muted-foreground">30 мин</span>
             </TabsTrigger>
-            <TabsTrigger value="anki" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="anki" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <Brain className="w-4 h-4" />
                 <span className="font-medium text-xs">Тест</span>
               </div>
               <span className="text-[10px] text-muted-foreground">{TICKETS.length}</span>
             </TabsTrigger>
-            <TabsTrigger value="quiz" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="quiz" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <Timer className="w-4 h-4" />
                 <span className="font-medium text-xs">Квиз</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Таймер</span>
             </TabsTrigger>
-            <TabsTrigger value="weak" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="weak" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <Target className="w-4 h-4" />
                 <span className="font-medium text-xs">Слабые</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Отработка</span>
             </TabsTrigger>
-            <TabsTrigger value="exam" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="exam" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <Trophy className="w-4 h-4" />
                 <span className="font-medium text-xs">Экзамен</span>
               </div>
               <span className="text-[10px] text-muted-foreground">14 вопр.</span>
             </TabsTrigger>
-            <TabsTrigger value="stats" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="stats" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <BarChart3 className="w-4 h-4" />
                 <span className="font-medium text-xs">Статистика</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Прогресс</span>
             </TabsTrigger>
-            <TabsTrigger value="mistakes" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="mistakes" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <AlertCircle className="w-4 h-4" />
                 <span className="font-medium text-xs">Ошибки</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Отработка</span>
             </TabsTrigger>
-            <TabsTrigger value="favorites" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="favorites" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <Star className="w-4 h-4" />
                 <span className="font-medium text-xs">Избранное</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Закладки</span>
             </TabsTrigger>
-            <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="mnemonics" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" />
                 <span className="font-medium text-xs">Мнемо</span>
               </div>
               <span className="text-[10px] text-muted-foreground">{MNEMONICS.length}</span>
             </TabsTrigger>
-            <TabsTrigger value="logic" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="logic" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4" />
                 <span className="font-medium text-xs">Логика</span>
               </div>
               <span className="text-[10px] text-muted-foreground">{totalAnalysisBlocks}</span>
             </TabsTrigger>
-            <TabsTrigger value="tutorial" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="tutorial" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <GraduationCap className="w-4 h-4" />
                 <span className="font-medium text-xs">Учебник</span>
               </div>
               <span className="text-[10px] text-muted-foreground">14 разд.</span>
             </TabsTrigger>
-            <TabsTrigger value="diagram" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="diagram" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <Map className="w-4 h-4" />
                 <span className="font-medium text-xs">Карта</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Темы</span>
             </TabsTrigger>
-            <TabsTrigger value="bigdiagram" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="bigdiagram" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <Network className="w-4 h-4" />
                 <span className="font-medium text-xs">Дерево</span>
               </div>
               <span className="text-[10px] text-muted-foreground">Все темы</span>
             </TabsTrigger>
-            <TabsTrigger value="sync" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-violet-50 data-[state=active]:to-fuchsia-50 data-[state=active]:dark:from-violet-950/40 data-[state=active]:dark:to-fuchsia-950/40 data-[state=active]:shadow-sm data-[state=active]:text-violet-700 dark:data-[state=active]:text-violet-300">
+            <TabsTrigger value="sync" className="flex flex-col gap-1 py-3 data-[state=active]:bg-gradient-to-b data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100 data-[state=active]:dark:from-yellow-950/40 data-[state=active]:dark:to-amber-950/40 data-[state=active]:shadow-sm data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300">
               <div className="flex items-center gap-1.5">
                 <Cloud className="w-4 h-4" />
                 <span className="font-medium text-xs">Синхр.</span>
@@ -538,7 +538,7 @@ export default function Home() {
         </Tabs>
       </main>
 
-      <footer className="border-t bg-gradient-to-b from-background to-violet-50/40 dark:from-background dark:to-violet-950/15 mt-auto">
+      <footer className="border-t bg-gradient-to-b from-background to-yellow-50/40 dark:from-background dark:to-yellow-950/15 mt-auto">
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
             <div className="space-y-2">
@@ -556,7 +556,7 @@ export default function Home() {
             </div>
             <div className="space-y-2">
               <div className="font-semibold flex items-center gap-2 text-foreground">
-                <span className="bg-violet-100 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 rounded-lg p-1.5">
+                <span className="bg-yellow-100 dark:bg-yellow-950/50 text-amber-600 dark:text-yellow-400 rounded-lg p-1.5">
                   <Brain className="w-4 h-4" />
                 </span>
                 Тест + Квиз + Ошибки
@@ -605,7 +605,7 @@ export default function Home() {
               <strong className="text-foreground tabular-nums">{TICKETS.length}</strong> вопросов в базе
             </span>
             <span className="opacity-40">·</span>
-            <span className="text-violet-600 dark:text-violet-400">
+            <span className="text-amber-600 dark:text-yellow-400">
               <Lightbulb className="w-3 h-3 inline mr-1" />
               Совет: сохраняйте прогресс через вкладку «Синхр.» перед закрытием браузера
             </span>

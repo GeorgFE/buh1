@@ -267,3 +267,99 @@ pip install edge-tts --break-system-packages  # ставится в ~/.local/lib
 - Р.8, 10, 12: по 4 группы
 - Р.2, 3, 6, 14: по 1 группе
 - Подробная карта: `scripts/find-duplicates-map.ts` → `bun run scripts/find-duplicates-map.ts`
+
+---
+
+### Правка №7 — Жёлтый мобильный стиль 1С:Профессионал (переделка оформления)
+**Файлы:** `src/app/globals.css`, `src/components/anki-trainer.tsx`, `src/app/page.tsx`,
+      `src/components/weak-spots-view.tsx`, `src/components/exam-view.tsx`,
+      `src/components/quiz-view.tsx`, `src/components/stats-view.tsx`, + ещё ~20 *.tsx
+**Дата:** 2025-08-17
+**Task ID:** 5 (frontend-styling-expert subagent)
+
+**Назначение:**
+Полная переделка оформления сайта под жёлтый мобильный стиль официального
+тренажёра 1С:Профессионал, как на скринах пользователя `upload/IMG_4026.png` …
+`IMG_4074.png` (48 скринов, проанализированы через VLM).
+
+**Цветовая схема (как на скринах 1С):**
+- `--primary: oklch(0.82 0.18 85)` ≈ `#FACC15` (yellow-400/500) — основной жёлтый
+- `--primary-foreground: oklch(0.18 0 0)` — чёрный текст на жёлтом
+- `--accent: oklch(0.92 0.13 84)` — светлый жёлтый для hover
+- `--ring: oklch(0.82 0.18 85)` — жёлтый фокус-ринг
+- `.dark` — тёплый тёмно-серый фон + насыщенный жёлтый primary
+- Все градиенты/тени/пульсары: violet/indigo/fuchsia (hue 264/295/320) → yellow/amber/orange (hue 60-95)
+
+**Структура блока билета в anki-trainer.tsx (как на скринах 1С):**
+```
+┌────────────────────────────────────────────────┐
+│ ⚙  Билет 1-5 · Раздел 1: Интерфейс        ★   │ ← Серый заголовок билета
+├────────────────────────────────────────────────┤
+│              [ Избранный ]                      │ ← Белое поле с серой рамкой (тип)
+├────────────────────────────────────────────────┤
+│  Вопрос N из M                                 │ ← Счётчик
+│  {текст вопроса}                               │
+│  [TicketImage если есть]                       │
+├────────────────────────────────────────────────┤
+│  ┌──────────────────────────────────────────┐  │
+│  │ (A)  {текст варианта 1}            [Z]   │  │ ← БОЛЬШАЯ ЖЁЛТАЯ кнопка
+│  └──────────────────────────────────────────┘  │   min-h-[64px], flex
+│  ┌──────────────────────────────────────────┐  │
+│  │ (B)  {текст варианта 2}            [X]   │  │
+│  └──────────────────────────────────────────┘  │
+│  ... (C, D, E если есть)                        │
+├────────────────────────────────────────────────┤
+│  [← Предыдущий]              [Следующий →]     │ ← Жёлтые кнопки
+│  {статус: «Верно! +8 XP» или «Неверно · B»}    │
+└────────────────────────────────────────────────┘
+```
+
+**Кнопки вариантов (Tailwind классы):**
+- Базовое: `bg-yellow-400 hover:bg-yellow-500 text-black font-bold border-2 border-yellow-600 rounded-lg py-4 px-5 text-left flex items-center gap-3 min-h-[64px] transition`
+- Буква A/B/C/D/E слева в кружке: `bg-yellow-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold`
+- `<kbd>` бейдж Z/X/C/V/B справа: `bg-white/30 border border-yellow-700 text-yellow-900 px-2 py-0.5 rounded text-xs font-mono`
+  (виден только если `!showResult`)
+- Верный выбранный: `bg-emerald-500 border-emerald-700 text-white`
+- Неверный выбранный: `bg-red-500 border-red-700 text-white`
+- Правильный при неверном ответе: `bg-emerald-500 ring-2 ring-emerald-300`
+- Приглушённый (не выбранный, не правильный): `bg-yellow-400/50 opacity-60`
+
+**Кнопки навигации:**
+- «Предыдущий»: `bg-yellow-400 hover:bg-yellow-500 text-black font-bold border-2 border-yellow-600 rounded-lg py-3 px-6`
+  с иконкой ArrowLeft
+- «Следующий»: такой же стиль, с ArrowRight
+
+**Header (page.tsx):**
+- `bg-gradient-to-br from-yellow-400 via-yellow-500 to-amber-500 text-black`
+- Sticky footer с `to-yellow-50/40`
+
+**Что сохранено без изменений (критично!):**
+- `z/x/c/v/b` keyboard handler в `anki-trainer.tsx` и `weak-spots-view.tsx` (Правка №1)
+- Умный авто-переход через 1 сек при верном ответе в `weak-spots-view.tsx` (Правка №2)
+  с `autoNextTimerRef`, одношаговым `handleAnswer`, очисткой таймера
+- `autoNext` (после верного ответа setTimeout 1200ms goNext) в `anki-trainer.tsx`
+- SM-2 прогресс, фильтры (разделы, тип, поиск, onlyDue), favorites, mistakes, stats,
+  achievements, onboarding tour, command palette, global search — без изменений
+- Semantic цвета: `red` (ошибки), `emerald` (верный ответ), `destructive` (предупреждения)
+- `tickets-data.ts` `SECTIONS[].color` (цвета разделов 1-14)
+- `study-hints.ts` COLOR_MAP (13 категорий учебника)
+- `highlight.tsx` CAT_STYLE (цвета категорий подсветки ключевых слов)
+- `big-diagram.tsx` / `topics-diagram.tsx` sectionColors/headerColors/dotColors
+
+**Проверка:**
+- `bun run lint` — 0 ошибок, 0 предупреждений
+- HTTP 200 OK, dev.log чистый
+- VLM подтверждает: «полностью соответствует фирменному жёлтому стилю 1С:Профессионал:
+  крупные жёлтые кнопки вариантов, оранжевая шапка с прогрессом, навигационные кнопки внизу»
+- Скриншоты: `/tmp/new-site.png` (главная), `/tmp/new-site-anki.png` (вкладка «Тест»)
+
+**Если нужно откатить:**
+- В `globals.css` заменить `--primary: oklch(0.82 0.18 85)` обратно на `oklch(0.205 0 0)`
+- В `anki-trainer.tsx` блок билета вернулся к Card с option-buttons
+- В `page.tsx` header вернулся к `from-indigo-600 to-blue-600`
+
+**Скрины для референса:**
+- `upload/IMG_4026.png` — главный вид теста в 1С
+- `upload/IMG_4028.png` — вопрос с 5 вариантами
+- `upload/IMG_4030.png` — вопрос с красной рамкой
+- `upload/IMG_4035.png`, `IMG_4040.png`, `IMG_4052.png` — другие билеты

@@ -37,14 +37,14 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 const COLOR_MAP: Record<string, string> = {
   'text-amber-500': 'text-amber-500',
   'text-emerald-500': 'text-emerald-500',
-  'text-sky-500': 'text-sky-500',
+  'text-amber-500': 'text-amber-500',
   'text-orange-500': 'text-orange-500',
-  'text-violet-500': 'text-violet-500',
-  'text-fuchsia-500': 'text-fuchsia-500',
+  'text-amber-500': 'text-amber-500',
+  'text-orange-500': 'text-orange-500',
   'text-red-500': 'text-red-500',
   'text-rose-500': 'text-rose-500',
   'text-teal-500': 'text-teal-500',
-  'text-indigo-500': 'text-indigo-500',
+  'text-amber-500': 'text-amber-500',
   'text-yellow-500': 'text-yellow-500',
 }
 
@@ -129,7 +129,7 @@ export function AchievementGallery({
         isNew,
         tier,
         Icon: ICON_MAP[a.icon] || Star,
-        color: COLOR_MAP[a.color] || 'text-violet-500',
+        color: COLOR_MAP[a.color] || 'text-amber-500',
       }
     })
   }, [context, unlockedSet, unlockDates, seenSet])
@@ -191,7 +191,7 @@ export function AchievementGallery({
           </DialogHeader>
 
           {/* Сводка прогресса */}
-          <div className="relative h-3 w-full overflow-hidden rounded-full bg-violet-100 dark:bg-violet-950/40 progress-track-bright flex-shrink-0">
+          <div className="relative h-3 w-full overflow-hidden rounded-full bg-amber-100 dark:bg-amber-950/40 progress-track-bright flex-shrink-0">
             <div
               className="h-full rounded-full progress-fill-glow transition-all duration-700"
               style={{ width: `${overallPercent}%` }}
@@ -230,7 +230,7 @@ export function AchievementGallery({
                   onClick={() => setFilter(b.key)}
                   className={`action-chip transition-colors ${
                     filter === b.key
-                      ? 'bg-violet-100 dark:bg-violet-950/40 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300'
+                      ? 'bg-amber-100 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -276,7 +276,7 @@ export function AchievementGallery({
                       style={{ animationDelay: `${i * 25}ms` }}
                       className={`relative p-4 rounded-xl border text-left transition-all stagger-item focus-ring ${
                         a.unlocked
-                          ? `gallery-card-unlocked border-violet-200 dark:border-violet-800`
+                          ? `gallery-card-unlocked border-amber-200 dark:border-amber-800`
                           : 'gallery-card-locked border-border'
                       }`}
                       title={a.unlocked ? `${a.title} — открыто ${a.date ? formatRussianDate(a.date) : ''}` : `Заблокировано: ${a.desc}`}
@@ -323,7 +323,7 @@ export function AchievementGallery({
                               className={`h-full rounded-full transition-all duration-500 ${
                                 a.unlocked
                                   ? 'bg-gradient-to-r from-emerald-400 to-emerald-600'
-                                  : 'bg-gradient-to-r from-violet-400 to-fuchsia-500'
+                                  : 'bg-gradient-to-r from-amber-400 to-orange-500'
                               }`}
                               style={{ width: `${a.percent}%` }}
                             />

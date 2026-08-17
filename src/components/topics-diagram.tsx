@@ -24,10 +24,10 @@ export function TopicsDiagram() {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-violet-50 dark:bg-violet-950/20 border-violet-200 dark:border-violet-900">
+      <Card className="bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900">
         <CardContent className="pt-6">
-          <h3 className="font-semibold text-violet-900 dark:text-violet-100 mb-2">📊 Карта всех разделов и тем</h3>
-          <p className="text-sm text-violet-800 dark:text-violet-200">
+          <h3 className="font-semibold text-amber-900 dark:text-amber-100 mb-2">📊 Карта всех разделов и тем</h3>
+          <p className="text-sm text-amber-800 dark:text-amber-200">
             Кликни на заголовок раздела, чтобы развернуть его темы. Кликни на тему — чтобы увидеть детали.
             Состояние сворачивания <strong>запоминается</strong> — если ты уже выучил раздел, оставь его свёрнутым и ориентируйся по названию.
           </p>

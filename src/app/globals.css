@@ -51,65 +51,68 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
+  /* 1С:Профессионал — жёлтый мобильный стиль (yellow-400/500 ~ #FACC15) */
+  --primary: oklch(0.82 0.18 85);
+  --primary-foreground: oklch(0.18 0 0);
+  --secondary: oklch(0.97 0.02 95);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --accent: oklch(0.92 0.13 84);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --border: oklch(0.922 0.012 85);
+  --input: oklch(0.922 0.012 85);
+  --ring: oklch(0.82 0.18 85);
+  --chart-1: oklch(0.82 0.18 85);
+  --chart-2: oklch(0.769 0.188 70.08);
+  --chart-3: oklch(0.7 0.18 65);
+  --chart-4: oklch(0.78 0.16 95);
+  --chart-5: oklch(0.65 0.18 50);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-primary: oklch(0.82 0.18 85);
+  --sidebar-primary-foreground: oklch(0.18 0 0);
+  --sidebar-accent: oklch(0.92 0.13 84);
   --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-border: oklch(0.922 0.012 85);
+  --sidebar-ring: oklch(0.82 0.18 85);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  /* Тёмный фон — очень тёмно-серый, но НЕ чёрный (для контраста с жёлтым) */
+  --background: oklch(0.17 0.005 70);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.22 0.005 70);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.22 0.005 70);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  /* Насыщенный жёлтый в тёмной теме */
+  --primary: oklch(0.75 0.18 85);
+  --primary-foreground: oklch(0.18 0 0);
+  --secondary: oklch(0.27 0.005 70);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
+  --muted: oklch(0.27 0.005 70);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --accent: oklch(0.3 0.06 80);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
+  --ring: oklch(0.75 0.18 85);
+  --chart-1: oklch(0.75 0.18 85);
+  --chart-2: oklch(0.7 0.17 70);
+  --chart-3: oklch(0.65 0.16 60);
+  --chart-4: oklch(0.72 0.16 95);
+  --chart-5: oklch(0.6 0.17 50);
+  --sidebar: oklch(0.22 0.005 70);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-primary: oklch(0.75 0.18 85);
+  --sidebar-primary-foreground: oklch(0.18 0 0);
+  --sidebar-accent: oklch(0.3 0.06 80);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.75 0.18 85);
 }
 
 @layer base {
@@ -206,9 +209,9 @@ kbd {
 
 /* ===== Round 4 style polish ===== */
 
-/* Gradient text utility — for hero numbers / titles */
+/* Gradient text utility — for hero numbers / titles (1С yellow → amber) */
 .text-gradient {
-  background-image: linear-gradient(135deg, var(--gradient-from, oklch(0.55 0.22 264)), var(--gradient-to, oklch(0.5 0.22 220)));
+  background-image: linear-gradient(135deg, var(--gradient-from, oklch(0.82 0.18 85)), var(--gradient-to, oklch(0.75 0.18 60)));
   -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent;
@@ -221,7 +224,7 @@ kbd {
 }
 .card-hover-lift:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px -8px oklch(0.5 0.15 264 / 0.15);
+  box-shadow: 0 8px 24px -8px oklch(0.7 0.18 85 / 0.25);
 }
 
 /* Stagger fade-in for list items */
@@ -320,7 +323,7 @@ kbd {
   animation: progress-fill 2s linear infinite;
 }
 
-/* Tab trigger active state — gradient bottom border */
+/* Tab trigger active state — gradient bottom border (1С yellow) */
 .tab-trigger-active-glow {
   position: relative;
 }
@@ -332,9 +335,9 @@ kbd {
   transform: translateX(-50%);
   width: 60%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, oklch(0.55 0.22 264), transparent);
+  background: linear-gradient(90deg, transparent, oklch(0.82 0.18 85), transparent);
   border-radius: 9999px;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 /* ===== Round 5 style polish ===== */
@@ -393,7 +396,7 @@ mark {
   color: oklch(0.95 0 0);
 }
 
-/* Card depth — moved to round 6 (see below, refined violet-tinted shadow) */
+/* Card depth — moved to round 6 (see below, refined yellow-tinted shadow) */
 
 /* Quiz mini-map button transitions */
 .quiz-mini-cell {
@@ -405,13 +408,13 @@ mark {
 
 /* ===== Round 6 style polish ===== */
 
-/* Active tab trigger — subtle violet glow */
+/* Active tab trigger — subtle yellow glow (1С style) */
 @keyframes tab-active-glow {
   0%, 100% {
-    box-shadow: 0 0 0 0 oklch(0.6 0.2 295 / 0);
+    box-shadow: 0 0 0 0 oklch(0.82 0.18 85 / 0);
   }
   50% {
-    box-shadow: 0 0 0 3px oklch(0.6 0.2 295 / 0.12);
+    box-shadow: 0 0 0 3px oklch(0.82 0.18 85 / 0.18);
   }
 }
 [data-state='active'][role='tab'] {
@@ -424,19 +427,19 @@ button:active:not(:disabled) {
   transform: scale(0.98);
 }
 
-/* Better focus-visible rings (violet-tinted) for keyboard navigation */
+/* Better focus-visible rings (yellow-tinted) for keyboard navigation */
 :focus-visible {
-  outline: 2px solid oklch(0.6 0.2 295);
+  outline: 2px solid oklch(0.82 0.18 85);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* Card depth — refined violet-tinted shadow for primary cards */
+/* Card depth — refined yellow-tinted shadow for primary cards */
 .card-depth {
   box-shadow:
-    0 1px 2px 0 oklch(0.5 0.1 295 / 0.04),
-    0 4px 12px -2px oklch(0.5 0.15 295 / 0.08),
-    0 12px 32px -8px oklch(0.5 0.2 295 / 0.06);
+    0 1px 2px 0 oklch(0.7 0.15 85 / 0.06),
+    0 4px 12px -2px oklch(0.7 0.18 85 / 0.1),
+    0 12px 32px -8px oklch(0.7 0.2 85 / 0.08);
 }
 .dark .card-depth {
   box-shadow:
@@ -500,8 +503,8 @@ button:active:not(:disabled) {
 .glass-panel {
   background: linear-gradient(
     135deg,
-    oklch(1 0 0 / 0.8),
-    oklch(0.97 0.01 295 / 0.6)
+    oklch(1 0 0 / 0.85),
+    oklch(0.97 0.05 85 / 0.65)
   );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -509,7 +512,7 @@ button:active:not(:disabled) {
 .dark .glass-panel {
   background: linear-gradient(
     135deg,
-    oklch(0.18 0.01 295 / 0.7),
+    oklch(0.2 0.02 80 / 0.7),
     oklch(0.13 0 0 / 0.7)
   );
 }
@@ -522,7 +525,7 @@ button:active:not(:disabled) {
   transform: translateY(-2px);
 }
 .preset-card[data-active='true'] {
-  box-shadow: 0 8px 20px -6px oklch(0.6 0.2 295 / 0.25);
+  box-shadow: 0 8px 20px -6px oklch(0.82 0.18 85 / 0.35);
 }
 
 /* Reduced-motion respect — disable animations for users who prefer it */
@@ -561,14 +564,14 @@ button:active:not(:disabled) {
   z-index: -1;
   background: linear-gradient(
     120deg,
-    oklch(0.7 0.2 295),
-    oklch(0.7 0.2 320),
-    oklch(0.75 0.18 200),
-    oklch(0.7 0.2 295)
+    oklch(0.85 0.18 85),
+    oklch(0.8 0.18 70),
+    oklch(0.78 0.16 95),
+    oklch(0.85 0.18 85)
   );
   background-size: 300% 300%;
   animation: border-glow-rotate 6s ease-in-out infinite;
-  opacity: 0.5;
+  opacity: 0.6;
 }
 .dark .gradient-border-animated::before {
   opacity: 0.3;
@@ -649,7 +652,7 @@ button:active:not(:disabled) {
   transition: filter 200ms ease-out;
 }
 .mini-progress-glow:hover {
-  filter: brightness(1.15) drop-shadow(0 0 4px oklch(0.7 0.2 295 / 0.4));
+  filter: brightness(1.15) drop-shadow(0 0 4px oklch(0.82 0.18 85 / 0.45));
 }
 
 /* Achievement detail modal entrance — slide-in from below */
@@ -667,7 +670,7 @@ button:active:not(:disabled) {
   animation: dialog-slide-up 250ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Stat card hover — gradient border peek */
+/* Stat card hover — gradient border peek (yellow) */
 .stat-card-hover {
   position: relative;
   overflow: hidden;
@@ -679,7 +682,7 @@ button:active:not(:disabled) {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, oklch(0.7 0.2 295 / 0.3), transparent 60%);
+  background: linear-gradient(135deg, oklch(0.82 0.18 85 / 0.35), transparent 60%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -709,30 +712,30 @@ button:active:not(:disabled) {
   animation: shimmer-move 2.5s ease-in-out infinite;
 }
 
-/* Mesh gradient background for main content */
+/* Mesh gradient background for main content (1С yellow mesh) */
 .mesh-bg {
   background-image:
-    radial-gradient(at 20% 0%, oklch(0.95 0.05 295 / 0.5) 0px, transparent 50%),
-    radial-gradient(at 80% 0%, oklch(0.95 0.05 330 / 0.4) 0px, transparent 50%),
-    radial-gradient(at 0% 50%, oklch(0.95 0.04 200 / 0.3) 0px, transparent 50%),
-    radial-gradient(at 80% 100%, oklch(0.95 0.05 280 / 0.4) 0px, transparent 50%);
+    radial-gradient(at 20% 0%, oklch(0.96 0.05 95 / 0.55) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, oklch(0.96 0.06 75 / 0.4) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, oklch(0.96 0.04 85 / 0.3) 0px, transparent 50%),
+    radial-gradient(at 80% 100%, oklch(0.96 0.05 70 / 0.4) 0px, transparent 50%);
   background-attachment: fixed;
 }
 .dark .mesh-bg {
   background-image:
-    radial-gradient(at 20% 0%, oklch(0.25 0.08 295 / 0.4) 0px, transparent 50%),
-    radial-gradient(at 80% 0%, oklch(0.25 0.08 330 / 0.3) 0px, transparent 50%),
-    radial-gradient(at 0% 50%, oklch(0.25 0.06 200 / 0.25) 0px, transparent 50%),
-    radial-gradient(at 80% 100%, oklch(0.25 0.08 280 / 0.3) 0px, transparent 50%);
+    radial-gradient(at 20% 0%, oklch(0.27 0.06 80 / 0.35) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, oklch(0.25 0.06 70 / 0.25) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, oklch(0.25 0.05 90 / 0.2) 0px, transparent 50%),
+    radial-gradient(at 80% 100%, oklch(0.25 0.06 65 / 0.25) 0px, transparent 50%);
 }
 
-/* Onboarding tour spotlight overlay */
+/* Onboarding tour spotlight overlay (yellow) */
 @keyframes spotlight-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 oklch(0.65 0.25 295 / 0.55), 0 0 0 6px oklch(0.65 0.25 295 / 0.25);
+    box-shadow: 0 0 0 0 oklch(0.82 0.18 85 / 0.55), 0 0 0 6px oklch(0.82 0.18 85 / 0.25);
   }
   50% {
-    box-shadow: 0 0 0 4px oklch(0.65 0.25 295 / 0.65), 0 0 0 12px oklch(0.65 0.25 295 / 0.15);
+    box-shadow: 0 0 0 4px oklch(0.82 0.18 85 / 0.65), 0 0 0 12px oklch(0.82 0.18 85 / 0.15);
   }
 }
 .tour-spotlight {
@@ -761,26 +764,26 @@ button:active:not(:disabled) {
   animation: tour-pop-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Tour progress bar */
+/* Tour progress bar (yellow) */
 .tour-progress-bar {
-  background: linear-gradient(90deg, oklch(0.65 0.25 295) 0%, oklch(0.7 0.25 330) 100%);
+  background: linear-gradient(90deg, oklch(0.82 0.18 85) 0%, oklch(0.78 0.18 70) 100%);
   transition: width 350ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Weekly digest gradient cards */
+/* Weekly digest gradient cards (1С yellow) */
 .digest-stat-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, oklch(0.98 0.02 295) 0%, oklch(0.98 0.02 330) 100%);
+  background: linear-gradient(135deg, oklch(0.98 0.04 95) 0%, oklch(0.98 0.05 75) 100%);
 }
 .dark .digest-stat-card {
-  background: linear-gradient(135deg, oklch(0.2 0.05 295 / 0.4) 0%, oklch(0.2 0.05 330 / 0.4) 100%);
+  background: linear-gradient(135deg, oklch(0.24 0.05 80 / 0.4) 0%, oklch(0.24 0.05 65 / 0.4) 100%);
 }
 .digest-stat-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at top right, oklch(0.7 0.2 295 / 0.12), transparent 60%);
+  background: radial-gradient(circle at top right, oklch(0.82 0.18 85 / 0.15), transparent 60%);
   pointer-events: none;
 }
 
@@ -820,7 +823,7 @@ button:active:not(:disabled) {
   animation: big-bounce-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Header brand badge glow — soft outer halo */
+/* Header brand badge glow — soft outer halo (yellow) */
 .brand-glow {
   position: relative;
 }
@@ -828,24 +831,24 @@ button:active:not(:disabled) {
   content: '';
   position: absolute;
   inset: -4px;
-  background: radial-gradient(circle, oklch(0.85 0.2 295 / 0.4), transparent 70%);
+  background: radial-gradient(circle, oklch(0.85 0.18 85 / 0.5), transparent 70%);
   filter: blur(8px);
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
 }
 
-/* Subtle background grid for empty state hero cards */
+/* Subtle background grid for empty state hero cards (yellow tint) */
 .grid-pattern-bg {
   background-image:
-    linear-gradient(rgba(124, 58, 237, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(124, 58, 237, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(250, 204, 21, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(250, 204, 21, 0.08) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 .dark .grid-pattern-bg {
   background-image:
-    linear-gradient(rgba(167, 139, 250, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(167, 139, 250, 0.08) 1px, transparent 1px);
+    linear-gradient(rgba(250, 204, 21, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(250, 204, 21, 0.1) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -872,7 +875,7 @@ button:active:not(:disabled) {
   opacity: 0.85;
 }
 
-/* Stat tile — depth + interactive press feedback */
+/* Stat tile — depth + interactive press feedback (yellow) */
 .stat-tile-press {
   position: relative;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease-out;
@@ -882,14 +885,14 @@ button:active:not(:disabled) {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle at center, oklch(0.7 0.2 295 / 0.08), transparent 60%);
+  background: radial-gradient(circle at center, oklch(0.82 0.18 85 / 0.12), transparent 60%);
   opacity: 0;
   transition: opacity 200ms ease-out;
   pointer-events: none;
 }
 .stat-tile-press:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 20px -8px oklch(0.5 0.2 295 / 0.4);
+  box-shadow: 0 8px 20px -8px oklch(0.7 0.18 85 / 0.45);
 }
 .stat-tile-press:hover::after {
   opacity: 1;
@@ -898,20 +901,20 @@ button:active:not(:disabled) {
   transform: translateY(0) scale(0.98);
 }
 
-/* Hero gradient progress — brighter track + glow */
+/* Hero gradient progress — brighter track + glow (yellow) */
 .progress-track-bright {
-  background: linear-gradient(90deg, oklch(0.92 0.04 295), oklch(0.92 0.04 330));
+  background: linear-gradient(90deg, oklch(0.93 0.04 95), oklch(0.93 0.04 75));
 }
 .dark .progress-track-bright {
-  background: linear-gradient(90deg, oklch(0.25 0.06 295 / 0.7), oklch(0.25 0.06 330 / 0.7));
+  background: linear-gradient(90deg, oklch(0.26 0.05 80 / 0.7), oklch(0.26 0.05 65 / 0.7));
 }
 .progress-fill-glow {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(90deg, oklch(0.55 0.25 295), oklch(0.6 0.28 320), oklch(0.55 0.25 295));
+  background: linear-gradient(90deg, oklch(0.82 0.18 85), oklch(0.78 0.18 65), oklch(0.82 0.18 85));
   background-size: 200% 100%;
   animation: gradient-shift 3s linear infinite;
-  box-shadow: 0 0 12px oklch(0.65 0.25 320 / 0.5);
+  box-shadow: 0 0 12px oklch(0.82 0.18 85 / 0.55);
 }
 @keyframes gradient-shift {
   0% { background-position: 0% 50%; }
@@ -926,18 +929,18 @@ button:active:not(:disabled) {
   background: transparent;
 }
 .palette-scroll::-webkit-scrollbar-thumb {
-  background: oklch(0.7 0.1 295 / 0.3);
+  background: oklch(0.7 0.1 85 / 0.4);
   border-radius: 3px;
 }
 
 /* Achievement gallery card — animated unlock glow */
 .gallery-card-locked {
-  background: linear-gradient(135deg, oklch(0.96 0.005 295), oklch(0.97 0 0));
+  background: linear-gradient(135deg, oklch(0.96 0.01 85), oklch(0.97 0 0));
   filter: saturate(0.4);
   transition: filter 250ms ease-out, transform 200ms ease-out;
 }
 .dark .gallery-card-locked {
-  background: linear-gradient(135deg, oklch(0.22 0.01 295), oklch(0.2 0 0));
+  background: linear-gradient(135deg, oklch(0.22 0.01 85), oklch(0.2 0 0));
 }
 .gallery-card-locked:hover {
   filter: saturate(0.7);
@@ -945,34 +948,34 @@ button:active:not(:disabled) {
 }
 .gallery-card-unlocked {
   position: relative;
-  background: linear-gradient(135deg, oklch(0.97 0.05 295), oklch(0.97 0.05 330));
+  background: linear-gradient(135deg, oklch(0.97 0.05 95), oklch(0.97 0.05 75));
   transition: transform 200ms ease-out;
 }
 .dark .gallery-card-unlocked {
-  background: linear-gradient(135deg, oklch(0.27 0.06 295), oklch(0.27 0.06 330));
+  background: linear-gradient(135deg, oklch(0.27 0.06 80), oklch(0.27 0.06 65));
 }
 .gallery-card-unlocked::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle at top right, oklch(0.7 0.2 295 / 0.15), transparent 60%);
+  background: radial-gradient(circle at top right, oklch(0.82 0.18 85 / 0.18), transparent 60%);
   pointer-events: none;
 }
 .gallery-card-unlocked:hover {
   transform: translateY(-3px) scale(1.01);
 }
 
-/* Daily challenge widget — gradient ring */
+/* Daily challenge widget — gradient ring (yellow) */
 @keyframes ring-rotate {
   to { transform: rotate(360deg); }
 }
 .daily-ring {
-  background: conic-gradient(from 0deg, oklch(0.6 0.25 295), oklch(0.65 0.28 320), oklch(0.55 0.25 295));
+  background: conic-gradient(from 0deg, oklch(0.82 0.18 85), oklch(0.78 0.18 65), oklch(0.82 0.18 85));
   animation: ring-rotate 8s linear infinite;
 }
 
-/* Floating action chip — pill with hover lift */
+/* Floating action chip — pill with hover lift (yellow) */
 .action-chip {
   display: inline-flex;
   align-items: center;
@@ -982,17 +985,17 @@ button:active:not(:disabled) {
   font-size: 0.75rem;
   font-weight: 500;
   transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
-  border: 1px solid oklch(0.9 0.02 295);
-  background: oklch(0.99 0.005 295);
+  border: 1px solid oklch(0.9 0.04 85);
+  background: oklch(0.99 0.01 85);
 }
 .dark .action-chip {
-  border-color: oklch(0.3 0.04 295);
-  background: oklch(0.18 0.02 295);
+  border-color: oklch(0.3 0.05 80);
+  background: oklch(0.2 0.03 80);
 }
 .action-chip:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px -2px oklch(0.5 0.2 295 / 0.3);
-  border-color: oklch(0.7 0.2 295);
+  box-shadow: 0 4px 10px -2px oklch(0.7 0.18 85 / 0.35);
+  border-color: oklch(0.82 0.18 85);
 }
 
 /* Section badge — subtle inner highlight */
@@ -1048,18 +1051,18 @@ button:active:not(:disabled) {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 30% 30%, oklch(0.7 0.2 295 / 0.08), transparent 60%),
-    radial-gradient(circle at 70% 70%, oklch(0.7 0.2 330 / 0.08), transparent 60%);
+    radial-gradient(circle at 30% 30%, oklch(0.82 0.18 85 / 0.1), transparent 60%),
+    radial-gradient(circle at 70% 70%, oklch(0.78 0.18 65 / 0.1), transparent 60%);
   pointer-events: none;
 }
 
-/* Focus ring — accessible + elegant */
+/* Focus ring — accessible + elegant (yellow) */
 .focus-ring:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px oklch(0.99 0 0), 0 0 0 4px oklch(0.65 0.25 295);
+  box-shadow: 0 0 0 2px oklch(0.99 0 0), 0 0 0 4px oklch(0.82 0.18 85);
 }
 
-/* Subtle bottom-shadow for sticky elements */
+/* Subtle bottom-shadow for sticky elements (yellow tint) */
 .shadow-sticky {
-  box-shadow: 0 4px 20px -8px oklch(0.4 0.15 295 / 0.2);
+  box-shadow: 0 4px 20px -8px oklch(0.7 0.15 85 / 0.25);
 }

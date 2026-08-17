@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator'
 import { Input } from '@/components/ui/input'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Brain, Zap, Flame, RotateCcw, ChevronRight, ChevronLeft, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle, Keyboard, Snowflake, Image as ImageIcon, Highlighter, Info } from 'lucide-react'
+import { Brain, Zap, Flame, RotateCcw, ChevronRight, Search, Filter, CheckCircle2, XCircle, Clock, Sparkles, Star, AlertCircle, Keyboard, Snowflake, Highlighter, Info, ArrowLeft, ArrowRight, Settings } from 'lucide-react'
 import { ALL_TICKETS as TICKETS, SECTIONS } from '@/lib/tickets-data'
 import { getShuffledOptions, type QuestionOption } from '@/lib/distractors'
 import { createCard, scheduleCard, isDue, xpForRating, levelFromXp, loadProgress, saveProgress, updateStreak, recordStudySession, awardStreakFreezeIfNeeded, type Rating, type Progress } from '@/lib/anki-sm2'
@@ -249,7 +249,7 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
         <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Zap className="w-5 h-5 text-amber-500" /><span className="text-xs text-muted-foreground">Уровень</span></div><div className="text-2xl font-bold">{stats.level}</div><div className="text-[11px] text-muted-foreground mt-0.5">XP: {stats.xp}</div></CardContent></Card>
         <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Flame className="w-5 h-5 text-orange-500" /><span className="text-xs text-muted-foreground">Серия дней</span></div><div className="text-2xl font-bold">{stats.streak}</div><div className="text-[11px] text-muted-foreground mt-0.5 flex items-center justify-center gap-1"><Snowflake className="w-3 h-3 text-cyan-500" />{freezeCount.available}/{freezeCount.max} заморозок</div></CardContent></Card>
         <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><CheckCircle2 className="w-5 h-5 text-emerald-500" /><span className="text-xs text-muted-foreground">Изучено</span></div><div className="text-2xl font-bold">{stats.learnedCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">из {TICKETS.length}</div></CardContent></Card>
-        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Clock className="w-5 h-5 text-sky-500" /><span className="text-xs text-muted-foreground">На повторение</span></div><div className="text-2xl font-bold">{stats.dueCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">вопросов</div></CardContent></Card>
+        <Card className="card-hover-lift"><CardContent className="pt-4 pb-4"><div className="flex items-center gap-2 mb-1"><Clock className="w-5 h-5 text-amber-500" /><span className="text-xs text-muted-foreground">На повторение</span></div><div className="text-2xl font-bold">{stats.dueCount}</div><div className="text-[11px] text-muted-foreground mt-0.5">вопросов</div></CardContent></Card>
       </div>
 
       <Card><CardContent className="pt-6">
@@ -265,16 +265,16 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
             </label>
             <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
               <Checkbox checked={highlightKeywords} onCheckedChange={(v) => setHighlightKeywords(v === true)} />
-              <Highlighter className="w-3.5 h-3.5 text-violet-500" />
+              <Highlighter className="w-3.5 h-3.5 text-amber-500" />
               <span>Подсветка ключевых слов</span>
-              {highlightKeywords && <Badge variant="secondary" className="text-[10px] bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">вкл</Badge>}
+              {highlightKeywords && <Badge variant="secondary" className="text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">вкл</Badge>}
             </label>
           </div>
         </div>
       </CardContent></Card>
 
       {sessionStats.studied > 0 && (
-        <Card className="bg-violet-50 dark:bg-violet-950/20 border-violet-200 dark:border-violet-900"><CardContent className="pt-4 pb-4">
+        <Card className="bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900"><CardContent className="pt-4 pb-4">
           <div className="flex items-center justify-between text-sm flex-wrap gap-2">
             <span className="font-medium">📊 Сессия:</span>
             <div className="flex gap-4">
@@ -372,48 +372,116 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
       </CardContent></Card>
 
       {currentTicket ? (
-        <Card className="border-2">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <Badge className={SECTIONS.find(s => s.id === currentTicket.section)?.color}>Раздел {currentTicket.section}</Badge>
-                <Badge variant="outline">Вопрос {currentTicket.number}</Badge>
+        <Card className="border-2 border-yellow-300 dark:border-yellow-500/40 overflow-hidden">
+          {/* ── Жёлтая шапка билета (как в мобильном приложении 1С:Профессионал) ── */}
+          <div className="bg-yellow-400 dark:bg-yellow-500/90 text-black px-4 py-3 flex items-center justify-between gap-3 border-b-2 border-yellow-500 dark:border-yellow-400/50">
+            <div className="flex items-center gap-2 min-w-0">
+              <Settings className="w-4 h-4 text-yellow-800 flex-shrink-0" />
+              <span className="text-xs sm:text-sm font-semibold truncate">
+                Билет {currentTicket.section}-{currentTicket.number} · Раздел {currentTicket.section}: {SECTIONS.find(s => s.id === currentTicket.section)?.short ?? ''}
+              </span>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleToggleFavorite}
+              className={`h-8 w-8 p-0 hover:bg-yellow-500/40 ${isCurrentFavorite ? 'text-amber-900' : 'text-yellow-900/60'}`}
+              aria-label="В избранное"
+            >
+              <Star className={`w-5 h-5 ${isCurrentFavorite ? 'fill-amber-700 text-amber-700' : ''}`} />
+            </Button>
+          </div>
+
+          <CardContent className="space-y-4 p-4 sm:p-5">
+            {/* ── Белое поле «Тип билета» с серой рамкой ── */}
+            <div className="bg-white dark:bg-zinc-900 border-2 border-gray-300 dark:border-zinc-700 rounded-lg px-4 py-2 text-center">
+              <span className="text-sm font-semibold text-foreground">
+                {(() => {
+                  switch (currentTicket.answerType) {
+                    case 'all-listed': return 'Все перечисленные'
+                    case 'multi-correct': return 'Множественный выбор'
+                    case 'any-of-list': return 'Любая из перечисленных'
+                    case 'single-fact': return 'Одиночный факт'
+                    case 'none': return 'Ничего из перечисленного'
+                    case 'calculation': return 'Расчётная'
+                    default: return 'Избранный'
+                  }
+                })()}
+              </span>
+            </div>
+
+            {/* ── Счётчик «Вопрос N из M» + сам текст вопроса ── */}
+            <div className="space-y-2">
+              <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                Вопрос {currentIndex + 1} из {filteredTickets.length}
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">{currentIndex + 1} / {filteredTickets.length}</span>
-                <Button variant="ghost" size="sm" onClick={handleToggleFavorite} className={`h-8 w-8 p-0 ${isCurrentFavorite ? 'text-amber-500' : 'text-muted-foreground'}`}>
-                  <Star className={`w-5 h-5 ${isCurrentFavorite ? 'fill-amber-500' : ''}`} />
-                </Button>
+              <div className="text-base sm:text-lg leading-relaxed text-foreground">
+                <Highlight text={currentTicket.question} enabled={highlightKeywords} />
               </div>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div><div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Вопрос</div><div className="text-lg leading-relaxed"><Highlight text={currentTicket.question} enabled={highlightKeywords} /></div></div>
+
+            {/* ── Скриншот билета из 1С (если есть) ── */}
             {currentTicket.images && currentTicket.images.length > 0 && (
               <TicketImage images={currentTicket.images} caption="Скриншот из 1С:Бухгалтерия 8 ред. 3.0" />
             )}
+
             <Separator />
-            <div className="space-y-2">
-              <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Выберите правильный ответ:</div>
+
+            {/* ── БОЛЬШИЕ ЖЁЛТЫЕ кнопки вариантов (1С mobile style) ── */}
+            <div className="space-y-2.5">
+              <div className="text-xs text-muted-foreground uppercase tracking-wide">Выберите правильный ответ:</div>
               {currentOptions.map((option, idx) => {
                 const isSelected = selectedAnswer === idx
                 const showCorrect = showResult && option.isCorrect
                 const showWrong = showResult && isSelected && !option.isCorrect
-                let cls = 'border-2 text-left transition-all '
-                if (!showResult) cls += 'hover:border-primary hover:bg-primary/5 '
-                else if (showCorrect) cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 '
-                else if (showWrong) cls += 'border-red-500 bg-red-50 dark:bg-red-950/30 '
-                else cls += 'border-border opacity-60 '
+                const isDimmed = showResult && !showCorrect && !showWrong
+                const answerKeys = ['Z', 'X', 'C', 'V', 'B']
+                const letter = String.fromCharCode(65 + idx) // A, B, C, D, E
+                // Базовый стиль — жёлтая кнопка 1С
+                let btnCls = 'bg-yellow-400 hover:bg-yellow-500 text-black font-bold border-2 border-yellow-600 dark:bg-yellow-500 dark:hover:bg-yellow-400 dark:border-yellow-700 rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full'
+                let circleCls = 'bg-yellow-600 dark:bg-yellow-700 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+                if (showCorrect && isSelected) {
+                  // Верный выбор → зелёная кнопка
+                  btnCls = 'bg-emerald-500 dark:bg-emerald-600 border-2 border-emerald-700 dark:border-emerald-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full'
+                  circleCls = 'bg-emerald-700 dark:bg-emerald-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+                } else if (showWrong) {
+                  // Неверный выбор → красная кнопка
+                  btnCls = 'bg-red-500 dark:bg-red-600 border-2 border-red-700 dark:border-red-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full'
+                  circleCls = 'bg-red-700 dark:bg-red-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+                } else if (showResult && showCorrect && !isSelected) {
+                  // Правильный вариант, не выбранный → зелёная с ring
+                  btnCls = 'bg-emerald-500 dark:bg-emerald-600 border-2 border-emerald-700 dark:border-emerald-800 text-white font-bold rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full ring-2 ring-emerald-300 dark:ring-emerald-400/50'
+                  circleCls = 'bg-emerald-700 dark:bg-emerald-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+                } else if (isDimmed) {
+                  // Приглушённая не-выбранная кнопка
+                  btnCls = 'bg-yellow-400/50 dark:bg-yellow-500/30 text-black/60 dark:text-white/50 font-bold border-2 border-yellow-600/40 dark:border-yellow-700/40 rounded-lg py-4 px-4 sm:px-5 text-left flex items-center gap-3 min-h-[64px] transition w-full opacity-60'
+                  circleCls = 'bg-yellow-600/60 dark:bg-yellow-700/50 text-white/70 w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'
+                }
                 return (
-                  <button key={idx} onClick={() => handleAnswer(idx)} disabled={showResult} className={`w-full p-3 rounded-lg ${cls} flex items-start gap-3`}>
-                    <span className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${showCorrect ? 'bg-emerald-500 text-white' : showWrong ? 'bg-red-500 text-white' : 'bg-muted text-muted-foreground'}`}>
-                      {showCorrect ? <CheckCircle2 className="w-4 h-4" /> : showWrong ? <XCircle className="w-4 h-4" /> : ['Z','X','C','V','B'][idx] ?? String.fromCharCode(65 + idx)}
+                  <button
+                    key={idx}
+                    onClick={() => handleAnswer(idx)}
+                    disabled={showResult}
+                    aria-pressed={isSelected}
+                    className={btnCls}
+                  >
+                    <span className={circleCls}>{letter}</span>
+                    <span className="text-sm sm:text-base leading-relaxed flex-1 font-semibold">
+                      <Highlight text={option.text} enabled={highlightKeywords} />
                     </span>
-                    <span className="text-sm leading-relaxed flex-1 pt-0.5"><Highlight text={option.text} enabled={highlightKeywords} /></span>
+                    {!showResult && (
+                      <kbd className="bg-white/30 border border-yellow-700 dark:border-yellow-200/40 text-yellow-900 dark:text-yellow-50 px-2 py-0.5 rounded text-xs font-mono flex-shrink-0">
+                        {answerKeys[idx]}
+                      </kbd>
+                    )}
+                    {showCorrect && <CheckCircle2 className="w-5 h-5 text-white flex-shrink-0" />}
+                    {showWrong && <XCircle className="w-5 h-5 text-white flex-shrink-0" />}
                   </button>
                 )
               })}
             </div>
+
+            {/* ── Блок с разбором (показывается после ответа) ── */}
             {showResult && (
               <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <Separator />
@@ -421,11 +489,11 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
                   <div className={`text-sm font-medium ${lastWasCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>{lastWasCorrect ? '✅ Верно!' : '❌ Неправильно!'}</div>
                   <div className="text-xs text-muted-foreground mt-1">{lastWasCorrect ? `+${xpForRating(4)} XP · Следующий показ через ${progress.cards[currentTicket.id]?.interval || 1} дн.` : `+${xpForRating(0)} XP · Вопрос будет показан снова через 10 минут`}</div>
                 </div>
-                {currentTicket.logic && <div><div className="text-xs text-violet-600 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed"><Highlight text={currentTicket.logic} enabled={highlightKeywords} /></div></div>}
+                {currentTicket.logic && <div><div className="text-xs text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Brain className="w-3 h-3" />Логика</div><div className="text-sm text-muted-foreground leading-relaxed"><Highlight text={currentTicket.logic} enabled={highlightKeywords} /></div></div>}
                 {currentTicket.mnemonic && <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg"><div className="text-xs text-amber-700 uppercase tracking-wide mb-1 font-medium flex items-center gap-1"><Sparkles className="w-3 h-3" />Мнемоника</div><div className="text-sm text-amber-900 dark:text-amber-100"><Highlight text={currentTicket.mnemonic} enabled={highlightKeywords} /></div></div>}
                 {highlightKeywords && (
                   <div className="pt-1">
-                    <button type="button" onClick={() => setShowLegend(v => !v)} className="text-xs text-violet-600 hover:underline flex items-center gap-1">
+                    <button type="button" onClick={() => setShowLegend(v => !v)} className="text-xs text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1">
                       <Info className="w-3 h-3" />
                       {showLegend ? 'Скрыть легенду цветов' : 'Что означают цвета?'}
                     </button>
@@ -435,10 +503,44 @@ export function AnkiTrainer({ focusTicketId }: { focusTicketId?: string | null }
               </div>
             )}
           </CardContent>
-          <CardFooter className="flex justify-between items-center w-full pt-3 border-t">
-            <Button variant="outline" size="sm" onClick={goToPrev} disabled={currentIndex === 0}><ChevronLeft className="w-4 h-4 mr-1" />Назад</Button>
-            <div className="text-xs text-muted-foreground">{showResult ? (autoNext && lastWasCorrect ? 'Авто-переход...' : 'Нажми "Далее"') : 'Выбери вариант ответа'}</div>
-            <Button variant={showResult ? 'default' : 'outline'} size="sm" onClick={goToNext} disabled={!showResult}>Далее <ChevronRight className="w-4 h-4 ml-1" /></Button>
+
+          {/* ── Жёлтые кнопки навигации «Предыдущий / Следующий» ── */}
+          <CardFooter className="flex justify-between items-center w-full pt-3 border-t border-yellow-200 dark:border-yellow-500/30 gap-2">
+            <button
+              type="button"
+              onClick={goToPrev}
+              disabled={currentIndex === 0}
+              className="inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-500 dark:bg-yellow-500 dark:hover:bg-yellow-400 text-black font-bold border-2 border-yellow-600 dark:border-yellow-700 rounded-lg py-2 px-3 sm:px-4 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">Предыдущий</span>
+              <span className="sm:hidden">Назад</span>
+            </button>
+            <div className="text-xs sm:text-sm text-center flex-1 min-w-0">
+              {showResult ? (
+                lastWasCorrect ? (
+                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                    Верно! +{xpForRating(4)} XP {autoNext ? '· авто-переход...' : ''}
+                  </span>
+                ) : (
+                  <span className="text-red-600 dark:text-red-400 font-medium">
+                    Неверно · правильно: {['A','B','C','D','E'][currentOptions.findIndex(o => o.isCorrect)]}
+                  </span>
+                )
+              ) : (
+                <span className="text-muted-foreground">Выбери вариант [Z X C V B]</span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={goToNext}
+              disabled={!showResult}
+              className="inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-yellow-500 dark:bg-yellow-500 dark:hover:bg-yellow-400 text-black font-bold border-2 border-yellow-600 dark:border-yellow-700 rounded-lg py-2 px-3 sm:px-4 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <span className="hidden sm:inline">Следующий</span>
+              <span className="sm:hidden">Далее</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </CardFooter>
         </Card>
       ) : <Card><CardContent className="py-12 text-center text-muted-foreground">Нет билетов по выбранным фильтрам</CardContent></Card>}

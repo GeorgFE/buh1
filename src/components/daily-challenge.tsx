@@ -246,7 +246,7 @@ export function DailyChallenge({ onStartTicket }: { onStartTicket?: (ticketId: s
               className={`h-full rounded-full transition-all duration-700 relative ${
                 isComplete
                   ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
-                  : 'bg-gradient-to-r from-violet-500 via-fuchsia-500 to-violet-600'
+                  : 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600'
               }`}
               style={{ width: `${progressPercent}%` }}
             >
@@ -280,7 +280,7 @@ export function DailyChallenge({ onStartTicket }: { onStartTicket?: (ticketId: s
                     ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
                     : isAnswered
                     ? 'border-rose-300 bg-rose-50 dark:bg-rose-950/30'
-                    : 'border-dashed border-violet-300 dark:border-violet-700 hover:border-violet-500 bg-violet-50/40 dark:bg-violet-950/20'
+                    : 'border-dashed border-amber-300 dark:border-amber-700 hover:border-amber-500 bg-amber-50/40 dark:bg-amber-950/20'
                 }`}
                 title={`Билет №${t.number} — ${section?.short || ''}`}
                 aria-label={`Билет ${i + 1}: ${isCorrect ? 'верно' : isAnswered ? 'неверно' : 'не отвечён'}`}
@@ -291,7 +291,7 @@ export function DailyChallenge({ onStartTicket }: { onStartTicket?: (ticketId: s
                   ) : isAnswered ? (
                     <span className="text-rose-500 text-sm font-bold">✗</span>
                   ) : (
-                    <span className="text-violet-500 text-xs font-bold tabular-nums">{i + 1}</span>
+                    <span className="text-amber-500 text-xs font-bold tabular-nums">{i + 1}</span>
                   )}
                   <span className="text-[8px] text-muted-foreground leading-none">
                     {section?.short.slice(0, 6)}

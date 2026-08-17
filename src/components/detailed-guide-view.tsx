@@ -287,20 +287,20 @@ function BlockRenderer({
   switch (block.kind) {
     case 'intro':
       return (
-        <Card className="border-sky-200 bg-sky-50/50 dark:border-sky-900 dark:bg-sky-950/20">
+        <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base text-sky-900 dark:text-sky-100">
+            <CardTitle className="flex items-center gap-2 text-base text-amber-900 dark:text-amber-100">
               <Target className="h-4 w-4" /> Цель модуля
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-0 space-y-3">
-            <p className="text-sm text-sky-900/90 dark:text-sky-100/90">{block.goal}</p>
+            <p className="text-sm text-amber-900/90 dark:text-amber-100/90">{block.goal}</p>
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">Что освоишь:</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">Что освоишь:</p>
               <ul className="space-y-1">
                 {block.willLearn.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-sky-900/80 dark:text-sky-100/80">
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-sky-600 dark:text-sky-400" />
+                  <li key={i} className="flex items-start gap-2 text-sm text-amber-900/80 dark:text-amber-100/80">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -312,9 +312,9 @@ function BlockRenderer({
 
     case 'theory':
       return (
-        <div className="rounded-lg border-l-4 border-violet-400 bg-violet-50/40 dark:bg-violet-950/15 px-4 py-3">
+        <div className="rounded-lg border-l-4 border-amber-400 bg-amber-50/40 dark:bg-amber-950/15 px-4 py-3">
           <div className="flex items-start gap-2">
-            <BookOpen className="mt-0.5 h-4 w-4 flex-shrink-0 text-violet-600 dark:text-violet-400" />
+            <BookOpen className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600 dark:text-amber-400" />
             <div className="text-sm leading-relaxed text-foreground whitespace-pre-line">{block.body}</div>
           </div>
         </div>
@@ -338,28 +338,28 @@ function BlockRenderer({
 
     case 'document':
       return (
-        <Card className="border-indigo-200 bg-indigo-50/30 dark:border-indigo-900 dark:bg-indigo-950/15">
+        <Card className="border-amber-200 bg-amber-50/30 dark:border-amber-900 dark:bg-amber-950/15">
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm text-indigo-900 dark:text-indigo-100">
-              <FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <CardTitle className="flex items-center gap-2 text-sm text-amber-900 dark:text-amber-100">
+              <FileText className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               Документ: {block.name}
             </CardTitle>
             <CardDescription className="text-xs">{block.purpose}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 pt-1 text-sm">
             <div>
-              <p className="mb-1 font-semibold text-xs uppercase text-indigo-700 dark:text-indigo-300">Виды операций:</p>
+              <p className="mb-1 font-semibold text-xs uppercase text-amber-700 dark:text-amber-300">Виды операций:</p>
               <ul className="space-y-0.5">
                 {block.operations.map((op, i) => (
                   <li key={i} className="flex items-start gap-2 text-foreground/90">
-                    <ArrowRight className="mt-1 h-3 w-3 flex-shrink-0 text-indigo-500" />
+                    <ArrowRight className="mt-1 h-3 w-3 flex-shrink-0 text-amber-500" />
                     <span>{op}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-md bg-indigo-100/50 dark:bg-indigo-950/40 px-3 py-2">
-              <p className="font-mono text-xs text-indigo-900 dark:text-indigo-100">
+            <div className="rounded-md bg-amber-100/50 dark:bg-amber-950/40 px-3 py-2">
+              <p className="font-mono text-xs text-amber-900 dark:text-amber-100">
                 <span className="font-semibold">Проводки:</span> {block.entries}
               </p>
             </div>
@@ -380,15 +380,15 @@ function BlockRenderer({
 
     case 'entry':
       return (
-        <div className="rounded-lg border border-violet-200 dark:border-violet-900 overflow-hidden">
-          <div className="bg-gradient-to-r from-violet-50 to-fuchsia-50 dark:from-violet-950/30 dark:to-fuchsia-950/30 px-4 py-2 border-b border-violet-200 dark:border-violet-900">
+        <div className="rounded-lg border border-amber-200 dark:border-amber-900 overflow-hidden">
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 px-4 py-2 border-b border-amber-200 dark:border-amber-900">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3 font-mono text-sm">
-                <span className="rounded bg-violet-600 text-white px-2 py-0.5 text-xs font-semibold">Дт</span>
-                <span className="font-semibold text-violet-900 dark:text-violet-100">{block.dt}</span>
-                <ArrowRight className="h-3 w-3 text-violet-500" />
-                <span className="rounded bg-fuchsia-600 text-white px-2 py-0.5 text-xs font-semibold">Кт</span>
-                <span className="font-semibold text-fuchsia-900 dark:text-fuchsia-100">{block.ct}</span>
+                <span className="rounded bg-amber-600 text-white px-2 py-0.5 text-xs font-semibold">Дт</span>
+                <span className="font-semibold text-amber-900 dark:text-amber-100">{block.dt}</span>
+                <ArrowRight className="h-3 w-3 text-amber-500" />
+                <span className="rounded bg-orange-600 text-white px-2 py-0.5 text-xs font-semibold">Кт</span>
+                <span className="font-semibold text-orange-900 dark:text-orange-100">{block.ct}</span>
               </div>
               {block.tickets && block.tickets.length > 0 && (
                 <div className="flex items-center gap-1">
@@ -429,12 +429,12 @@ function BlockRenderer({
 
     case 'ticket':
       return (
-        <Card className="border-sky-300 dark:border-sky-800">
+        <Card className="border-amber-300 dark:border-amber-800">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <CardTitle className="flex items-center gap-2 text-sm flex-wrap">
-                <ScanLine className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-                <Badge className="bg-sky-600 text-white font-mono">{block.id}</Badge>
+                <ScanLine className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <Badge className="bg-amber-600 text-white font-mono">{block.id}</Badge>
                 <TicketHintBadge ticketId={block.id} />
                 <span className="text-muted-foreground font-normal">— разбор билета</span>
               </CardTitle>
@@ -555,7 +555,7 @@ function BlockRenderer({
         <div
           className={`rounded-lg border-l-4 px-4 py-3 ${
             block.tone === 'info'
-              ? 'border-sky-400 bg-sky-50/60 dark:bg-sky-950/20'
+              ? 'border-amber-400 bg-amber-50/60 dark:bg-amber-950/20'
               : block.tone === 'warn'
               ? 'border-orange-400 bg-orange-50/60 dark:bg-orange-950/20'
               : 'border-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/20'
@@ -564,7 +564,7 @@ function BlockRenderer({
           <div className="flex items-start gap-2">
             <div className="flex-shrink-0 mt-0.5">
               {block.tone === 'info' ? (
-                <Lightbulb className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                <Lightbulb className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               ) : block.tone === 'warn' ? (
                 <AlertTriangle className="h-4 w-4 text-orange-600 dark:text-orange-400" />
               ) : (
@@ -574,7 +574,7 @@ function BlockRenderer({
             <div className="flex-1 min-w-0">
               <p className={`font-semibold text-sm mb-1 ${
                 block.tone === 'info'
-                  ? 'text-sky-900 dark:text-sky-100'
+                  ? 'text-amber-900 dark:text-amber-100'
                   : block.tone === 'warn'
                   ? 'text-orange-900 dark:text-orange-100'
                   : 'text-emerald-900 dark:text-emerald-100'
@@ -601,12 +601,12 @@ function PracticeBlock({
 }) {
   const [revealed, setRevealed] = useState(false)
   return (
-    <Card className="border-dashed border-purple-300 dark:border-purple-800">
+    <Card className="border-dashed border-amber-300 dark:border-amber-800">
       <CardContent className="p-4 space-y-2">
         <div className="flex items-start gap-2">
-          <FileQuestion className="mt-0.5 h-4 w-4 flex-shrink-0 text-purple-600 dark:text-purple-400" />
+          <FileQuestion className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600 dark:text-amber-400" />
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-xs uppercase tracking-wide text-purple-700 dark:text-purple-300 mb-1">
+            <p className="font-semibold text-xs uppercase tracking-wide text-amber-700 dark:text-amber-300 mb-1">
               Проверь себя
             </p>
             <p className="text-sm text-foreground font-medium">{block.question}</p>
@@ -624,7 +624,7 @@ function PracticeBlock({
             variant="outline"
             size="sm"
             onClick={() => setRevealed(true)}
-            className="w-full border-purple-300 text-purple-700 hover:bg-purple-50 dark:border-purple-700 dark:text-purple-300 dark:hover:bg-purple-950/30"
+            className="w-full border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/30"
           >
             <Lightbulb className="mr-2 h-3 w-3" /> Показать ответ
           </Button>
@@ -907,11 +907,11 @@ export function DetailedGuideView() {
           </div>
           <div className="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
             <StatCard icon={Code2} label="Платформа" value={stats.platforms} color="text-teal-600" />
-            <StatCard icon={FileText} label="Документов" value={stats.entries} color="text-violet-600" />
+            <StatCard icon={FileText} label="Документов" value={stats.entries} color="text-amber-600" />
             <StatCard icon={AlertTriangle} label="Ловушек" value={stats.traps} color="text-rose-600" />
-            <StatCard icon={ScanLine} label="Разборов" value={stats.tickets} color="text-sky-600" />
+            <StatCard icon={ScanLine} label="Разборов" value={stats.tickets} color="text-amber-600" />
             <StatCard icon={Table2} label="Таблиц" value={stats.tables} color="text-amber-600" />
-            <StatCard icon={FileQuestion} label="Практик" value={stats.practices} color="text-purple-600" />
+            <StatCard icon={FileQuestion} label="Практик" value={stats.practices} color="text-amber-600" />
           </div>
           <FullPaletteStrip />
         </CardContent>

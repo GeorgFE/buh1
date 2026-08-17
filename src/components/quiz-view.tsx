@@ -347,11 +347,11 @@ export function QuizView() {
   if (phase === 'setup') {
     return (
       <div className="space-y-6">
-        <Card className="bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 dark:from-violet-950/30 dark:via-card dark:to-fuchsia-950/30 border-violet-200 dark:border-violet-900 overflow-hidden relative">
-          <div className="absolute inset-0 opacity-[0.06] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, rgba(139,92,246,0.4) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(217,70,239,0.4) 0%, transparent 50%)' }} />
+        <Card className="bg-gradient-to-br from-yellow-50 via-white to-amber-50 dark:from-yellow-950/30 dark:via-card dark:to-amber-950/30 border-yellow-200 dark:border-yellow-900 overflow-hidden relative">
+          <div className="absolute inset-0 opacity-[0.06] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, rgba(234,179,8,0.4) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(245,158,11,0.4) 0%, transparent 50%)' }} />
           <CardContent className="pt-6 relative">
             <div className="flex items-start gap-4">
-              <div className="bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white rounded-2xl p-3 shadow-lg shadow-violet-500/30 flex-shrink-0">
+              <div className="bg-gradient-to-br from-yellow-500 to-amber-500 text-white rounded-2xl p-3 shadow-lg shadow-yellow-500/30 flex-shrink-0">
                 <Timer className="w-7 h-7" />
               </div>
               <div>
@@ -369,7 +369,7 @@ export function QuizView() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Target className="w-5 h-5 text-violet-500" />
+              <Target className="w-5 h-5 text-amber-500" />
               Настройки квиза
             </CardTitle>
             <CardDescription>Выберите параметры и нажмите «Начать квиз»</CardDescription>
@@ -389,11 +389,11 @@ export function QuizView() {
                     disabled={n > maxQuestions}
                     className={`p-4 rounded-xl border-2 transition-all text-center ${
                       config.questionCount === n
-                        ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 shadow-md shadow-violet-500/10'
-                        : 'border-border hover:border-violet-300 hover:bg-violet-50/50 dark:hover:bg-violet-950/20'
+                        ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30 shadow-md shadow-amber-500/10'
+                        : 'border-border hover:border-amber-300 hover:bg-amber-50/50 dark:hover:bg-amber-950/20'
                     } ${n > maxQuestions ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
                   >
-                    <div className={`text-2xl font-bold ${config.questionCount === n ? 'text-violet-600 dark:text-violet-300' : ''}`}>{n}</div>
+                    <div className={`text-2xl font-bold ${config.questionCount === n ? 'text-amber-700 dark:text-amber-300' : ''}`}>{n}</div>
                     <div className="text-[11px] text-muted-foreground mt-0.5">вопросов</div>
                   </button>
                 ))}
@@ -451,7 +451,7 @@ export function QuizView() {
                 />
               </div>
               {config.timed && (
-                <div className="space-y-2 pl-6 border-l-2 border-violet-100 dark:border-violet-900/50">
+                <div className="space-y-2 pl-6 border-l-2 border-amber-100 dark:border-amber-900/50">
                   <Label className="text-xs text-muted-foreground">Минут на вопрос</Label>
                   <RadioGroup
                     value={String(config.minutesPerQuestion)}
@@ -478,7 +478,7 @@ export function QuizView() {
             </div>
           </CardContent>
           <CardFooter className="border-t bg-muted/30 py-4">
-            <Button onClick={startQuiz} size="lg" className="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-lg shadow-violet-500/30">
+            <Button onClick={startQuiz} size="lg" className="w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-600 hover:to-amber-700 text-black shadow-lg shadow-yellow-500/30">
               <Play className="w-5 h-5 mr-2" />
               Начать квиз · {Math.min(config.questionCount, maxQuestions)} вопросов
             </Button>
@@ -517,11 +517,11 @@ export function QuizView() {
     return (
       <div className="space-y-5">
         {/* Top status bar */}
-        <Card className="border-2 border-violet-200 dark:border-violet-900 bg-gradient-to-r from-violet-50/50 to-fuchsia-50/50 dark:from-violet-950/20 dark:to-fuchsia-950/20">
+        <Card className="border-2 border-yellow-200 dark:border-yellow-900 bg-gradient-to-r from-yellow-50/50 to-amber-50/50 dark:from-yellow-950/20 dark:to-amber-950/20">
           <CardContent className="pt-5 pb-4">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
-                <div className="bg-violet-600 text-white rounded-xl p-2 shadow-md shadow-violet-500/30">
+                <div className="bg-amber-600 text-white rounded-xl p-2 shadow-md shadow-amber-500/30">
                   <Timer className="w-5 h-5" />
                 </div>
                 <div>
@@ -537,9 +537,9 @@ export function QuizView() {
                     ? 'border-red-400 bg-red-50 dark:bg-red-950/30 animate-pulse'
                     : showResult
                     ? 'border-muted bg-muted/30'
-                    : 'border-violet-300 bg-white dark:bg-card'
+                    : 'border-amber-300 bg-white dark:bg-card'
                 }`}>
-                  <Clock className={`w-5 h-5 ${isTimerCritical ? 'text-red-500' : 'text-violet-500'}`} />
+                  <Clock className={`w-5 h-5 ${isTimerCritical ? 'text-red-500' : 'text-amber-500'}`} />
                   <div>
                     <div className="text-xs text-muted-foreground uppercase tracking-wide">Осталось</div>
                     <div className={`text-xl font-bold tabular-nums font-mono ${isTimerCritical ? 'text-red-600 dark:text-red-400' : ''}`}>
@@ -562,7 +562,7 @@ export function QuizView() {
           <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
             <div
               className={`h-full transition-all duration-100 ease-linear ${
-                isTimerCritical ? 'bg-red-500' : timerPercent < 50 ? 'bg-amber-500' : 'bg-violet-500'
+                isTimerCritical ? 'bg-red-500' : timerPercent < 50 ? 'bg-amber-500' : 'bg-yellow-500'
               }`}
               style={{ width: `${timerPercent}%` }}
             />
@@ -611,7 +611,7 @@ export function QuizView() {
                 const showCorrect = showResult && option.isCorrect
                 const showWrong = showResult && isSelected && !option.isCorrect
                 let cls = 'border-2 text-left transition-all '
-                if (!showResult) cls += 'hover:border-violet-400 hover:bg-violet-50/50 dark:hover:bg-violet-950/20 cursor-pointer '
+                if (!showResult) cls += 'hover:border-amber-400 hover:bg-amber-50/50 dark:hover:bg-amber-950/20 cursor-pointer '
                 else if (showCorrect) cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 '
                 else if (showWrong) cls += 'border-red-500 bg-red-50 dark:bg-red-950/30 '
                 else cls += 'border-border opacity-60 '
@@ -670,7 +670,7 @@ export function QuizView() {
                 </div>
                 {q.ticket.logic && (
                   <div>
-                    <div className="text-xs text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
+                    <div className="text-xs text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-1 font-medium flex items-center gap-1">
                       <Brain className="w-3 h-3" />
                       Логика
                     </div>
@@ -706,7 +706,7 @@ export function QuizView() {
               size="sm"
               onClick={goToNext}
               disabled={!showResult}
-              className={showResult ? 'bg-violet-600 hover:bg-violet-700' : ''}
+              className={showResult ? 'bg-amber-600 hover:bg-amber-700' : ''}
             >
               {currentIndex === questions.length - 1 ? (
                 <>
@@ -730,7 +730,7 @@ export function QuizView() {
                 let bg = 'bg-muted hover:bg-muted/80'
                 if (qq.isCorrect === true) bg = 'bg-emerald-500 hover:bg-emerald-600'
                 else if (qq.isCorrect === false) bg = 'bg-red-500 hover:bg-red-600'
-                else if (i === currentIndex) bg = 'bg-violet-500 ring-2 ring-violet-300 ring-offset-1'
+                else if (i === currentIndex) bg = 'bg-amber-500 ring-2 ring-amber-300 ring-offset-1'
                 return (
                   <button
                     key={i}
@@ -775,7 +775,7 @@ export function QuizView() {
     // Performance grade
     let grade: { label: string; color: string; icon: typeof Trophy } = { label: 'Попробуйте ещё', color: 'text-red-500', icon: RotateCcw }
     if (accuracy >= 90) grade = { label: 'Отлично!', color: 'text-emerald-500', icon: Award }
-    else if (accuracy >= 75) grade = { label: 'Хорошо', color: 'text-violet-500', icon: Trophy }
+    else if (accuracy >= 75) grade = { label: 'Хорошо', color: 'text-amber-500', icon: Trophy }
     else if (accuracy >= 50) grade = { label: 'Неплохо', color: 'text-amber-500', icon: TrendingUp }
     else if (accuracy >= 25) grade = { label: 'Есть над чем поработать', color: 'text-orange-500', icon: Target }
 
@@ -793,7 +793,7 @@ export function QuizView() {
           />
           <CardContent className="pt-8 pb-8 relative">
             <div className="text-center">
-              <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br ${accuracy >= 75 ? 'from-emerald-400 to-emerald-600' : 'from-violet-400 to-fuchsia-600'} text-white shadow-lg mb-4`}>
+              <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br ${accuracy >= 75 ? 'from-emerald-400 to-emerald-600' : 'from-yellow-400 to-amber-600'} text-white shadow-lg mb-4`}>
                 <GradeIcon className="w-8 h-8" />
               </div>
               <div className={`text-5xl font-bold tabular-nums ${grade.color} mb-1 number-pop`}>{accuracy}%</div>
@@ -815,9 +815,9 @@ export function QuizView() {
                 <div className="text-2xl font-bold text-red-600 dark:text-red-400 tabular-nums">{wrongCount}</div>
                 <div className="text-[11px] text-muted-foreground">ошибок</div>
               </div>
-              <div className="p-3 rounded-lg bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-900 text-center">
-                <Clock className="w-5 h-5 text-violet-500 mx-auto mb-1" />
-                <div className="text-2xl font-bold text-violet-600 dark:text-violet-400 tabular-nums">{formatTime(avgTimePerQuestion)}</div>
+              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-center">
+                <Clock className="w-5 h-5 text-amber-500 mx-auto mb-1" />
+                <div className="text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">{formatTime(avgTimePerQuestion)}</div>
                 <div className="text-[11px] text-muted-foreground">среднее/вопрос</div>
               </div>
               <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-center">
@@ -833,7 +833,7 @@ export function QuizView() {
 
         {/* Actions */}
         <div className="flex gap-3 flex-wrap">
-          <Button onClick={startQuiz} size="lg" className="flex-1 min-w-[200px] bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-lg shadow-violet-500/30">
+          <Button onClick={startQuiz} size="lg" className="flex-1 min-w-[200px] bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-600 hover:to-amber-700 text-black shadow-lg shadow-yellow-500/30">
             <RotateCcw className="w-4 h-4 mr-2" />
             Новый квиз
           </Button>
@@ -848,7 +848,7 @@ export function QuizView() {
           <CardContent className="py-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 flex items-center justify-center flex-shrink-0">
                   <Download className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
@@ -890,7 +890,7 @@ export function QuizView() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Layers className="w-4 h-4 text-violet-500" />
+              <Layers className="w-4 h-4 text-amber-500" />
               Разбор по разделам
             </CardTitle>
           </CardHeader>
@@ -926,7 +926,7 @@ export function QuizView() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Clock className="w-4 h-4 text-violet-500" />
+              <Clock className="w-4 h-4 text-amber-500" />
               Анализ времени
             </CardTitle>
           </CardHeader>
@@ -964,7 +964,7 @@ export function QuizView() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Brain className="w-4 h-4 text-violet-500" />
+              <Brain className="w-4 h-4 text-amber-500" />
               Все вопросы ({result.questions.length})
             </CardTitle>
           </CardHeader>

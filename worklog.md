@@ -5184,3 +5184,226 @@ Stage Summary:
 - `scripts/start-mp3-daemon.sh` — надёжный запускатель через двойной fork
 - MEMORY_BANK уже обновлён (Правка №6) — описывает edge-tts решение.
 
+
+---
+
+Task ID: 5
+Agent: frontend-styling-expert
+Task: Полная переделка оформления сайта под жёлтый мобильный стиль 1С:Профессионал
+      (по образцу скринов пользователя IMG_4026..IMG_4074.png — 48 скринов).
+
+Work Log:
+- Прочитал `worklog.md` (история проекта) и `MEMORY_BANK.md` (правки пользователя).
+  Внимательно изучил Правку №1 и №2 (z/x/c/v/b клавиши + умный авто-переход
+  через 1 сек при верном ответе в `weak-spots-view.tsx`) — СОХРАНИЛ их.
+
+- **`src/app/globals.css`** (полная перекраска палитры shadcn/ui → жёлтый 1С):
+  - `:root` — `--primary: oklch(0.82 0.18 85)` (yellow-400/500 ~ #FACC15),
+    `--primary-foreground: oklch(0.18 0 0)` (чёрный текст на жёлтом),
+    `--accent: oklch(0.92 0.13 84)` (более светлый жёлтый),
+    `--ring: oklch(0.82 0.18 85)` (жёлтый фокус-ринг),
+    `--chart-1: oklch(0.82 0.18 85)` (главный график recharts → жёлтый),
+    `--border/--input: oklch(0.922 0.012 85)` (слегка тёплый серый вместо холодного),
+    sidebar-палитра тоже → жёлтая.
+  - `.dark` — фон `oklch(0.17 0.005 70)` (тёплый тёмно-серый, НЕ чёрный),
+    `--primary: oklch(0.75 0.18 85)` (насыщенный жёлтый для тёмной темы),
+    все chart-переменные → жёлто-оранжевая палитра.
+  - Заменил ВСЕ градиенты/тени/пульсары где были hue 264/295/320 (indigo/violet/fuchsia)
+    на hue 60-95 (yellow/amber/orange): `.text-gradient`, `.card-hover-lift:hover`,
+    `.tab-trigger-active-glow`, `.card-depth`, `.glass-panel`, `.preset-card`,
+    `.gradient-border-animated`, `.mesh-bg`, `.tour-spotlight`, `.tour-progress-bar`,
+    `.digest-stat-card`, `.brand-glow`, `.grid-pattern-bg`, `.stat-tile-press`,
+    `.progress-track-bright`, `.progress-fill-glow`, `.palette-scroll`,
+    `.gallery-card-locked/unlocked`, `.daily-ring`, `.action-chip`,
+    `.mini-progress-glow`, `.stat-card-hover`, `.empty-hero`, `.focus-ring`,
+    `.shadow-sticky`.
+
+- **`src/components/anki-trainer.tsx`** (главный вид — переделан под 1С mobile):
+  - Полностью заменён блок вопроса: жёлтая шапка `bg-yellow-400` с ⚙ иконкой
+    и подписью «Билет N-M · Раздел X: Short» + кнопка ★ в избранное.
+  - Белое поле «Тип билета» с серой рамкой — switch по `t.answerType`:
+    all-listed → «Все перечисленные», multi-correct → «Множественный выбор»,
+    any-of-list → «Любая из перечисленных», single-fact → «Одиночный факт»,
+    none → «Ничего из перечисленного», calculation → «Расчётная».
+  - Счётчик «Вопрос N из M» + текст вопроса + `<TicketImage />` если есть.
+  - **БОЛЬШИЕ ЖЁЛТЫЕ кнопки вариантов** (1С mobile style):
+    - базовое состояние: `bg-yellow-400 hover:bg-yellow-500 text-black font-bold
+      border-2 border-yellow-600 rounded-lg py-4 px-5 min-h-[64px] text-left
+      flex items-center gap-3 transition w-full`
+    - кружок с буквой A/B/C/D/E слева: `bg-yellow-600 text-white w-8 h-8
+      rounded-full flex items-center justify-center font-bold`
+    - текст варианта посередине (font-semibold)
+    - `<kbd>` бейдж Z/X/C/V/B справа, виден только если `!showResult`:
+      `bg-white/30 border border-yellow-700 text-yellow-900 px-2 py-0.5
+      rounded text-xs font-mono`
+    - верный выбор → `bg-emerald-500 border-emerald-700 text-white` + ✓ иконка
+    - неверный выбор → `bg-red-500 border-red-700 text-white` + ✗ иконка
+    - правильный вариант (не выбранный) → `bg-emerald-500 ... ring-2
+      ring-emerald-300`
+    - приглушённые не-выбранные → `bg-yellow-400/50 opacity-60`
+  - Footer с жёлтыми кнопками «Предыдущий»/«Следующий» и статусом между ними:
+    «Верно! +8 XP» зелёным или «Неверно · правильно: B» красным.
+  - 4 карточки статистики сверху: иконки `text-amber-500` (Clock переведён с
+    sky на amber, Highlighter с violet на amber), session card с amber.
+  - **СОХРАНЕНА вся логика**: z/x/c/v/b keyboard handler (строки 192-242),
+    Enter → goNext при showResult, ← → goPrev, → → goNext при showResult,
+    autoNext (setTimeout 1200ms после верного ответа), SM-2 прогресс, фильтры,
+    favorites, mistakes, settings persistence, Highlight/HighlightLegend,
+    streak freeze + achievement toast.
+
+- **`src/app/page.tsx`** (header / tabs / footer):
+  - Header — `bg-gradient-to-br from-yellow-400 via-yellow-500 to-amber-500`
+    с `text-black` вместо прежнего `from-violet-700 via-purple-700 to-fuchsia-700
+    text-white`. Бейджи разделов внутри шапки — полупрозрачные белые с тёмной
+    обводкой. Все кнопки в шапке — `text-black/90 hover:bg-black/10` вместо
+    `text-white/90 hover:bg-white/15`.
+  - 13 вкладок (violet→fuchsia) → единый жёлтый стиль:
+    `data-[state=active]:from-yellow-100 data-[state=active]:to-amber-100
+     data-[state=active]:dark:from-yellow-950/40
+     data-[state=active]:dark:to-amber-950/40
+     data-[state=active]:text-amber-800 dark:data-[state=active]:text-yellow-300`
+    (4 вкладки deep/guide/top/audio оставлены с их оригинальными цветами:
+    emerald-teal, amber-orange, orange-red, emerald-teal — это семантические
+    «особые» вкладки).
+  - Footer — `bg-gradient-to-b from-background to-yellow-50/40
+    dark:to-yellow-950/15` (вместо violet). Иконки Brain + Lightbulb в footer —
+    `bg-yellow-100 text-amber-600 dark:text-yellow-400` (вместо violet).
+    Совет в самом низу — `text-amber-600 dark:text-yellow-400`.
+
+- **`src/components/weak-spots-view.tsx`** (ОБЯЗАТЕЛЬНО сохранены z/x/c/v/b +
+  autoNext по MEMORY_BANK Правка №1 и №2):
+  - Иконки статистики (hardest section, всего ошибок) → `text-amber-600`.
+  - Карточка вопроса перерисована в стиле 1С (как в anki-trainer): жёлтая
+    шапка с ⚙ и подписью «Билет N-M · Раздел X: Short» + Badge «Точность: X%»
+    справа, белое поле «Вопрос N из M» + текст, БОЛЬШИЕ ЖЁЛТЫЕ кнопки
+    вариантов с буквами A/B/C/D/E и `<kbd>` z/x/c/v/b (uppercase) справа,
+    жёлтые кнопки «Предыдущий»/«Следующий» в footer.
+  - **Вся логика авто-перехода и keyboard handler сохранена без изменений**:
+    `handleAnswer(optionIndex)` (одношаговый — выбор + проверка),
+    `autoNextTimerRef`, `goNextAndClearTimer`, очистка таймера при смене
+    вопроса/размонтировании/ручном переходе, Enter → goNext, ←/→ навигация.
+    Верный → зелёная кнопка + 1с таймер + авто-переход + текст
+    «Авто-переход… Enter = сразу».
+    Неверный → красная кнопка + текст «Нажми Enter для продолжения» (не
+    переходит автоматически).
+  - Логика-блок (Брейн иконка) и мнемоника — `text-amber-700 dark:text-amber-400`
+    вместо violet.
+
+- **`src/components/exam-view.tsx`**:
+  - RadioGroup заменён на жёлтые кнопки в стиле 1С (Label-обёртка с
+    `bg-yellow-400` + circle с буквой + sr-only RadioGroupItem внутри).
+    Состояние selected → `bg-amber-500 border-amber-700` (жёлтая становится
+    насыщеннее, как в spec «активная — насыщеннее»).
+  - Все иконки (BookOpen, Timer, AlertCircle, Keyboard) → `text-amber-500`.
+  - `text-sky-600` для оценки «Хорошо» → `text-amber-600`.
+
+- **`src/components/quiz-view.tsx`**:
+  - Все `from-violet-50 to-fuchsia-50` → `from-yellow-50 to-amber-50`,
+    `from-violet-500 to-fuchsia-500` → `from-yellow-500 to-amber-500`,
+    `shadow-violet-500/30` → `shadow-yellow-500/30`,
+    `from-violet-600 to-fuchsia-600` → `from-yellow-500 to-amber-600 text-black`.
+  - Inline radial-gradient (rgba(139,92,246,0.4)/(217,70,239,0.4)) →
+    rgba(234,179,8,0.4)/(245,158,11,0.4) (yellow-500/amber-500).
+  - Timer-critical pulse, mini-cell, etc. — `bg-violet-500` → `bg-yellow-500`.
+  - Grade «Хорошо» `text-violet-500` → `text-amber-500`.
+  - Mini-map current cell → `bg-amber-500 ring-2 ring-amber-300`.
+
+- **`src/components/stats-view.tsx`** (recharts + achievements):
+  - `--chart-1` уже жёлтый (через globals.css), график «Изучено» теперь жёлтый.
+  - Hero overall progress: `bg-gradient-to-br from-violet-50 to-fuchsia-50`
+    → `from-yellow-50 to-amber-50`, progress bar fill
+    `from-violet-500 via-fuchsia-500 to-violet-600` →
+    `from-yellow-500 via-amber-500 to-yellow-600`.
+  - Inline style `--gradient-from: oklch(0.55 0.22 295)` (violet) →
+    `oklch(0.82 0.18 85)` (yellow), `--gradient-to: oklch(0.6 0.25 320)` →
+    `oklch(0.75 0.18 60)` (amber).
+  - 4 stat tile'а (Уровень/XP/Серия/На повторение) — `text-violet-600` →
+    `text-amber-600`, `text-sky-500` → `text-amber-500`.
+  - 3 диаграммы (Правка №4 из MEMORY_BANK): Section progress (BookOpen),
+    Questions count (BarChart3), Priority (Gauge) — все иконки →
+    `text-amber-500`, top-3 бейджи → `bg-amber-100 text-amber-700`.
+  - Achievements gallery: focus-ring `ring-violet-400` → `ring-amber-400`,
+    mini-progress `from-violet-400 to-fuchsia-500` →
+    `from-yellow-400 to-amber-500`, daily activity ring
+    `from-sky-400 to-cyan-500` → `from-amber-400 to-yellow-500`.
+  - Achievement colors в массиве: text-sky/violet/fuchsia/indigo →
+    text-amber/orange/amber.
+
+- **`src/components/tutorial-view.tsx`** — карточка «Учебник по 14 разделам»
+  и intro-карточка секции → amber вместо violet (bg, text, border).
+  (Цвета тем внутри топиков НЕ ТРОГАЛ — они семантические, см. study-hints.ts.)
+
+- **`src/components/mistakes-view.tsx`** — карточка режима и кнопки переключения
+  mode → amber вместо violet. Option buttons заменены на 1С yellow style
+  с буквами A/B/C/D/E и зелёной/красной подсветкой (как в anki-trainer).
+  Логика handleAnswer сохранена.
+
+- **`src/components/favorites-view.tsx`** — «Логика» лейбл → text-amber.
+
+- **`src/components/analysis-view.tsx`** — intro-карточка
+  `from-sky-50 to-violet-50` → `from-amber-50 to-yellow-50`,
+  иконка/текст → amber.
+
+- **`src/components/sync-view.tsx`**, **`global-search.tsx`**,
+  **`command-palette.tsx`**, **`onboarding-tour.tsx`**,
+  **`onboarding-hint.tsx`**, **`keyboard-shortcuts-help.tsx`**,
+  **`weekly-digest.tsx`**, **`daily-challenge.tsx`**,
+  **`daily-goal-widget.tsx`**, **`achievement-detail-dialog.tsx`**,
+  **`achievement-gallery.tsx`**, **`audio-narration.tsx`**,
+  **`top-questions-view.tsx`**, **`express-guide-view.tsx`**,
+  **`detailed-guide-view.tsx`**, **`service-worker-registrar.tsx`** —
+  bulk sed `bg-/text-/border-/from-/to-/via-/ring-/shadow-` violet/indigo/
+  fuchsia/purple/sky → amber/orange/yellow.
+
+- **`src/lib/`** файлы:
+  - `onboarding-tour.ts` — accent-цвета для туров (welcome, header-search, tabs,
+    theme-keyboard) violet/sky/fuchsia → amber/orange/amber.
+  - `achievements.ts` — achievement color fields: violet→amber, fuchsia→orange,
+    indigo→amber-600, sky→amber-500.
+  - `mnemonics-data.ts` — MNEMONIC_CATEGORIES: concept (sky→amber),
+    formula (violet→orange).
+  - НЕ ТРОГАЛ (семантические цвета):
+    * `tickets-data.ts` — `SECTIONS[].color` (по цвету на раздел: rose/amber/
+      emerald/sky/violet/pink/teal/orange/indigo/fuchsia/red/lime/cyan/slate).
+    * `study-hints.ts` — COLOR_MAP для топиков в учебнике (по 13 категориям
+      с разными цветами, включая violet и purple — для дифференциации тем).
+    * `highlight.tsx` — CAT_STYLE для подсветки категорий (account/abbr/
+      document/negation/limit/logical — каждая категория имеет свой цвет,
+      abbr сейчас violet, чтобы отличать от sky-account, emerald-document,
+      red-negation, rose-limit, amber-logical).
+
+- **`src/components/big-diagram.tsx`** и **`src/components/topics-diagram.tsx`**:
+  - НЕ ТРОГАЛ объекты `sectionColors`, `headerColors`, `dotColors`,
+    `sectionAccent`, `borderAccent` — цвета разделов (1-14) сохранены
+    семантически.
+  - Заменил intro-карточку (фон, иконка, текст) на amber вместо violet.
+
+- **Проверки**:
+  - `bun run lint` — **0 ошибок, 0 предупреждений**.
+  - Dev-сервер отвечает 200 OK на http://localhost:3000/.
+  - Сделаны 2 скриншота через agent-browser:
+    * `/tmp/new-site.png` (1280×4209, главная вкладка «Подробная»)
+    * `/tmp/new-site-anki.png` (1280×2726, вкладка «Тест» — AnkiTrainer
+      с новым 1С-style блоком вопроса).
+
+Stage Summary:
+- Сайт полностью перекрашен в жёлтый мобильный стиль 1С:Профессионал.
+- Главный блок билета в `anki-trainer.tsx` выглядит как на скринах пользователя:
+  жёлтая шапка с ⚙ и «Билет N-M · Раздел X: Short», белое поле «Тип билета»,
+  «Вопрос N из M» + текст, БОЛЬШИЕ ЖЁЛТЫЕ кнопки вариантов с буквами A-E
+  и `<kbd>` Z-X-C-V-B, жёлтые «Предыдущий»/«Следующий» внизу.
+- СОХРАНЕНЫ ВСЕ ФУНКЦИИ: z/x/c/v/b + Enter + стрелки в anki-trainer.tsx
+  и weak-spots-view.tsx; авто-переход через 1 сек при верном ответе в
+  weak-spots-view.tsx (Правка №2 из MEMORY_BANK); SM-2 прогресс; фильтры;
+  favorites; mistakes; stats; achievements; SM-2 scheduled cards.
+- Lint чистый.
+- Скриншоты: /tmp/new-site.png (главная), /tmp/new-site-anki.png (Тест).
+- Следующий агент (если есть) может:
+  1. Запустить сайт локально и проверить визуально на разных вкладках
+     (Квиз, Экзамен, Слабые места, Статистика) — все перекрашены в жёлтый.
+  2. Проверить, что при ответе на билет в AnkiTrainer подсветка работает
+     верно (зелёный/красный, ring на правильном).
+  3. Если нужно — добавить иконку «✓» на кнопке верного варианта (сейчас
+     используется `<CheckCircle2>` справа от текста — можно переставить в
+     circle вместо буквы для более «зачётного» вида).
+
